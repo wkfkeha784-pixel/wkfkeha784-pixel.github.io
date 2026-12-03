@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" role="img" aria-labelledby="title desc"><title id="title">NAT/PAT request</title><desc id="desc">R3 translates source address and port. ISP routes to R1 which translates the destination address. Documentation addresses.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="348" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="system-ui, sans-serif">
+<text x="340" y="27" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">NAT/PAT · HTTP request</text>
+<rect x="19" y="47" width="174" height="54" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="106" y="70" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">BRCLIENT</text><text x="106" y="88" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">198.51.100.111</text>
+<rect x="254" y="47" width="172" height="54" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="340" y="70" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">R3 · Dynamic PAT</text><text x="340" y="88" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">203.0.113.19</text>
+<rect x="486" y="47" width="175" height="54" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="573.5" y="70" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">ISP</text><text x="573.5" y="88" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">Route to R1</text>
+<line x1="193" y1="74" x2="253" y2="74" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<line x1="426" y1="74" x2="485" y2="74" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<line x1="574" y1="101" x2="574" y2="121" stroke="#475569" stroke-width="1.7"/>
+<line x1="574" y1="121" x2="340" y2="121" stroke="#475569" stroke-width="1.7"/>
+<line x1="340" y1="121" x2="340" y2="139" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="254" y="140" width="172" height="54" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="340" y="163" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">R1 · Static NAT</text><text x="340" y="181" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">203.0.113.37</text>
+<line x1="254" y1="167" x2="194" y2="167" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="19" y="140" width="174" height="54" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="106" y="163" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">HQWEB</text><text x="106" y="181" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">192.0.2.111</text>
+<text x="340" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Address and port changes (illustrative)</text>
+<rect x="24" y="231" width="632" height="94" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+<text x="36" y="249" text-anchor="start" font-size="12" font-weight="400" fill="#0f172a">BRCLIENT  198.51.100.111:51000 → 203.0.113.37:80</text>
+<text x="36" y="276" text-anchor="start" font-size="12" font-weight="400" fill="#0f172a">After R3    203.0.113.19:40001 → 203.0.113.37:80</text>
+<text x="36" y="303" text-anchor="start" font-size="12" font-weight="400" fill="#0f172a">After R1    203.0.113.19:40001 → 192.0.2.111:80</text>
+<text x="340" y="339" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">Return traffic reverses both mappings</text>
+</g></svg>
