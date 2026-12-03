@@ -26,6 +26,8 @@ tags: ["KT Cloud Bootcamp", "Linux", "AWS", "Storage", "Virtualization", "OpenSt
 
 ## 5월 27일 - KVM 가상화와 Live Migration
 
+[5월 27일 상세 학습기록 - KVM 가상화, 공유 스토리지 기반 Live Migration 및 Rocky 이미지 구성](../kt-cloud-bootcamp-20260527/)
+
 - VMware 기반 컴퓨트·스토리지 실습 환경과 KVM·QEMU·libvirt
 - NFS 공유 디스크, Cloud Image 기반 인스턴스 생성
 - 가상 네트워크 및 Live Migration, Rocky Cloud Image 커스터마이징
