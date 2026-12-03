@@ -2,7 +2,7 @@
 """Build production source and synthetic fixtures in temporary copies; no publication."""
 import argparse
 import json
-import os
+import tomllib
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,7 +13,6 @@ from urllib.parse import urlsplit, unquote, urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://example.invalid/archive-qa/'
-PREFIX = '/archive-qa/'
 DRAFT = 'QA-ONLY-DRAFT-NEVER-PUBLISH-47c9'
 FUTURE = 'QA-ONLY-FUTURE-NEVER-PUBLISH-47c9'
 EXPIRED = 'QA-ONLY-EXPIRED-NEVER-PUBLISH-47c9'
@@ -37,17 +36,25 @@ def require(ok, message):
 
 def build(hugo, src, out):
     subprocess.run([hugo, 'build', '--source', str(src), '--destination', str(out), '--baseURL', BASE, '--environment', 'production', '--gc', '--minify', '--panicOnWarning'], check=True)
+    return validate_output(out, BASE)
+
+
+def validate_output(out, base):
+    origin = urlsplit(base)
+    prefix = origin.path
+    require(origin.scheme == 'https' and origin.netloc and prefix.endswith('/'), 'Invalid QA baseURL')
     for name in ('index.html', 'index.json', 'index.xml', 'search/index.html', 'about/index.html', '404.html', 'sitemap.xml', 'css/site.css', 'js/site.js'):
         require((out/name).is_file() and (out/name).stat().st_size > 0, f'Missing output: {name}')
     pages = {p.relative_to(out).as_posix(): Page(p.read_text(encoding='utf-8')) for p in out.rglob('*.html')}
     link_count = 0
     for name, page in pages.items():
-        current = BASE + (name[:-10] if name.endswith('index.html') else name)
+        current = base + (name[:-10] if name.endswith('index.html') else name)
         for link in page.links:
             u = urlsplit(urljoin(current, link))
-            if u.scheme not in ('http','https') or u.netloc != 'example.invalid': continue
-            require(u.path.startswith(PREFIX), f'URL escaped site prefix: {name}: {link}')
-            rel = unquote(u.path[len(PREFIX):])
+            if u.scheme not in ('http','https') or u.netloc != origin.netloc: continue
+            require(u.scheme == origin.scheme, f'Non-HTTPS local URL: {name}: {link}')
+            require(u.path.startswith(prefix), f'URL escaped site prefix: {name}: {link}')
+            rel = unquote(u.path[len(prefix):])
             dest = out/rel
             if dest.is_dir(): dest /= 'index.html'
             require(dest.is_file(), f'Broken local URL: {name}: {link}')
@@ -63,7 +70,13 @@ def build(hugo, src, out):
 
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--hugo',default='hugo'); args=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument('--hugo',default='hugo'); ap.add_argument('--published-output',type=Path); args=ap.parse_args()
+    if args.published_output:
+        with (ROOT/'hugo.toml').open('rb') as config:
+            base = tomllib.load(config)['baseURL']
+        validate_output(args.published_output.resolve(), base)
+        print('PASS: actual publication output at configured baseURL (browser QA separate)')
+        return
     exe=shutil.which(args.hugo) or str(Path(args.hugo).resolve())
     subprocess.run([exe,'version'],check=True)
     with tempfile.TemporaryDirectory(prefix='archive-qa-') as temp:
