@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" role="img" aria-labelledby="title desc">
+<title id="title">TCP handshake and HTTP exchange</title><desc id="desc">Three handshake messages precede HTTP/1.1 request and response.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="348" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="Arial, sans-serif" font-size="16" fill="#1e293b">
+<rect x="35" y="18" width="150" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="110" y="41.28" text-anchor="middle" font-size="16">Client</text>
+<rect x="495" y="18" width="150" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="570" y="41.28" text-anchor="middle" font-size="16">Web server</text>
+<path d="M110 54V328M570 54V328" stroke="#94a3b8" stroke-dasharray="5 4"/><path d="M110 94H570" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="85" text-anchor="middle" font-size="16" font-weight="600">SYN</text>
+<path d="M570 149H110" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="140" text-anchor="middle" font-size="16" font-weight="600">SYN, ACK</text>
+<path d="M110 204H570" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="195" text-anchor="middle" font-size="16" font-weight="600">ACK</text>
+<path d="M110 259H570" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="250" text-anchor="middle" font-size="16" font-weight="600">HTTP GET</text>
+<path d="M570 314H110" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="305" text-anchor="middle" font-size="16" font-weight="600">HTTP/1.1 200 OK</text>
+</g></svg>

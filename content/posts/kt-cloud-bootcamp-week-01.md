@@ -1,5 +1,5 @@
 ---
-title: "KT Cloud 부트캠프 1주차 - 네트워크 기초 및 Linux 웹서버 실습"
+title: "KT Cloud 부트캠프 1주차 학습기록"
 date: 2026-12-03
 lastmod: 2026-12-03
 draft: false
@@ -21,20 +21,13 @@ tags: ["KT Cloud Bootcamp", "Network", "Linux", "AWS"]
 - IaaS/PaaS/SaaS, VM, Container, Ansible
 - AWS VPC 및 패킷 전달 경로
 
-## 5월 13일 - Wireshark 및 GNS3 실습
+## 5월 13일 - OSI 7계층, Wireshark 및 GNS3 실습
 
-OSI 7계층과 TCP/IP의 통신 구조를 공부한 뒤 Wireshark로 HTTP 패킷을 분석했다. `tcp.port == 80` 필터를 사용해 TCP 연결이 생성되고 HTTP 요청과 응답이 오가는 흐름을 확인했다.
+[5월 13일 상세 학습기록 - OSI 7계층, Wireshark 및 GNS3 실습](../kt-cloud-bootcamp-20260513/)
 
-```text
-SYN → SYN, ACK → ACK
-HTTP GET → HTTP/1.1 200 OK
-```
-
-패킷 상세 정보에서 Ethernet, IP, TCP, HTTP 헤더를 구분하고, 계층별로 어떤 정보가 포함되는지 정리했다.
-
-GNS3에서는 서로 다른 서브넷에 PC를 배치하고 라우터를 통해 ping을 보내는 실습을 했다. 라우터 양쪽 링크에서 캡처한 패킷을 비교하면 일반적인 라우팅에서는 출발지·목적지 IP 주소가 유지되는 반면 Ethernet의 MAC 주소는 전달 구간에 따라 달라진다.
-
-라우팅 테이블에 목적지 경로가 없을 때 통신이 실패하는 경우도 살펴봤다. 라우터에서 사용한 경로 확인 명령은 `show ip route`다. 이 개념을 AWS Route Table과 연결했다.
+- IPv4/IPv6, Underlay/Overlay, VXLAN, OSI/PDU
+- TCP/UDP, Wireshark HTTP 패킷 분석, Subnetting
+- GNS3 라우팅, AWS Route Table, VMware 및 모니터링
 
 ## 5월 14일 - 정적 라우팅 및 Linux 웹서버
 

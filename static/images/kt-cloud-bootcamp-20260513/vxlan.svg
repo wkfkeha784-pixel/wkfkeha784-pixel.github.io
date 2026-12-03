@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 268" role="img" aria-labelledby="title desc">
+<title id="title">VXLAN overlay</title><desc id="desc">VMs attached to VTEPs exchange encapsulated Ethernet frames across the underlay IP network.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="266" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="Arial, sans-serif" font-size="16" fill="#1e293b">
+<text x="340" y="28" text-anchor="middle" font-size="18" font-weight="600">Logical L2 network - same VNI</text>
+<rect x="35" y="48" width="120" height="42" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="95" y="74.28" text-anchor="middle" font-size="16">VM A</text>
+<rect x="525" y="48" width="120" height="42" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="585" y="74.28" text-anchor="middle" font-size="16">VM B</text>
+<rect x="35" y="120" width="120" height="42" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="95" y="146.28" text-anchor="middle" font-size="16">VTEP A</text>
+<rect x="525" y="120" width="120" height="42" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="585" y="146.28" text-anchor="middle" font-size="16">VTEP B</text>
+<path d="M95 90V120" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M585 120V90" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="178" y="104" width="324" height="72" rx="6" fill="#fff" stroke="#94a3b8" stroke-dasharray="5 4"/><text x="340" y="133" text-anchor="middle" font-size="17">Underlay IP network</text>
+<text x="340" y="155" text-anchor="middle" font-size="14">UDP / VXLAN</text>
+<path d="M155 141H178" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M502 141H525" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="209" text-anchor="middle" font-size="15">Encapsulation at A → decapsulation at B</text>
+<text x="340" y="237" text-anchor="middle" font-size="13">Conceptual forward path</text>
+</g></svg>
