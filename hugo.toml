@@ -1,5 +1,5 @@
 baseURL = 'https://wkfkeha784-pixel.github.io/'
-languageCode = 'ko-KR'
+locale = 'ko-KR'
 defaultContentLanguage = 'ko'
 title = '기술과 일상'
 timeZone = 'Asia/Seoul'
