@@ -4,6 +4,8 @@
 <meta name="description" content="{{ .Description | default site.Params.description }}">
 {{ if ne hugo.Environment "production" }}<meta name="robots" content="noindex,nofollow">{{ end }}
 <link rel="canonical" href="{{ .Permalink }}">
+{{ $brand := resources.FromString "images/jaradom-logo.svg" (readFile "static/images/jaradom-logo.svg") | fingerprint "sha256" }}
+<link rel="icon" type="image/svg+xml" href="{{ $brand.RelPermalink }}">
 {{ $css := resources.FromString "css/site.css" (readFile "static/css/site.css") | fingerprint "sha256" }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{ with site.Home.OutputFormats.Get "RSS" }}<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">{{ end }}
@@ -12,7 +14,7 @@
 <script src="{{ $siteJS.RelPermalink }}" integrity="{{ $siteJS.Data.Integrity }}" defer></script>
 <script src="{{ $archiveJS.RelPermalink }}" integrity="{{ $archiveJS.Data.Integrity }}" defer></script></head>
 <body><a class="skip" href="#main">본문으로 이동</a>
-<header><div class="shell top"><a class="brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a><nav aria-label="주 메뉴">
+<header><div class="shell top"><a class="brand" href="{{ site.Home.RelPermalink }}"><img class="brand-logo" src="{{ $brand.RelPermalink }}" width="28" height="28" alt=""><span>{{ site.Title }}</span></a><nav aria-label="주 메뉴">
 <a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>글 목록</a>
 <a href="{{ "search/" | relURL }}"{{ if eq .Layout "search" }} aria-current="page"{{ end }}>검색</a>
 <a href="{{ "tags/" | relURL }}"{{ if eq .Data.Plural "tags" }} aria-current="page"{{ end }}>태그</a>

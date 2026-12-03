@@ -1,7 +1,7 @@
 baseURL = 'https://wkfkeha784-pixel.github.io/'
 locale = 'ko-KR'
 defaultContentLanguage = 'ko'
-title = '기술과 일상'
+title = 'jaradom'
 timeZone = 'Asia/Seoul'
 enableRobotsTXT = true
 [params]

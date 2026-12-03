@@ -77,7 +77,7 @@ def validate_output(out, base):
     require('id=archive-form' in (out/'index.html').read_text(encoding='utf-8') or 'id="archive-form"' in (out/'index.html').read_text(encoding='utf-8'), 'Missing archive controls')
     # Fingerprinted immutable assets must match their names and preserve the public index.
     home=(out/'index.html').read_text(encoding='utf-8')
-    for stem,ext in (('css/site','css'),('js/site','js'),('js/archive','js'),('archive-index','json')):
+    for stem,ext in (('css/site','css'),('js/site','js'),('js/archive','js'),('archive-index','json'),('images/jaradom-logo','svg')):
         pattern=re.escape(prefix+stem)+r'\.([a-f0-9]{64})\.'+ext
         m=re.search(pattern,home)
         require(m is not None, f'Missing versioned resource {stem}')
@@ -85,7 +85,8 @@ def validate_output(out, base):
         require(asset.is_file() and hashlib.sha256(asset.read_bytes()).hexdigest()==m.group(1), f'Fingerprint mismatch: {asset}')
         if ext=='json':
             require(json.loads(asset.read_text(encoding='utf-8'))==data,'Search snapshot and public index differ')
-    print('PASS: content-hashed CSS/JS/search snapshot integrity and index equality')
+    require(re.search(r'<link\b[^>]*\brel=(?:"icon"|icon)(?:\s|>)',home) is not None,'Missing favicon link')
+    print('PASS: content-hashed CSS/JS/search snapshot and logo integrity, favicon and index equality')
     rss = ET.parse(out/'index.xml').getroot()
     sitemap = ET.parse(out/'sitemap.xml').getroot()
     print(f'PASS: generated files, JSON/XML, {link_count} local links ({len(pages)} HTML pages)')
