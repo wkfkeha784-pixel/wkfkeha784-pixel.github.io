@@ -17,11 +17,9 @@ tags: ["KT Cloud Bootcamp", "Network", "Linux", "AWS"]
 
 [5월 12일 상세 학습기록 - 네트워크, 클라우드 및 가상화 기초](../kt-cloud-bootcamp-20260512/)
 
-첫날은 LAN과 WAN, IP와 MAC 주소, Subnet, Gateway, DHCP 등 네트워크의 기본 개념부터 정리했다.
-
-IP 주소는 네트워크에서 통신 대상을 구분하는 논리 주소이고, MAC 주소는 로컬 링크에서 프레임을 전달할 때 사용한다. 목적지가 다른 네트워크에 있으면 Gateway를 통해 전달한다. 이 구조를 AWS VPC, Subnet, Route Table의 역할과 연결해서 공부했다.
-
-클라우드 서비스 모델인 IaaS, PaaS, SaaS와 VM, Hypervisor, Container의 차이도 함께 정리했다. Docker, Ansible, Kolla-Ansible은 이후 실습에서 다룰 기술로 기본 개념을 먼저 살펴봤다.
+- LAN/WAN, IP/MAC, Subnet, Gateway, DHCP
+- IaaS/PaaS/SaaS, VM, Container, Ansible
+- AWS VPC 및 패킷 전달 경로
 
 ## 5월 13일 - Wireshark 및 GNS3 실습
 
