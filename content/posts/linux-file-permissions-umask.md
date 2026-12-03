@@ -1,7 +1,7 @@
 ---
 title: "Linux 파일 권한: chmod 777보다 먼저 확인할 것"
 date: 2026-12-03T15:57:00+09:00
-draft: false
+draft: true
 description: "파일과 디렉터리의 권한 차이, umask의 계산 원리, 권한 오류를 좁혀 가는 순서를 정리했다."
 categories: ["Engineering"]
 tags: ["Linux", "Security"]
