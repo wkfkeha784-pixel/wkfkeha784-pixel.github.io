@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" role="img" aria-labelledby="title desc"><title id="title">VLAN broadcast domains</title><desc id="desc">VLAN 10 and VLAN 20 share switch hardware but separate L2 broadcast domains.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="248" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="system-ui, sans-serif">
+<text x="340" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">VLAN · separate L2 broadcast domains</text>
+<rect x="22" y="46" width="636" height="57" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+<text x="340" y="67" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Shared physical switch</text>
+<text x="340" y="86" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">Separate forwarding and broadcast domains</text>
+<rect x="22" y="119" width="308" height="111" rx="7" fill="#dbeafe" stroke="#94a3b8"/>
+<rect x="350" y="119" width="308" height="111" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="176" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">VLAN 10 · SERVER</text>
+<text x="504" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">VLAN 20 · PC</text>
+<rect x="38" y="154" width="126" height="39" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="101" y="178.5" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Server A</text>
+<rect x="185" y="154" width="126" height="39" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="248" y="178.5" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Server B</text>
+<rect x="366" y="154" width="126" height="39" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="429" y="178.5" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">PC A</text>
+<rect x="513" y="154" width="126" height="39" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="576" y="178.5" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">PC B</text>
+<line x1="164" y1="173" x2="184" y2="173" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<line x1="492" y1="173" x2="512" y2="173" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="176" y="217" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">Broadcast stays within VLAN 10</text>
+<text x="504" y="217" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">Broadcast stays within VLAN 20</text>
+<line x1="176" y1="103" x2="176" y2="119" stroke="#475569" stroke-width="1.7"/>
+<line x1="504" y1="103" x2="504" y2="119" stroke="#475569" stroke-width="1.7"/>
+</g></svg>
