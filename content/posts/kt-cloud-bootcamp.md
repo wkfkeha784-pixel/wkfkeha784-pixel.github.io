@@ -1,0 +1,96 @@
+---
+title: "KT Cloud 부트캠프 공부기록"
+date: 2026-12-03
+draft: false
+record_period: "학습 기간 2026.05~2026.11"
+description: "KT Cloud 부트캠프에서 공부한 수업 내용과 실습, 세 차례 팀 프로젝트 및 해커톤 기록을 정리한다."
+categories: ["Learning"]
+tags: ["KT Cloud Bootcamp"]
+---
+
+2026년 5월부터 11월까지 KT Cloud 부트캠프에서 클라우드 인프라와 시스템 운영을 공부했다. 네트워크와 Linux부터 시작해 가상화, 클라우드, 컨테이너, 배포 자동화, 모니터링 등을 배웠고, 교육 과정에서 세 차례 팀 프로젝트와 해커톤에 참여했다.
+
+## 수업 및 실습
+
+### 5~6월
+
+| 학습 기간 | 학습 내용 |
+| --- | --- |
+| 05.12~05.15 | [네트워크 기초, OSI 7계층, 라우팅, NAT/PAT, Linux 웹서버](../kt-cloud-bootcamp-week-01/) |
+| 05.18~05.22 | ACL, VLAN, HSRP, Linux 계정·권한, AWS VPC·EC2 |
+| 05.26~05.29 | NFS, DNS, KVM, VM Migration, OpenStack 네트워크, OVS |
+| 06.01~06.05 | Bash, Ansible, HAProxy, AWS 자동화, Docker 기초 |
+| 06.08~06.12 | Dockerfile, Compose, Swarm, OpenStack 구축 및 자원 관리 |
+| 06.15~06.19 | OpenStack LB/DNS, GitLab CI/CD, Swarm 배포, Registry |
+| 06.23~06.26 | Git/GitHub 협업, Elasticsearch, Kibana |
+| 06.29~07.03 | Elasticsearch 집계, Kibana, Logstash, Beats |
+
+### 7~8월
+
+| 학습 기간 | 학습 내용 |
+| --- | --- |
+| 07.06~07.10 | Elastic Stack 마무리, Kubernetes 구축·배포·Service |
+| 07.13~07.16 | HPA·KEDA, Blue/Green, Argo CD, Kong, PV/PVC·CSI |
+| 07.21~07.24 | Kubernetes 복습, Jenkins, Docker Image 빌드 및 배포 |
+| 07.27~07.31 | Jenkins Pipeline, Helm, Prometheus·Grafana, StatefulSet, Istio |
+| 08.03~08.07 | Istio, RBAC, Terraform OpenStack 자원 관리 |
+| 08.10~08.14 | Terraform Lifecycle, AWS ASG·ALB, Remote State |
+| 08.24~08.28 | Terraform Resource Identity, IAM, VPC Peering, S3·CloudFront·DNS |
+
+### 9~10월
+
+| 학습 기간 | 학습 내용 |
+| --- | --- |
+| 09.07~09.11 | EKS, Karpenter, ECS·Fargate, CloudWatch, DynamoDB, Lambda, CI/CD |
+| 09.14~09.18 | AWS VPN, Cognito, ALB·FastAPI·RDS, Azure 기초 |
+| 09.21~09.23 | Azure Identity·RBAC, VNet·VM, Storage, AWS–Azure VPN |
+| 09.28~10.02 | Azure HA·VMSS, OSPF, BGP, MPLS L3VPN, SD-WAN |
+| 10.06~10.08 | Kafka, Multi-Broker, 로그 수집, FastAPI, 스트림 처리 |
+| 10.13~10.16 | Bash, 정규표현식, KVM 자동화, MariaDB |
+| 10.19~10.23 | Python 기초, 함수, 예외 처리, 객체지향 |
+| 10.26~10.28 | Python·Kubeflow·MLOps 보충학습 |
+
+10월 26~28일은 수업에 참석하지 못해 제공된 자료를 참고해 정리한 기록이다. 직접 실습한 내용과 예제에서 공부한 내용은 개별 글에서 구분한다. 날짜별 세부 기록이 없는 구간은 임의로 채우지 않는다.
+
+## 프로젝트
+
+### 1차 프로젝트 Bluebell
+
+AWS Web–WAS–DB 3-Tier 인프라 구성 및 운영 자동화 프로젝트. 팀장으로 통합 진행과 Web–WAS 연결, 배포 및 복구 검증을 담당했다.
+
+- 1~4주차 개발일지
+- Ansible·Docker Swarm 배포와 ASG Replacement 검증
+- HTTP 연결 경로와 실제 서비스 상태 확인
+- 7월 14일 최종 발표 및 회고
+
+### 2차 프로젝트 Durian QueuePilot
+
+OpenStack과 Kubernetes를 기반으로 수강신청 트래픽 폭주에 대응하는 대기열 서비스 프로젝트. Kubernetes·Redis·Kafka/KEDA 운영, 복구, 모니터링 및 Terraform을 다뤘다.
+
+- 1~5주차 개발일지
+- Kafka Lag 기반 자동 확장 검증
+- Terraform Drift 탐지 및 Worker Node 복구
+- Runtime과 Git 정합성 점검
+- 8월 18일 최종 발표 및 회고
+
+### OneReport 해커톤
+
+8월 19~21일 진행한 공공신고 통합 서비스 PoC. Backend 공동 담당으로 신고·상태 관리, 규칙 기반 분류, API 및 통합 검증에 참여했다.
+
+- 주제 선정 및 설계
+- Backend 개발 및 API 연동
+- 팀 통합 테스트 및 최종 발표
+
+### 3차 프로젝트 Labbit
+
+클라우드 기반 실습 환경을 제공하는 Virtual Lab Platform 프로젝트. Frontend 개발과 API 연동, 통합 검증, 코드 리뷰 및 DR 관련 독립 QA를 담당했다.
+
+- 주제 선정 및 설계
+- Frontend 개발, 인증·권한 및 API 연동
+- 통합 테스트 및 배포 검증
+- 보안 검토 및 DR 검증
+- 최종 발표 및 회고
+
+## 관련 기술 기록
+
+수업이나 프로젝트에서 다뤘던 기술 중 추가로 정리할 내용은 개별 글로 작성한다. 학습 기록과 실제 작업 결과를 구분하고, 관련 글이 발행되면 이 목차에서 연결할 예정이다.
