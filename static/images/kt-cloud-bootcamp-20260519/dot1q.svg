@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-labelledby="title desc"><title id="title">802.1Q Ethernet tag</title><desc id="desc">Comparison of untagged and tagged frames, TPID, PCP, DEI and VLAN ID.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="258" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="system-ui, sans-serif">
+<text x="340" y="27" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Access vs Trunk · Ethernet frame</text>
+<text x="20" y="52" text-anchor="start" font-size="13" font-weight="600" fill="#0f172a">Untagged (typical access)</text>
+<rect x="20" y="62" width="117" height="38" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="78.5" y="86" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Dst MAC</text>
+<rect x="140" y="62" width="117" height="38" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="198.5" y="86" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Src MAC</text>
+<rect x="260" y="62" width="81" height="38" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="300.5" y="86" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Type</text>
+<rect x="344" y="62" width="227" height="38" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="457.5" y="86" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Payload</text>
+<rect x="574" y="62" width="83" height="38" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="615.5" y="86" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">FCS</text>
+<text x="20" y="123" text-anchor="start" font-size="13" font-weight="600" fill="#0f172a">Tagged (802.1Q trunk)</text>
+<rect x="20" y="132" width="117" height="40" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="78.5" y="157" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Dst MAC</text>
+<rect x="140" y="132" width="117" height="40" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="198.5" y="157" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Src MAC</text>
+<rect x="260" y="132" width="107" height="40" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="313.5" y="157" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">802.1Q tag</text>
+<rect x="370" y="132" width="71" height="40" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="405.5" y="157" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Type</text>
+<rect x="444" y="132" width="127" height="40" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="507.5" y="157" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Payload</text>
+<rect x="574" y="132" width="83" height="40" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="615.5" y="157" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">FCS</text>
+<line x1="315" y1="172" x2="315" y2="191" stroke="#475569" stroke-width="1.7" stroke-dasharray="5 4"/>
+<rect x="20" y="192" width="217" height="47" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="128.5" y="212" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">TPID</text><text x="128.5" y="229" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">16 bits · 0x8100</text>
+<rect x="240" y="192" width="105" height="47" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="292.5" y="212" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">PCP</text><text x="292.5" y="229" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">3 bits</text>
+<rect x="348" y="192" width="87" height="47" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="391.5" y="212" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">DEI</text><text x="391.5" y="229" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">1 bit</text>
+<rect x="438" y="192" width="219" height="47" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="547.5" y="212" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">VID</text><text x="547.5" y="229" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">12 bits · e.g. 20</text>
+<text x="340" y="252" text-anchor="middle" font-size="11" font-weight="400" fill="#0f172a">Native VLAN may be untagged depending on configuration.</text>
+</g></svg>

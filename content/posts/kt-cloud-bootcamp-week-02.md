@@ -26,6 +26,8 @@ tags: ["KT Cloud Bootcamp","Network","Linux","AWS","Security"]
 
 ## 5월 19일 - VLAN, HSRP 및 Load Balancer
 
+[5월 19일 상세 학습기록 - VLAN, HSRP 및 AWS Load Balancer 실습](../kt-cloud-bootcamp-20260519/)
+
 - Access/Trunk, 802.1Q, Inter-VLAN Routing
 - FHRP/HSRP, 가상 게이트웨이, 고가용성 및 장애 전환
 - EC2 웹서버 2대와 Classic Load Balancer, Health Check 및 장애 시험
