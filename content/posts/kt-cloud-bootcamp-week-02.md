@@ -34,6 +34,8 @@ tags: ["KT Cloud Bootcamp","Network","Linux","AWS","Security"]
 
 ## 5월 20일 - Linux 설치와 기본 명령어
 
+[5월 20일 상세 학습기록 - Rocky Linux 설치, 초기 설정 및 기본 명령어](../kt-cloud-bootcamp-20260520/)
+
 - Linux Kernel, Shell, 배포판, Rocky Linux GUI/Minimal VM 설치
 - 파일시스템·파티셔닝, SSH, IP/Gateway/DNS, hosts 및 스냅샷
 - 파일 조작, Pipe, Redirection, awk 및 SSH 키 인증 복습
