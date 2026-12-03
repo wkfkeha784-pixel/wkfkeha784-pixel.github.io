@@ -89,8 +89,10 @@ def main():
         posts=fixture/'content'/'posts'
         if posts.exists(): shutil.rmtree(posts)
         posts.mkdir(parents=True)
+        periods = {1: '학습 기간 2019.05.12~2019.05.15', 2: '작업일 2019.08.13', 16: '조사일 2019.12.01'}
         for i in range(1,17):
-            (posts/f'qa-{i:02}.md').write_text(f'---\ntitle: "QA fixture {i:02}"\ndate: 2020-01-{i:02}T12:00:00+09:00\ndraft: false\ncategories: ["기술"]\ntags: ["Linux"]\n---\n\n## Test heading\n\nUnique QA body {i:02}.\n\n```bash\nprintf test\n```\n\n| A | B |\n|---|---|\n| 1 | 2 |\n',encoding='utf-8')
+            period_field = f'record_period: "{periods[i]}"\n' if i in periods else ''
+            (posts/f'qa-{i:02}.md').write_text(f'---\ntitle: "QA fixture {i:02}"\ndate: 2020-01-{i:02}T12:00:00+09:00\ndraft: false\n{period_field}categories: ["기술"]\ntags: ["Linux"]\n---\n\n## Test heading\n\nUnique QA body {i:02}.\n\n```bash\nprintf test\n```\n\n| A | B |\n|---|---|\n| 1 | 2 |\n',encoding='utf-8')
         for name,marker,fields in [('draft',DRAFT,'draft: true\ndate: 2020-01-01'),('future',FUTURE,'draft: false\ndate: 2999-01-01'),('expired',EXPIRED,'draft: false\ndate: 2020-01-01\nexpiryDate: 2020-01-02')]:
             (posts/f'{name}.md').write_text(f'---\ntitle: "{marker}"\n{fields}\n---\n\n{marker}\n',encoding='utf-8')
         dest=tmp/'fixture-output'; data,rss,sitemap=build(exe,fixture,dest)
@@ -102,6 +104,23 @@ def main():
         require((dest/'tags/linux/index.html').is_file(),'Tag term')
         require((dest/'posts/qa-01/index.html').is_file(),'Post detail')
         require('test-heading' in (dest/'posts/qa-01/index.html').read_text(encoding='utf-8'),'TOC/heading anchor')
+        # Record period is editorial context, never a substitute for actual publication date.
+        for i in range(1,17):
+            detail = (dest/f'posts/qa-{i:02}/index.html').read_text(encoding='utf-8')
+            require(f'2020.01.{i:02}' not in detail, 'Publication date visible on detail')
+            require(f'datetime="2020-01-{i:02}"' not in detail, 'Publication date in visible metadata')
+            if i in periods:
+                require(periods[i] in detail, 'Missing record period on detail')
+            else:
+                require(not any(v in detail for v in periods.values()), 'Unrelated record period')
+        for listing in ('index.html', 'page/2/index.html', 'tags/linux/index.html'):
+            html = (dest/listing).read_text(encoding='utf-8')
+            require('2020.01.' not in html, 'Publication date visible on listing')
+        require(periods[16] in (dest/'index.html').read_text(encoding='utf-8'), 'Missing research date on homepage')
+        require(periods[1] in (dest/'page/2/index.html').read_text(encoding='utf-8'), 'Missing study period on page 2')
+        require(periods[2] in (dest/'tags/linux/index.html').read_text(encoding='utf-8'), 'Missing work date on tag listing')
+        require(rss.find('.//item/pubDate').text == 'Thu, 16 Jan 2020 12:00:00 +0900', 'RSS publication date changed')
+        print('PASS: labeled record periods, hidden display publication dates, RSS chronology')
         for p in dest.rglob('*'):
             if p.is_file() and p.suffix in ('.html','.json','.xml','.txt'):
                 content=p.read_text(encoding='utf-8')
