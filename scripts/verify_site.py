@@ -43,7 +43,7 @@ def validate_output(out, base):
     origin = urlsplit(base)
     prefix = origin.path
     require(origin.scheme == 'https' and origin.netloc and prefix.endswith('/'), 'Invalid QA baseURL')
-    for name in ('index.html', 'index.json', 'index.xml', 'search/index.html', 'about/index.html', '404.html', 'sitemap.xml', 'css/site.css', 'js/site.js'):
+    for name in ('index.html', 'index.json', 'index.xml', 'search/index.html', 'about/index.html', '404.html', 'sitemap.xml', 'css/site.css', 'js/site.js', 'js/archive.js'):
         require((out/name).is_file() and (out/name).stat().st_size > 0, f'Missing output: {name}')
     pages = {p.relative_to(out).as_posix(): Page(p.read_text(encoding='utf-8')) for p in out.rglob('*.html')}
     link_count = 0
@@ -63,6 +63,16 @@ def validate_output(out, base):
             link_count += 1
     data = json.loads((out/'index.json').read_text(encoding='utf-8'))
     require(isinstance(data,list),'Search index must be array')
+    for item in data:
+        require(all(k in item for k in ('title','url','content','categories','series','weeks','tags','record_type','study_date','record_period','published','term_links')), 'Archive index missing fields')
+        require(isinstance(item['term_links'],dict), 'Missing taxonomy URL map')
+        for key in ('categories','series','weeks','tags'):
+            require(key in item['term_links'], f'Missing term links: {key}')
+            for term in item['term_links'][key] or []:
+                require(term.get('label') and term.get('url'), 'Invalid term link')
+                path=urlsplit(urljoin(base,term['url'])).path
+                require(path.startswith(prefix) and (out/unquote(path[len(prefix):])/'index.html').is_file(), f'Missing taxonomy output: {path}')
+    require('id=archive-form' in (out/'index.html').read_text(encoding='utf-8') or 'id="archive-form"' in (out/'index.html').read_text(encoding='utf-8'), 'Missing archive controls')
     rss = ET.parse(out/'index.xml').getroot()
     sitemap = ET.parse(out/'sitemap.xml').getroot()
     print(f'PASS: generated files, JSON/XML, {link_count} local links ({len(pages)} HTML pages)')
@@ -70,7 +80,7 @@ def validate_output(out, base):
 
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--hugo',default='hugo'); ap.add_argument('--published-output',type=Path); args=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument('--hugo',default='hugo'); ap.add_argument('--published-output',type=Path); ap.add_argument('--browser',action='store_true'); args=ap.parse_args()
     if args.published_output:
         with (ROOT/'hugo.toml').open('rb') as config:
             base = tomllib.load(config)['baseURL']
@@ -84,6 +94,9 @@ def main():
         shutil.copytree(ROOT, src, ignore=shutil.ignore_patterns('.git','public','resources','.hugo_build.lock','__pycache__'))
         data, _, _ = build(exe,src,out)
         print(f'PASS: actual source build, {len(data)} indexed posts')
+        if args.browser:
+            from verify_browser import run_browser
+            run_browser(out, BASE)
         # Use a separate copy of the site, without actual posts, to prove fixture behavior.
         fixture=tmp/'fixture'; shutil.copytree(src,fixture)
         posts=fixture/'content'/'posts'
@@ -92,7 +105,11 @@ def main():
         periods = {1: '학습 기간 2019.05.12~2019.05.15', 2: '작업일 2019.08.13', 16: '조사일 2019.12.01'}
         for i in range(1,17):
             period_field = f'record_period: "{periods[i]}"\n' if i in periods else ''
-            (posts/f'qa-{i:02}.md').write_text(f'---\ntitle: "QA fixture {i:02}"\ndate: 2020-01-{i:02}T12:00:00+09:00\ndraft: false\n{period_field}categories: ["기술"]\ntags: ["Linux"]\n---\n\n## Test heading\n\nUnique QA body {i:02}.\n\n```bash\nprintf test\n```\n\n| A | B |\n|---|---|\n| 1 | 2 |\n',encoding='utf-8')
+            series = 'QA Series A' if i <= 8 else 'QA Series B'
+            week = series + (' 1주차' if i <= 8 else ' 2주차')
+            classification = f'series: ["{series}"]\nweeks: ["{week}"]\nrecord_type: "daily"\nstudy_date: "2019-05-{i:02}"\n' if i < 16 else ''
+            tags = '["Linux", "Network"]' if i % 2 == 0 else '["Linux"]'
+            (posts/f'qa-{i:02}.md').write_text(f'---\ntitle: "QA fixture {i:02}"\ndate: 2020-01-{i:02}T12:00:00+09:00\ndraft: false\n{period_field}{classification}categories: ["기술"]\ntags: {tags}\n---\n\n## Test heading\n\nUnique QA body {i:02}. qa-marker-{i:02}\n\n```bash\nprintf test\n```\n\n| A | B |\n|---|---|\n| 1 | 2 |\n',encoding='utf-8')
         for name,marker,fields in [('draft',DRAFT,'draft: true\ndate: 2020-01-01'),('future',FUTURE,'draft: false\ndate: 2999-01-01'),('expired',EXPIRED,'draft: false\ndate: 2020-01-01\nexpiryDate: 2020-01-02')]:
             (posts/f'{name}.md').write_text(f'---\ntitle: "{marker}"\n{fields}\n---\n\n{marker}\n',encoding='utf-8')
         dest=tmp/'fixture-output'; data,rss,sitemap=build(exe,fixture,dest)
@@ -102,6 +119,19 @@ def main():
         require(len(rss.findall('.//item'))==16,'RSS published post count')
         require((dest/'page/2/index.html').is_file(),'Pagination page 2')
         require((dest/'tags/linux/index.html').is_file(),'Tag term')
+        first=next(p for p in data if p['title']=='QA fixture 01')
+        last=next(p for p in data if p['title']=='QA fixture 16')
+        require(first['series']==['QA Series A'] and first['weeks']==['QA Series A 1주차'] and first['record_type']=='daily' and first['study_date']=='2019-05-01','Classification index')
+        require(last['record_type']=='article' and not last['series'] and not last['weeks'],'Unclassified article fallback')
+        homepage=(dest/'index.html').read_text(encoding='utf-8')
+        require('QA Series A' in homepage and '1주차' in homepage and 'QA Series B' in homepage,'Hierarchy not generated')
+        detail=(dest/'posts/qa-02/index.html').read_text(encoding='utf-8')
+        require('breadcrumb' in detail and 'post-neighbors' in detail and '/posts/qa-01/' in detail and '/posts/qa-03/' in detail,'Breadcrumb/adjacent chronological links')
+        edge=(dest/'posts/qa-08/index.html').read_text(encoding='utf-8')
+        require('/posts/qa-07/' in edge and '/posts/qa-09/' not in edge,'Previous/next crossed series')
+        print('PASS: hierarchy, archive index, unclassified fallback, breadcrumbs, chronological same-series navigation')
+        if args.browser:
+            run_browser(dest, BASE, fixture=True)
         require((dest/'posts/qa-01/index.html').is_file(),'Post detail')
         require('test-heading' in (dest/'posts/qa-01/index.html').read_text(encoding='utf-8'),'TOC/heading anchor')
         # Record period is editorial context, never a substitute for actual publication date.

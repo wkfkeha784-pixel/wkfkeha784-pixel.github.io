@@ -20,6 +20,10 @@ record_period: "학습 기간 YYYY.MM.DD~YYYY.MM.DD"
 draft: false
 description: "글의 간단한 설명"
 categories: ["Engineering"]
+series: []
+weeks: []
+record_type: "article"
+study_date: ""
 tags: ["Linux"]
 ---
 ```
@@ -29,7 +33,18 @@ tags: ["Linux"]
 4. 별도 브랜치에서 PR을 생성하고 CI 통과 및 변경 내용을 확인한 뒤 main에 병합합니다.
 5. Actions의 배포 성공과 실제 게시글 URL을 확인합니다. 수정할 때는 같은 slug를 유지합니다.
 
-카테고리는 Engineering, Lab & Projects, Learning, Tech Insights, Productivity, Life & Culture 중 실제 글에 맞게 선택합니다. 태그는 필요한 것만 추가합니다. 이론·실습·개인 기여·팀 성과를 구분하고 필요한 경우 공식 출처와 검증일을 기록합니다.
+카테고리는 Engineering, Lab & Projects, Learning, Tech Insights, Productivity, Life & Culture 중 실제 글에 맞게 선택합니다. 태그는 필요한 것만 추가합니다.
+
+### 분류 및 탐색 규칙
+
+- `categories`: 기존 상위 카테고리, 보통 1개. 기존 카테고리 URL 유지.
+- `series`: 동일한 교육 과정·프로젝트·연속 학습의 이름. 해당 시리즈는 한 상위 카테고리에서 관리합니다.
+- `weeks`: 시리즈 이름을 포함하는 고유 주차 이름(예: `KT Cloud 부트캠프 1주차`). 전체 목차에는 주차를 넣지 않습니다.
+- `record_type`: `index`(전체 목차), `weekly`(주간 기록), `daily`(상세 기록), `article`(독립 기술 글), `project`(프로젝트) 중 하나.
+- `study_date`: 기록 정렬 기준일 `YYYY-MM-DD` 문자열. 기간 기록은 실제 시작일, 확인되지 않으면 빈 문자열. 발행일 `date`는 변경하지 않습니다.
+- `tags`: Network, Linux, AWS 등 기술 축. 시리즈와 분류는 별도 메타데이터이며 파일/URL을 이동하지 않습니다.
+
+글 목록과 검색 페이지는 전체 공개 JSON 인덱스에 대해 제목/본문/태그 검색, 복합 조건, 날짜 정렬과 15개씩 동적 페이지 이동을 지원합니다. 분류 페이지에서는 해당 분류의 글만 검색합니다. URL 쿼리에 필터 상태를 보존하며 JS 또는 인덱스 오류 시 기존 정적 목록과 링크를 사용할 수 있습니다. 이전·다음 글은 같은 시리즈와 글 유형의 기록일 순서(독립 글은 같은 분류 발행일 순서)를 따릅니다. 이론·실습·개인 기여·팀 성과를 구분하고 필요한 경우 공식 출처와 검증일을 기록합니다.
 
 **주의:** 이 저장소는 공개입니다. `draft: true`는 사이트 빌드에서 글을 제외할 뿐, GitHub의 원문·브랜치·PR·커밋 이력을 비공개로 만들지 않습니다. 비공개 초안, 개인정보, 인증정보, 내부 자료는 커밋하지 않습니다. 공개가 승인된 첨부 파일도 동일하게 검토합니다.
 
@@ -38,6 +53,6 @@ tags: ["Linux"]
 - 로컬 미리보기: `hugo server --bind 127.0.0.1`
 - 빌드: `hugo build --gc --minify --panicOnWarning`
 - 검사: `python3 scripts/verify_site.py --hugo hugo` (Python 3.11 이상)
-- CI는 격리된 테스트 글과 실제 발행용 빌드를 검증합니다. 실제 운영 브라우저 검증은 별도입니다.
+- CI는 Node 내장 테스트, 격리된 테스트 글, 실제 발행용 빌드 및 로컬 HTTP 서버의 Chromium/Chrome 헤드리스 브라우저 기능 검증을 수행합니다. `python3 scripts/verify_site.py --hugo hugo --browser`로 재현할 수 있습니다(Chrome 또는 Chromium 필요). 실제 배포 URL 브라우저 검증은 별도입니다.
 
 [Hugo 공식 문서](https://gohugo.io/)
