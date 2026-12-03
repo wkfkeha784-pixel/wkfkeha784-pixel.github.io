@@ -1,0 +1,1 @@
+{{ define "main" }}<h1>{{ if eq .Data.Plural "tags" }}태그{{ else }}카테고리{{ end }}</h1><div class="taglist">{{ range .Data.Terms.Alphabetical }}<a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }} <span class="count">({{ .Count }})</span></a>{{ else }}<p class="empty">아직 분류된 글이 없습니다.</p>{{ end }}</div>{{ end }}

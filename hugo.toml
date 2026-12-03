@@ -1,0 +1,26 @@
+baseURL = 'https://wkfkeha784-pixel.github.io/'
+languageCode = 'ko-KR'
+defaultContentLanguage = 'ko'
+title = '기술과 일상'
+timeZone = 'Asia/Seoul'
+enableRobotsTXT = true
+[params]
+  description = '클라우드 인프라와 시스템 운영을 공부합니다. 가끔 영화, 게임, 소설 이야기도 씁니다.'
+[taxonomies]
+  category = 'categories'
+  tag = 'tags'
+[pagination]
+  pagerSize = 15
+[outputs]
+  home = ['HTML', 'RSS', 'JSON']
+  section = ['HTML', 'RSS']
+  taxonomy = ['HTML', 'RSS']
+  term = ['HTML', 'RSS']
+[markup.goldmark.renderer]
+  unsafe = false
+[markup.highlight]
+  noClasses = true
+  style = 'github'
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3

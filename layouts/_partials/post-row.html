@@ -1,0 +1,2 @@
+<article class="post"><h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+<p>{{ .Description | default (.Summary | plainify | truncate 140) }}</p>{{ partial "post-meta.html" . }}</article>

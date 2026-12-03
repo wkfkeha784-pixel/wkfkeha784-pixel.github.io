@@ -1,0 +1,6 @@
+{{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel><title>{{ site.Title | transform.XMLEscape | safeHTML }}</title><link>{{ site.Home.Permalink }}</link><description>{{ site.Params.description | transform.XMLEscape | safeHTML }}</description><language>ko-KR</language><atom:link href="{{ (site.Home.OutputFormats.Get "RSS").Permalink }}" rel="self" type="application/rss+xml" />
+{{ range $posts }}<item><title>{{ .Title | transform.XMLEscape | safeHTML }}</title><link>{{ .Permalink }}</link><pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate><guid>{{ .Permalink }}</guid><description>{{ .Description | default (.Summary | plainify) | transform.XMLEscape | safeHTML }}</description></item>{{ end }}
+</channel></rss>

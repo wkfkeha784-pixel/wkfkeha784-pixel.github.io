@@ -1,0 +1,1 @@
+{{ define "main" }}<h1>{{ .Title }}</h1>{{ $pager := .Paginate .RegularPages.ByDate.Reverse }}{{ range $pager.Pages }}{{ partial "post-row.html" . }}{{ else }}<p class="empty">아직 발행한 글이 없습니다.</p>{{ end }}{{ partial "pager.html" $pager }}{{ end }}

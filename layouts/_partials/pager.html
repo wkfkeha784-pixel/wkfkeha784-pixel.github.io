@@ -1,0 +1,1 @@
+{{ if gt .TotalPages 1 }}<nav class="pager" aria-label="페이지 이동">{{ if .HasPrev }}<a href="{{ .Prev.URL }}">← 이전 글 목록</a>{{ end }}<span>{{ .PageNumber }} / {{ .TotalPages }}</span>{{ if .HasNext }}<a href="{{ .Next.URL }}">다음 글 목록 →</a>{{ end }}</nav>{{ end }}
