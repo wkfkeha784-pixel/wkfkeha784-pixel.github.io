@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" role="img" aria-labelledby="title desc"><title id="title">Wildcard mask /24</title><desc id="desc">Zero bits must match; one bits are ignored. Example 198.51.100.0 with wildcard 0.0.0.255.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="208" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="system-ui, sans-serif">
+<text x="340" y="27" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Wildcard Mask · /24 example</text>
+<text x="112" y="62" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Source prefix</text>
+<text x="112" y="107" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Wildcard</text>
+<text x="112" y="152" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Comparison</text>
+<rect x="180" y="43" width="108" height="32" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="234" y="64" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">198</text>
+<rect x="298" y="43" width="108" height="32" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="352" y="64" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">51</text>
+<rect x="416" y="43" width="108" height="32" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="470" y="64" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">100</text>
+<rect x="534" y="43" width="108" height="32" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="588" y="64" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">0</text>
+<rect x="180" y="88" width="108" height="32" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="234" y="109" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">00000000</text>
+<rect x="298" y="88" width="108" height="32" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="352" y="109" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">00000000</text>
+<rect x="416" y="88" width="108" height="32" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="470" y="109" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">00000000</text>
+<rect x="534" y="88" width="108" height="32" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="588" y="109" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">11111111</text>
+<rect x="180" y="133" width="108" height="32" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="234" y="154" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Compare</text>
+<rect x="298" y="133" width="108" height="32" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="352" y="154" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Compare</text>
+<rect x="416" y="133" width="108" height="32" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="470" y="154" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Compare</text>
+<rect x="534" y="133" width="108" height="32" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="588" y="154" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Ignore</text>
+<text x="340" y="190" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">0 = match the bit   |   1 = ignore the bit</text>
+</g></svg>
