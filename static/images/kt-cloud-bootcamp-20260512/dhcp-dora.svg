@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 318" role="img" aria-labelledby="title desc">
+<title id="title">DHCP DORA</title><desc id="desc">Client sends Discover and Request; server sends Offer and ACK.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="316" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="Arial, 'Malgun Gothic', sans-serif" font-size="16" fill="#1e293b">
+<rect x="35" y="18" width="155" height="36" rx="5" fill="#e2e8f0" stroke="#94a3b8"/><text x="112.5" y="41.28" text-anchor="middle" font-size="16">DHCP Client</text>
+<rect x="490" y="18" width="155" height="36" rx="5" fill="#e2e8f0" stroke="#94a3b8"/><text x="567.5" y="41.28" text-anchor="middle" font-size="16">DHCP Server</text>
+<path d="M112 54V297M568 54V297" stroke="#94a3b8" stroke-dasharray="5 4"/>
+<path d="M112 94H568" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="340" y="85" text-anchor="middle" font-weight="600">1. Discover</text>
+<path d="M568 156H112" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="340" y="147" text-anchor="middle" font-weight="600">2. Offer</text>
+<path d="M112 218H568" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="340" y="209" text-anchor="middle" font-weight="600">3. Request</text>
+<path d="M568 280H112" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="340" y="271" text-anchor="middle" font-weight="600">4. ACK</text>
+</g>
+</svg>
