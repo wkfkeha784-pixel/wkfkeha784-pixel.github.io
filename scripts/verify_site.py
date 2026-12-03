@@ -22,10 +22,12 @@ EXPIRED = 'QA-ONLY-EXPIRED-NEVER-PUBLISH-47c9'
 class Page(HTMLParser):
     def __init__(self, source):
         super().__init__(convert_charrefs=True)
-        self.links, self.ids = [], set()
+        self.links, self.ids, self.meta = [], set(), {}
         self.feed(source)
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == 'meta' and (a.get('property') or a.get('name')):
+            self.meta[a.get('property') or a.get('name')] = a.get('content', '')
         if 'id' in a:
             self.ids.add(a['id'])
         for k in ('href', 'src', 'data-index'):
@@ -48,6 +50,24 @@ def validate_output(out, base):
     for name in ('index.html', 'index.json', 'index.xml', 'search/index.html', 'about/index.html', '404.html', 'sitemap.xml', 'css/site.css', 'js/site.js', 'js/archive.js'):
         require((out/name).is_file() and (out/name).stat().st_size > 0, f'Missing output: {name}')
     pages = {p.relative_to(out).as_posix(): Page(p.read_text(encoding='utf-8')) for p in out.rglob('*.html')}
+    og = out/'images/jaradom-og-v1.png'
+    require(og.is_file(), 'Missing social image')
+    png = og.read_bytes()
+    require(png[:8] == b'\x89PNG\r\n\x1a\n' and int.from_bytes(png[16:20], 'big') == 1200 and int.from_bytes(png[20:24], 'big') == 630, 'Invalid social PNG dimensions')
+    require(hashlib.sha256(png).hexdigest() == 'cf0f9c5342c111f5f85aec56d5ac3cd21c90f696711868ac212897d3c4392af0', 'Unexpected social image bytes')
+    social_pages = 0
+    for name, page in pages.items():
+        if 'og:site_name' not in page.meta: continue  # Hugo redirect aliases are not content pages.
+        m = page.meta
+        require(m.get('og:site_name') == 'jaradom' and m.get('og:title') and m.get('og:description'), f'Social title/description missing: {name}')
+        require(m.get('og:image') == urljoin(base, 'images/jaradom-og-v1.png') and m.get('twitter:image') == m['og:image'], f'Social image URL: {name}')
+        require(m.get('og:image:width') == '1200' and m.get('og:image:height') == '630' and m.get('twitter:card') == 'summary_large_image', f'Social dimensions/card: {name}')
+        require(m.get('og:url') in page.links, f'Social URL must match canonical: {name}')
+        social_pages += 1
+    for name in ('index.html', 'about/index.html', 'search/index.html'):
+        require(pages[name].meta.get('og:site_name') == 'jaradom', f'Missing social metadata: {name}')
+    require('https://github.com/wkfkeha784-pixel' in pages['about/index.html'].links, 'Missing GitHub profile link')
+    print(f'PASS: social PNG integrity, metadata and about link ({social_pages} pages)')
     link_count = 0
     for name, page in pages.items():
         current = base + (name[:-10] if name.endswith('index.html') else name)

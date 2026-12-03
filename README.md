@@ -66,3 +66,7 @@ CSS·JavaScript 및 검색 데이터는 Hugo SHA-256 fingerprint 경로로 참�
 ## 브랜드 자산
 
 `static/images/jaradom-logo.svg`는 확정된 기하학적 물고기 심볼이다. 헤더와 SVG 파비콘은 동일한 SHA-256 fingerprint 자산을 사용한다. 사이트의 기존 라이트·다크 팔레트, 게시글 URL, 검색·분류 및 배포 규칙을 유지한다.
+
+## 소개 및 외부 공유
+
+소개 페이지는 닉네임 중심으로 운영하고 공개 GitHub 프로필·웹 포트폴리오로 연결한다. 공통 헤더의 Open Graph 및 Twitter Card 메타데이터는 각 페이지 제목·설명·canonical URL을 사용한다. `static/images/jaradom-og-v1.png`는 1200×630 공통 공유 이미지(브랜드 원본의 웹용 4색 PNG)이며, 변경 시 버전 파일명과 검증 SHA-256을 함께 갱신한다. 외부 서비스별 공유 캐시는 별도 확인이 필요하다.
