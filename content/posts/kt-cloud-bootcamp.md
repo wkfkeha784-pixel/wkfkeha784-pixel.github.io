@@ -20,7 +20,7 @@ tags: ["KT Cloud Bootcamp"]
 | 학습 기간 | 학습 내용 |
 | --- | --- |
 | 05.12~05.15 | [네트워크 기초, OSI 7계층, 라우팅, NAT/PAT, Linux 웹서버](../kt-cloud-bootcamp-week-01/) |
-| 05.18~05.22 | ACL, VLAN, HSRP, Linux 계정·권한, AWS VPC·EC2 |
+| 05.18~05.22 | [ACL, VLAN, HSRP, Linux 계정·권한, AWS VPC·EC2](../kt-cloud-bootcamp-week-02/) |
 | 05.26~05.29 | NFS, DNS, KVM, VM Migration, OpenStack 네트워크, OVS |
 | 06.01~06.05 | Bash, Ansible, HAProxy, AWS 자동화, Docker 기초 |
 | 06.08~06.12 | Dockerfile, Compose, Swarm, OpenStack 구축 및 자원 관리 |
