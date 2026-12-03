@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 275" role="img" aria-labelledby="title desc">
+<title id="title">Encapsulation</title><desc id="desc">TCP data becomes a segment, IP packet, and Ethernet frame as headers are added.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="273" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="Arial, sans-serif" font-size="16" fill="#1e293b">
+<text x="19" y="47" text-anchor="start" font-size="14" font-weight="600">L7  Data</text>
+<rect x="240" y="25" width="420" height="36" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="450" y="47.62" text-anchor="middle" font-size="14">Data</text>
+<path d="M216 54V83" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="19" y="107" text-anchor="start" font-size="14" font-weight="600">L4  Segment</text>
+<rect x="240" y="85" width="95" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="287.5" y="107.62" text-anchor="middle" font-size="14">TCP</text>
+<rect x="335" y="85" width="325" height="36" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="497.5" y="107.62" text-anchor="middle" font-size="14">Data</text>
+<path d="M216 114V143" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="19" y="167" text-anchor="start" font-size="14" font-weight="600">L3  Packet</text>
+<rect x="240" y="145" width="80" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="280" y="167.62" text-anchor="middle" font-size="14">IP</text>
+<rect x="320" y="145" width="95" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="367.5" y="167.62" text-anchor="middle" font-size="14">TCP</text>
+<rect x="415" y="145" width="245" height="36" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="537.5" y="167.62" text-anchor="middle" font-size="14">Data</text>
+<path d="M216 174V203" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="19" y="227" text-anchor="start" font-size="14" font-weight="600">L2  Frame</text>
+<rect x="240" y="205" width="85" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="282.5" y="227.62" text-anchor="middle" font-size="14">Ethernet</text>
+<rect x="325" y="205" width="70" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="360" y="227.62" text-anchor="middle" font-size="14">IP</text>
+<rect x="395" y="205" width="80" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="435" y="227.62" text-anchor="middle" font-size="14">TCP</text>
+<rect x="475" y="205" width="150" height="36" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="550" y="227.62" text-anchor="middle" font-size="14">Data</text>
+<rect x="625" y="205" width="35" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="642.5" y="226.63" text-anchor="middle" font-size="11">FCS</text>
+</g></svg>
