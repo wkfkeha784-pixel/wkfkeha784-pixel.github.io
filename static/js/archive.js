@@ -39,7 +39,7 @@
   }
   if(typeof module!=='undefined' && module.exports) {module.exports={filterPosts,scopePosts,safeURL}; return;}
   const root=document.querySelector('#archive'); if(!root)return;
-  const form=document.querySelector('#archive-form'), q=document.querySelector('#q'), status=document.querySelector('#result-count'), results=document.querySelector('#results');
+  const form=document.querySelector('#archive-form'), q=document.querySelector('#archive-query'), status=document.querySelector('#archive-count'), results=document.querySelector('#archive-results');
   const fallback=document.querySelector('#archive-fallback'), dynamic=document.querySelector('#archive-dynamic'), pager=document.querySelector('#archive-pager'), pageLabel=document.querySelector('#archive-page'), prev=document.querySelector('#archive-prev'), next=document.querySelector('#archive-next');
   const controls={category:document.querySelector('#filter-category'),series:document.querySelector('#filter-series'),week:document.querySelector('#filter-week'),type:document.querySelector('#filter-type'),tag:document.querySelector('#filter-tag'),sort:document.querySelector('#filter-sort')};
   const searchMode=root.dataset.searchMode==='true', keys=['q','category','series','week','type','tag','sort','p'];
@@ -67,13 +67,18 @@
     const desc=document.createElement('p');desc.textContent=p.description||'';
     const meta=document.createElement('div');meta.className='meta';
     for(const s of [p.record_period,p.record_type&&TYPES[type(p)]])if(s){const span=document.createElement('span');span.textContent=s;meta.append(span);}
-    for(const k of ['categories','series','weeks','tags'])for(const term of termLinks(p,k))appendLink(meta,term,k==='tags'?'#':'');
+    for(const term of termLinks(p,'categories'))appendLink(meta,term);
+    const series=termLinks(p,'series'), weeks=termLinks(p,'weeks');
+    for(const term of weeks.length?weeks:series){const label=weeks.length&&series.length?term.label.replace(series[0].label+' ',''):term.label;appendLink(meta,{...term,label});}
+    const tags=document.createElement('div');tags.className='post-tags';
+    for(const term of termLinks(p,'tags'))if(!series.length||term.label!=='KT Cloud Bootcamp')appendLink(tags,term,'#');
+    if(tags.childElementCount)meta.append(tags);
     row.append(h,desc,meta);return row;
   }
   fetch(root.dataset.index).then(r=>{if(!r.ok)throw Error('index unavailable');return r.json();}).then(raw=>{
-    if(!Array.isArray(raw))throw Error('invalid index');
+    if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.title!=='string'||typeof p.content!=='string'||!p.term_links||!Array.isArray(p.series)||!Array.isArray(p.weeks)))throw Error('invalid index schema');
     const items=scopePosts(raw.filter(p=>p&&typeof p.title==='string'&&safeURL(p.url,location.href)),root.dataset.scopeKey,root.dataset.scopeUrl,location.href);
-    for(const [field,key] of Object.entries(FIELDS))for(const v of optionValues(items,key))addOption(controls[field],v,v);
+    for(const [field,key] of Object.entries(FIELDS))for(const v of optionValues(items,key)){const label=field==='week'?v.replace(/^.*?(\d+주차)$/,'$1'):v;addOption(controls[field],v,label);}
     for(const v of [...new Set(items.map(type))].sort((a,b)=>rank({record_type:a})-rank({record_type:b})||a.localeCompare(b)))addOption(controls.type,v,TYPES[v]||v);
     function render(update=false) {
       readControls();

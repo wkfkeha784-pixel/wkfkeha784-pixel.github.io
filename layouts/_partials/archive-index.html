@@ -1,0 +1,8 @@
+{{- $items := slice -}}{{- range (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+{{- $p := . -}}{{- $links := dict -}}
+{{- range slice "categories" "series" "weeks" "tags" -}}
+  {{- $terms := slice -}}{{- range $p.GetTerms . -}}{{- $terms = $terms | append (dict "label" .LinkTitle "url" .RelPermalink) -}}{{- end -}}
+  {{- $links = merge $links (dict . $terms) -}}
+{{- end -}}
+{{- $items = $items | append (dict "title" .Title "url" .RelPermalink "description" (.Description | default (.Summary | plainify)) "content" .Plain "tags" (.Params.tags | default slice) "categories" (.Params.categories | default slice) "series" (.Params.series | default slice) "weeks" (.Params.weeks | default slice) "record_type" (.Params.record_type | default "article") "study_date" (.Params.study_date | default "") "record_period" (.Params.record_period | default "") "published" .Date.Unix "term_links" $links) -}}
+{{- end -}}{{- if $items -}}{{- $items | jsonify -}}{{- else -}}[]{{- end -}}

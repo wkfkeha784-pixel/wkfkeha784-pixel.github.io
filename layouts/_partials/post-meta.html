@@ -1,6 +1,7 @@
 <div class="meta">{{ with .Params.record_period }}<span>{{ . }}</span>{{ end }}
 {{ with .Params.record_type }}<span>{{ partial "record-type.html" . }}</span>{{ end }}
 {{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
-{{ range .GetTerms "series" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
-{{ range .GetTerms "weeks" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
-{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}</div>
+{{ $series := .GetTerms "series" }}{{ $weeks := .GetTerms "weeks" }}
+{{ if $weeks }}{{ $prefix := "" }}{{ with $series }}{{ $prefix = printf "%s " (index . 0).LinkTitle }}{{ end }}{{ range $weeks }}<a href="{{ .RelPermalink }}">{{ if $prefix }}{{ replace .LinkTitle $prefix "" }}{{ else }}{{ .LinkTitle }}{{ end }}</a>{{ end }}
+{{ else }}{{ range $series }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}
+{{ with .GetTerms "tags" }}<div class="post-tags">{{ range . }}{{ if not (and $series (eq .LinkTitle "KT Cloud Bootcamp")) }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}{{ end }}</div>{{ end }}</div>

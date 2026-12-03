@@ -56,3 +56,7 @@ tags: ["Linux"]
 - CI는 Node 내장 테스트, 격리된 테스트 글, 실제 발행용 빌드 및 로컬 HTTP 서버의 Chromium/Chrome 헤드리스 브라우저 기능 검증을 수행합니다. `python3 scripts/verify_site.py --hugo hugo --browser`로 재현할 수 있습니다(Chrome 또는 Chromium 필요). 실제 배포 URL 브라우저 검증은 별도입니다.
 
 [Hugo 공식 문서](https://gohugo.io/)
+
+## 배포 캐시 일관성
+
+CSS·JavaScript 및 검색 데이터는 Hugo SHA-256 fingerprint 경로로 참조합니다. 기존 정적 경로와 `index.json`은 호환성을 위해 보존하되 새 화면은 해당 배포의 fingerprint 자산을 사용합니다. CI에서 fingerprint 무결성, 기존 경로에 오래된 자산을 넣은 격리 브라우저, 필터의 실제 computed style을 검사합니다. 운영 화면이 비정상이면 원격 URL과 로딩 자산 버전을 별도로 확인합니다.
