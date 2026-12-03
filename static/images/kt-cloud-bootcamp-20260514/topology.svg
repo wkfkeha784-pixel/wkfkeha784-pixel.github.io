@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" role="img" aria-labelledby="title desc">
+<title id="title">HQ and branch routed lab</title><desc id="desc">HQ and BR1 connect through a central NAT router, which connects to the separate VMware NAT gateway via VMnet8. Documentation addresses.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="378" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="Arial, sans-serif" font-size="16" fill="#1e293b">
+<rect x="272" y="18" width="136" height="34" rx="4" fill="#fff" stroke="#94a3b8"/><text x="340" y="40.28" text-anchor="middle" font-size="16">Internet</text>
+<rect x="234" y="70" width="212" height="38" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="340" y="94.28" text-anchor="middle" font-size="16">VMware NAT Gateway</text>
+<path d="M340 70V52" fill="none" stroke="#475569" stroke-width="2"/>
+<rect x="250" y="124" width="180" height="36" rx="4" fill="#fff" stroke="#94a3b8"/><text x="340" y="147.28" text-anchor="middle" font-size="16">VMnet8 / Cloud3</text>
+<path d="M340 108V124" fill="none" stroke="#475569" stroke-width="2"/>
+<rect x="255" y="186" width="170" height="44" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="340" y="213.28" text-anchor="middle" font-size="16">NAT Router</text>
+<path d="M340 160V186" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="451" y="150" text-anchor="middle" font-size="14">203.0.113.32/28</text>
+<rect x="28" y="186" width="140" height="44" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="98" y="213.28" text-anchor="middle" font-size="16">HQ Router</text>
+<rect x="512" y="186" width="140" height="44" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="582" y="213.28" text-anchor="middle" font-size="16">BR1 Router</text>
+<path d="M168 208H255" fill="none" stroke="#475569" stroke-width="2"/>
+<path d="M425 208H512" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="211" y="175" text-anchor="middle" font-size="13">.0/28</text>
+<text x="469" y="175" text-anchor="middle" font-size="13">.16/28</text>
+<text x="211" y="247" text-anchor="middle" font-size="12">203.0.113.0/28</text>
+<text x="469" y="247" text-anchor="middle" font-size="12">203.0.113.16/28</text>
+<rect x="28" y="272" width="140" height="34" rx="4" fill="#fff" stroke="#94a3b8"/><text x="98" y="293.29" text-anchor="middle" font-size="13">VMnet1 / Cloud1</text>
+<rect x="512" y="272" width="140" height="34" rx="4" fill="#fff" stroke="#94a3b8"/><text x="582" y="293.29" text-anchor="middle" font-size="13">VMnet2 / Cloud2</text>
+<path d="M98 230V272" fill="none" stroke="#475569" stroke-width="2"/>
+<path d="M582 230V272" fill="none" stroke="#475569" stroke-width="2"/>
+<rect x="28" y="327" width="140" height="35" rx="4" fill="#fff" stroke="#94a3b8"/><text x="98" y="349.78" text-anchor="middle" font-size="16">HQWEB</text>
+<rect x="512" y="327" width="140" height="35" rx="4" fill="#fff" stroke="#94a3b8"/><text x="582" y="349.78" text-anchor="middle" font-size="16">BRCLIENT</text>
+<path d="M98 306V327" fill="none" stroke="#475569" stroke-width="2"/>
+<path d="M582 306V327" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="184" y="298" text-anchor="start" font-size="12">192.0.2.0/24</text>
+<text x="495" y="298" text-anchor="end" font-size="12">198.51.100.0/24</text>
+</g></svg>

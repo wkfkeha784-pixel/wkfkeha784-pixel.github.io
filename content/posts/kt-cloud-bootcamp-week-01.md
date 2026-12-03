@@ -29,26 +29,13 @@ tags: ["KT Cloud Bootcamp", "Network", "Linux", "AWS"]
 - TCP/UDP, Wireshark HTTP 패킷 분석, Subnetting
 - GNS3 라우팅, AWS Route Table, VMware 및 모니터링
 
-## 5월 14일 - 정적 라우팅 및 Linux 웹서버
+## 5월 14일 - 정적 라우팅, NAT/PAT 및 Linux 웹서버 실습
 
-GNS3에서 본사망과 지사망, 인터넷 방향 네트워크를 구성하고 Static Route와 Default Route를 설정했다. VMware에서는 본사와 지사 네트워크를 각각 별도의 VMnet으로 구분하고, 인터넷 방향 연결에는 NAT 네트워크를 사용했다.
+[5월 14일 상세 학습기록 - 정적 라우팅, NAT/PAT 및 Linux 웹서버 실습](../kt-cloud-bootcamp-20260514/)
 
-```text
-본사 웹서버 ─ 본사 라우터 ─ 중간 라우터 ─ 지사 라우터 ─ 지사 클라이언트
-```
-
-Rocky Linux에 Apache httpd를 설치하고 `/var/www/html/index.html`에 테스트 페이지를 작성했다. 웹서버 서비스의 즉시 실행과 부팅 시 자동 실행 설정도 구분해서 공부했다.
-
-```bash
-systemctl start httpd
-systemctl enable httpd
-```
-
-본사 웹서버 VM을 Full Clone해 지사 클라이언트를 만드는 과정에서 IP 설정을 수정하기 전에도 같은 웹페이지가 표시되어 접속 대상을 구분하기 어려웠다. Clone 과정에서 웹 문서와 네트워크 설정까지 복사되었을 수 있고, 브라우저 캐시도 가능한 원인이었다.
-
-당시 기록에는 원인을 하나로 확정한 결과가 없다. 대신 VM 복제 후 IP와 Gateway, Hostname, 네트워크 어댑터, 서비스 상태를 다시 확인하는 방법을 정리했다. 서버마다 테스트 페이지의 내용을 다르게 설정하면 실제 어느 서버에서 응답했는지 구분하기도 쉽다.
-
-Windows Host에서 GNS3 라우터로 ping이 실패한 문제도 있었다. 점검 순서는 IP와 Gateway, VMnet 연결, 라우터 인터페이스, Routing Table, 방화벽 순으로 정리했다.
+- NAT/PAT, Static Route, Default Route 및 GNS3 본사·지사망 구성
+- VMware VMnet, Rocky Linux, Apache httpd 및 Full Clone
+- ping 실패와 복제 VM 접속 대상 혼동, 네트워크·서비스 점검 순서
 
 ## 5월 15일 - NAT/PAT 및 GRE 터널
 
