@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 345" role="img" aria-labelledby="title desc">
+<title id="title">VPC internet connectivity</title><desc id="desc">Public EC2 directly uses IGW; private EC2 initiates outbound traffic through public NAT gateway.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="343" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="Arial, 'Malgun Gothic', sans-serif" font-size="16" fill="#1e293b">
+<rect x="18" y="15" width="490" height="314" rx="8" fill="#f1f5f9" stroke="#64748b"/><text x="34" y="39" font-weight="600">VPC</text><rect x="34" y="52" width="450" height="145" rx="6" fill="#e0f2fe" stroke="#94a3b8"/><text x="49" y="74" font-weight="600">Public subnet</text><rect x="34" y="214" width="450" height="98" rx="6" fill="#e2e8f0" stroke="#94a3b8"/><text x="49" y="237" font-weight="600">Private subnet</text>
+<rect x="62" y="88" width="155" height="36" rx="5" fill="#fff" stroke="#94a3b8"/><text x="139.5" y="111.28" text-anchor="middle" font-size="16">Public EC2</text>
+<rect x="278" y="141" width="187" height="36" rx="5" fill="#fff" stroke="#94a3b8"/><text x="371.5" y="163.62" text-anchor="middle" font-size="14">Public NAT GW + EIP</text>
+<rect x="62" y="251" width="155" height="36" rx="5" fill="#fff" stroke="#94a3b8"/><text x="139.5" y="274.28" text-anchor="middle" font-size="16">Private EC2</text>
+<rect x="487" y="87" width="75" height="42" rx="5" fill="#fff" stroke="#94a3b8"/><text x="524.5" y="113.28" text-anchor="middle" font-size="16">IGW</text>
+<rect x="575" y="87" width="92" height="42" rx="5" fill="#fff" stroke="#94a3b8"/><text x="621" y="112.62" text-anchor="middle" font-size="14">Internet</text>
+<path d="M217 106H487" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M217 269H371V177" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M465 159H525V129" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M562 108H575" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="270" y="98" font-size="13">via public route</text><text x="235" y="261" font-size="13">outbound</text>
+</g>
+</svg>
