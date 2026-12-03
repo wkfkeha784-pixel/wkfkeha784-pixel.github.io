@@ -42,6 +42,8 @@ tags: ["KT Cloud Bootcamp","Network","Linux","AWS","Security"]
 
 ## 5월 21일 - Linux 운영·권한 및 SSH
 
+[5월 21일 상세 학습기록 - Linux 서비스 운영, 권한 관리 및 SSH 자동화 기초](../kt-cloud-bootcamp-20260521/)
+
 - Shell Script, PATH, Boot Process, Mount, Vim
 - Apache httpd, 포트, firewalld, SELinux, 사용자·그룹·권한
 - SSH 키 인증, known_hosts, authorized_keys, SSH Config와 자동화
