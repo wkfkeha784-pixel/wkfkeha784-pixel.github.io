@@ -50,6 +50,8 @@ tags: ["KT Cloud Bootcamp","Network","Linux","AWS","Security"]
 
 ## 5월 22일 - Linux 복습과 AWS 웹서비스 팀 실습
 
+[5월 22일 상세 학습기록 - Linux 복습 및 AWS Bastion, NAT Gateway, Classic Load Balancer 팀 실습](../kt-cloud-bootcamp-20260522/)
+
 - sudo, 표준 입출력, inode와 링크, SSH 인증 및 Static IP 설정
 - Public/Private Subnet, Bastion, NAT Gateway, Classic Load Balancer, Private Web 서버
 - 팀 실습에서 CLB 설정, 대상 서버 등록 및 DNS 접속 검증 담당
