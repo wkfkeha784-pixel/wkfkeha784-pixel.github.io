@@ -1,4 +1,6 @@
-# 기술과 일상
+# jaradom
+
+기술과 일상 기록을 위한 개인 블로그. 기존 사이트 이름과 별개로 게시글 URL과 발행 기록은 그대로 유지합니다.
 
 Hugo 기반의 개인 기술·일상 블로그입니다. 외부 테마나 데이터베이스 없이 Markdown으로 글을 관리합니다.
 
@@ -60,3 +62,7 @@ tags: ["Linux"]
 ## 배포 캐시 일관성
 
 CSS·JavaScript 및 검색 데이터는 Hugo SHA-256 fingerprint 경로로 참조합니다. 기존 정적 경로와 `index.json`은 호환성을 위해 보존하되 새 화면은 해당 배포의 fingerprint 자산을 사용합니다. CI에서 fingerprint 무결성, 기존 경로에 오래된 자산을 넣은 격리 브라우저, 필터의 실제 computed style을 검사합니다. 운영 화면이 비정상이면 원격 URL과 로딩 자산 버전을 별도로 확인합니다.
+
+## 브랜드 자산
+
+`static/images/jaradom-logo.svg`는 확정된 기하학적 물고기 심볼이다. 헤더와 SVG 파비콘은 동일한 SHA-256 fingerprint 자산을 사용한다. 사이트의 기존 라이트·다크 팔레트, 게시글 URL, 검색·분류 및 배포 규칙을 유지한다.

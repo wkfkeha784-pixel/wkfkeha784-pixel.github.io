@@ -27,6 +27,10 @@ PROBE = r"""
   check($('#archive-error').hidden,'no archive error');
   check(!$('#q') && !$('#result-count') && !$('#results'),'legacy IDs isolated');
   check(/archive-index\.[a-f0-9]{64}\.json$/.test(root.dataset.index),'versioned JSON');
+  const logo=$('.brand-logo'), brand=$('.brand');
+  check(logo && logo.complete && logo.naturalWidth>0 && brand.textContent.trim()==='jaradom','brand logo and name');
+  check(logo.getBoundingClientRect().width===28 && logo.getBoundingClientRect().height===28,'brand dimensions');
+  check($('link[rel=icon]').href===logo.src,'favicon uses the same logo');
   const grid=$('.archive-filters');
   check(getComputedStyle(grid).display==='grid','filter grid CSS not loaded');
   const labels=[...grid.querySelectorAll('label')];
