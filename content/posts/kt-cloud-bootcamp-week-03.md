@@ -34,6 +34,8 @@ tags: ["KT Cloud Bootcamp", "Linux", "AWS", "Storage", "Virtualization", "OpenSt
 
 ## 5월 28일 - OpenStack 노드와 가상 네트워크
 
+[5월 28일 상세 학습기록 - OpenStack 구조, VXLAN과 Linux Bridge, OVS 설치](../kt-cloud-bootcamp-20260528/)
+
 - Control/Compute/Network/Storage 역할 및 Overlay·VXLAN·Tenant Network
 - KVM 이미지 수정, Linux Bridge 구성과 VM 네트워크 이동
 - Open vSwitch 설치 및 저장소 문제 점검
