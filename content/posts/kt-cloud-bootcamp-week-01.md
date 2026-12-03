@@ -1,6 +1,7 @@
 ---
 title: "KT Cloud 부트캠프 1주차 - 네트워크 기초 및 Linux 웹서버 실습"
 date: 2026-12-03
+lastmod: 2026-12-03
 draft: false
 record_period: "학습 기간 2026.05.12~2026.05.15"
 description: "네트워크 기초부터 Wireshark 패킷 분석, GNS3 라우팅, Rocky Linux 웹서버, NAT/PAT 및 GRE 터널까지 공부한 첫 주 기록."
@@ -13,6 +14,8 @@ tags: ["KT Cloud Bootcamp", "Network", "Linux", "AWS"]
 [KT Cloud 부트캠프 공부기록 전체 목차](../kt-cloud-bootcamp/)
 
 ## 5월 12일 - 네트워크 및 클라우드 기초
+
+[5월 12일 상세 학습기록 - 네트워크, 클라우드 및 가상화 기초](../kt-cloud-bootcamp-20260512/)
 
 첫날은 LAN과 WAN, IP와 MAC 주소, Subnet, Gateway, DHCP 등 네트워크의 기본 개념부터 정리했다.
 
