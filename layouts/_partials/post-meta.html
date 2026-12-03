@@ -1,3 +1,6 @@
 <div class="meta">{{ with .Params.record_period }}<span>{{ . }}</span>{{ end }}
+{{ with .Params.record_type }}<span>{{ partial "record-type.html" . }}</span>{{ end }}
 {{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+{{ range .GetTerms "series" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+{{ range .GetTerms "weeks" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
 {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}</div>

@@ -1,0 +1,22 @@
+{{ $current := .RelPermalink }}
+<h2 class="side-title">카테고리</h2>
+<ul class="category tree">
+<li><a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>전체 <span class="count">{{ len (where site.RegularPages "Section" "posts") }}</span></a></li>
+{{ range site.Taxonomies.categories.Alphabetical }}
+  {{ $cat := . }}{{ $cp := $cat.Page.RegularPages }}{{ $children := slice }}
+  {{ range site.Taxonomies.series.Alphabetical }}{{ if intersect $cp .Page.RegularPages }}{{ $children = $children | append . }}{{ end }}{{ end }}
+  
+  <li>{{ if $children }}
+    <details class="tree-group" open><summary>{{ $cat.Page.LinkTitle }} <span class="count">{{ len $cp }}</span></summary>
+    <ul><li><a href="{{ $cat.Page.RelPermalink }}"{{ if eq $current $cat.Page.RelPermalink }} aria-current="page"{{ end }}>전체 {{ $cat.Page.LinkTitle }}</a></li>
+    {{ range $children }}
+      {{ $series := . }}{{ $sp := intersect $cp $series.Page.RegularPages }}{{ $weeks := slice }}
+      {{ range site.Taxonomies.weeks.Alphabetical }}{{ if intersect $sp .Page.RegularPages }}{{ $weeks = $weeks | append . }}{{ end }}{{ end }}
+      <li>{{ if $weeks }}<details class="tree-group" open><summary>{{ $series.Page.LinkTitle }} <span class="count">{{ len $sp }}</span></summary><ul>
+      <li><a href="{{ $series.Page.RelPermalink }}"{{ if eq $current $series.Page.RelPermalink }} aria-current="page"{{ end }}>시리즈 전체</a></li>
+      {{ range $weeks }}<li><a href="{{ .Page.RelPermalink }}"{{ if eq $current .Page.RelPermalink }} aria-current="page"{{ end }}>{{ replace .Page.LinkTitle (printf "%s " $series.Page.LinkTitle) "" }} <span class="count">{{ len (intersect $sp .Page.RegularPages) }}</span></a></li>{{ end }}
+      </ul></details>{{ else }}<a href="{{ $series.Page.RelPermalink }}"{{ if eq $current $series.Page.RelPermalink }} aria-current="page"{{ end }}>{{ $series.Page.LinkTitle }} <span class="count">{{ len $sp }}</span></a>{{ end }}</li>
+    {{ end }}
+    </ul></details>
+  {{ else }}<a href="{{ $cat.Page.RelPermalink }}"{{ if eq $current $cat.Page.RelPermalink }} aria-current="page"{{ end }}>{{ $cat.Page.LinkTitle }} <span class="count">{{ len $cp }}</span></a>{{ end }}</li>
+{{ end }}</ul>

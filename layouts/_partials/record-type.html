@@ -1,0 +1,1 @@
+{{- $types := dict "index" "전체 목차" "weekly" "주간 기록" "daily" "상세 기록" "article" "기술 글" "project" "프로젝트" -}}{{- index $types . | default . -}}

@@ -28,8 +28,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/hugo"
           tar -xzf "$RUNNER_TEMP/hugo.tar.gz" -C "$RUNNER_TEMP/hugo" hugo
           echo "$RUNNER_TEMP/hugo" >> "$GITHUB_PATH"
-      - name: Build and test isolated copies
-        run: python3 scripts/verify_site.py --hugo hugo
+      - name: Test archive filtering logic
+        run: node --test scripts/test_archive.cjs
+      - name: Build and test isolated copies with browser acceptance
+        run: python3 scripts/verify_site.py --hugo hugo --browser
 
       - name: Build actual publication files
         run: |

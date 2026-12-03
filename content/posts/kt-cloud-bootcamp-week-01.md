@@ -6,6 +6,10 @@ draft: false
 record_period: "학습 기간 2026.05.12~2026.05.15"
 description: "네트워크 기초부터 Wireshark 패킷 분석, GNS3 라우팅, Rocky Linux 웹서버, NAT/PAT 및 GRE 터널까지 공부한 첫 주 기록."
 categories: ["Learning"]
+series: ["KT Cloud 부트캠프"]
+weeks: ["KT Cloud 부트캠프 1주차"]
+record_type: "weekly"
+study_date: "2026-05-12"
 tags: ["KT Cloud Bootcamp", "Network", "Linux", "AWS"]
 ---
 

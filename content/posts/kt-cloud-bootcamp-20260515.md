@@ -5,6 +5,10 @@ draft: false
 record_period: "학습일 2026.05.15"
 description: "GNS3 Static NAT와 Dynamic PAT 구성, Linux 웹서버 접속, AWS 3-Tier 구조, GRE 패킷 분석과 IPsec VPN."
 categories: ["Learning"]
+series: ["KT Cloud 부트캠프"]
+weeks: ["KT Cloud 부트캠프 1주차"]
+record_type: "daily"
+study_date: "2026-05-15"
 tags: ["KT Cloud Bootcamp", "Network", "GNS3", "Linux", "AWS", "Security"]
 ---
 

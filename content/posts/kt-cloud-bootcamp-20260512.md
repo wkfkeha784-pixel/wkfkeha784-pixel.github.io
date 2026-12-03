@@ -6,6 +6,10 @@ draft: false
 record_period: "학습일 2026.05.12"
 description: "네트워크 주소 체계와 DHCP, 클라우드 서비스 모델, VM·컨테이너, 자동화 및 AWS VPC 패킷 흐름을 공부한 첫날의 학습기록."
 categories: ["Learning"]
+series: ["KT Cloud 부트캠프"]
+weeks: ["KT Cloud 부트캠프 1주차"]
+record_type: "daily"
+study_date: "2026-05-12"
 tags: ["KT Cloud Bootcamp", "Network", "Cloud", "Virtualization", "AWS"]
 ---
 

@@ -1,0 +1,8 @@
+{{ $p := . }}{{ $pages := where site.RegularPages "Section" "posts" }}
+{{ if .Params.series }}{{ $pages = where $pages "Params.series" "intersect" .Params.series }}{{ else if .Params.categories }}{{ $pages = where $pages "Params.categories" "intersect" .Params.categories }}{{ end }}
+{{ if .Params.record_type }}{{ $pages = where $pages "Params.record_type" .Params.record_type }}{{ end }}
+{{ if and .Params.series .Params.study_date }}{{ $pages = $pages.ByParam "study_date" }}{{ else }}{{ $pages = $pages.ByDate }}{{ end }}
+{{ range $i, $v := $pages }}{{ if eq $v.RelPermalink $p.RelPermalink }}{{ if gt (len $pages) 1 }}<nav class="post-neighbors" aria-label="이전 및 다음 글">
+{{ if gt $i 0 }}{{ $prev := index $pages (sub $i 1) }}<a rel="prev" href="{{ $prev.RelPermalink }}"><span>← 이전 글</span><strong>{{ $prev.LinkTitle }}</strong></a>{{ end }}
+{{ if lt (add $i 1) (len $pages) }}{{ $next := index $pages (add $i 1) }}<a rel="next" href="{{ $next.RelPermalink }}"><span>다음 글 →</span><strong>{{ $next.LinkTitle }}</strong></a>{{ end }}
+</nav>{{ end }}{{ end }}{{ end }}

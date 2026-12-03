@@ -5,6 +5,10 @@ draft: false
 record_period: "학습일 2026.05.13"
 description: "IP 헤더, VXLAN, OSI 계층, TCP/UDP, HTTP 패킷 분석, Subnetting, GNS3 라우팅과 VMware 네트워크 실습."
 categories: ["Learning"]
+series: ["KT Cloud 부트캠프"]
+weeks: ["KT Cloud 부트캠프 1주차"]
+record_type: "daily"
+study_date: "2026-05-13"
 tags: ["KT Cloud Bootcamp", "Network", "Wireshark", "GNS3", "AWS", "Virtualization"]
 ---
 
