@@ -5,6 +5,10 @@ draft: false
 record_period: "학습일 2026.05.14"
 description: "NAT/PAT 주소 변환, GNS3 정적 라우팅, VMware VMnet, Rocky Linux Apache 설치 및 VM 복제 후 접속 문제 점검."
 categories: ["Learning"]
+series: ["KT Cloud 부트캠프"]
+weeks: ["KT Cloud 부트캠프 1주차"]
+record_type: "daily"
+study_date: "2026-05-14"
 tags: ["KT Cloud Bootcamp", "Network", "GNS3", "Linux", "AWS", "Virtualization"]
 ---
 

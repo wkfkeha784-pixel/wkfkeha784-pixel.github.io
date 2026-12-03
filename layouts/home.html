@@ -1,1 +1,3 @@
-{{ define "main" }}<h1>글 목록</h1>{{ $posts := where site.RegularPages "Section" "posts" }}{{ $pager := .Paginate $posts.ByDate.Reverse }}{{ range $pager.Pages }}{{ partial "post-row.html" . }}{{ else }}<p class="empty">아직 발행한 글이 없습니다.</p>{{ end }}{{ partial "pager.html" $pager }}{{ end }}
+{{ define "main" }}<h1>글 목록</h1>
+{{ partial "archive-controls.html" (dict "page" . "search" false) }}
+<div id="archive-fallback">{{ $posts := where site.RegularPages "Section" "posts" }}{{ $pager := .Paginate $posts.ByDate.Reverse }}{{ range $pager.Pages }}{{ partial "post-row.html" . }}{{ else }}<p class="empty">아직 발행한 글이 없습니다.</p>{{ end }}{{ partial "pager.html" $pager }}</div>{{ end }}

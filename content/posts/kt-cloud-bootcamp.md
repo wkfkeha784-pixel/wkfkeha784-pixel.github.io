@@ -5,6 +5,9 @@ draft: false
 record_period: "학습 기간 2026.05~2026.11"
 description: "KT Cloud 부트캠프에서 공부한 수업 내용과 실습, 세 차례 팀 프로젝트 및 해커톤 기록을 정리한다."
 categories: ["Learning"]
+series: ["KT Cloud 부트캠프"]
+record_type: "index"
+study_date: "2026-05-12"
 tags: ["KT Cloud Bootcamp"]
 ---
 

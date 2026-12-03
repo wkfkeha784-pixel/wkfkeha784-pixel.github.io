@@ -6,7 +6,8 @@
 <link rel="canonical" href="{{ .Permalink }}">
 <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
 {{ with site.Home.OutputFormats.Get "RSS" }}<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">{{ end }}
-<script src="{{ "js/site.js" | relURL }}" defer></script></head>
+<script src="{{ "js/site.js" | relURL }}" defer></script>
+<script src="{{ "js/archive.js" | relURL }}" defer></script></head>
 <body><a class="skip" href="#main">본문으로 이동</a>
 <header><div class="shell top"><a class="brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a><nav aria-label="주 메뉴">
 <a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>글 목록</a>
@@ -15,7 +16,6 @@
 <a href="{{ "about/" | relURL }}"{{ if eq .Path "/about" }} aria-current="page"{{ end }}>소개</a>
 <button class="plain" id="theme" type="button" hidden>다크 모드</button></nav></div></header>
 <div class="shell layout"><aside aria-label="카테고리"><p class="intro">클라우드 인프라와 시스템 운영을 공부합니다.<br>가끔 영화, 게임, 소설 이야기도 씁니다.</p>
-<h2 class="side-title">카테고리</h2><ul class="category"><li><a href="{{ site.Home.RelPermalink }}">전체 <span class="count">{{ len (where site.RegularPages "Section" "posts") }}</span></a></li>
-{{ range site.Taxonomies.categories.Alphabetical }}<li><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }} <span class="count">{{ .Count }}</span></a></li>{{ end }}</ul></aside>
+{{ partial "category-tree.html" . }}</aside>
 <main id="main" class="content" tabindex="-1">{{ block "main" . }}{{ end }}</main></div>
 <footer><div class="shell">{{ site.Title }}{{ with site.Home.OutputFormats.Get "RSS" }} · <a class="rss" href="{{ .RelPermalink }}">RSS</a>{{ end }}</div></footer></body></html>

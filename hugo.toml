@@ -9,6 +9,8 @@ enableRobotsTXT = true
 [taxonomies]
   category = 'categories'
   tag = 'tags'
+  series = 'series'
+  week = 'weeks'
 [pagination]
   pagerSize = 15
 [outputs]
