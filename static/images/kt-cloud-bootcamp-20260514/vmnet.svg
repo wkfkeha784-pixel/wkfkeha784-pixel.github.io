@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" role="img" aria-labelledby="title desc">
+<title id="title">VMware network types</title><desc id="desc">Bridged attaches VM to external LAN; Host-only connects VM and host on a private virtual network; NAT connects through host NAT.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="358" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="Arial, sans-serif" font-size="16" fill="#1e293b">
+<text x="22" y="41" text-anchor="start" font-size="17" font-weight="600">Bridged</text>
+<rect x="22" y="54" width="100" height="36" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="72" y="77.28" text-anchor="middle" font-size="16">VM</text>
+<rect x="175" y="54" width="192" height="36" rx="4" fill="#fff" stroke="#94a3b8"/><text x="271" y="76.95" text-anchor="middle" font-size="15">VMnet0 / Bridge</text>
+<rect x="421" y="54" width="235" height="36" rx="4" fill="#fff" stroke="#94a3b8"/><text x="538.5" y="76.95" text-anchor="middle" font-size="15">Physical LAN</text>
+<path d="M122 72H175" fill="none" stroke="#475569" stroke-width="2"/>
+<path d="M367 72H421" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="340" y="111" text-anchor="middle" font-size="14">VM joins LAN</text>
+<text x="22" y="151" text-anchor="start" font-size="17" font-weight="600">Host-only</text>
+<rect x="22" y="164" width="100" height="36" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="72" y="187.28" text-anchor="middle" font-size="16">VM</text>
+<rect x="175" y="164" width="192" height="36" rx="4" fill="#fff" stroke="#94a3b8"/><text x="271" y="186.95" text-anchor="middle" font-size="15">VMnet1 / 2</text>
+<rect x="421" y="164" width="235" height="36" rx="4" fill="#fff" stroke="#94a3b8"/><text x="538.5" y="186.95" text-anchor="middle" font-size="15">Host adapter</text>
+<path d="M122 182H175" fill="none" stroke="#475569" stroke-width="2"/>
+<path d="M367 182H421" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="340" y="221" text-anchor="middle" font-size="14">No external path by default</text>
+<text x="22" y="261" text-anchor="start" font-size="17" font-weight="600">NAT</text>
+<rect x="22" y="274" width="100" height="36" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="72" y="297.28" text-anchor="middle" font-size="16">VM</text>
+<rect x="175" y="274" width="192" height="36" rx="4" fill="#fff" stroke="#94a3b8"/><text x="271" y="296.95" text-anchor="middle" font-size="15">VMnet8</text>
+<rect x="421" y="274" width="235" height="36" rx="4" fill="#fff" stroke="#94a3b8"/><text x="538.5" y="296.95" text-anchor="middle" font-size="15">Host NAT / LAN</text>
+<path d="M122 292H175" fill="none" stroke="#475569" stroke-width="2"/>
+<path d="M367 292H421" fill="none" stroke="#475569" stroke-width="2"/>
+<text x="340" y="331" text-anchor="middle" font-size="14">Outbound via NAT</text>
+</g></svg>

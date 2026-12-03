@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 262" role="img" aria-labelledby="title desc">
+<title id="title">Dynamic PAT</title><desc id="desc">Three internal TCP connections to the same remote endpoint share one translated IP with distinct source ports.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="260" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="Arial, sans-serif" font-size="16" fill="#1e293b">
+<text x="128" y="28" text-anchor="middle" font-size="17" font-weight="600">Internal sources</text>
+<text x="550" y="28" text-anchor="middle" font-size="17" font-weight="600">Translated sources</text>
+<rect x="282" y="100" width="116" height="52" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="340" y="131.94" text-anchor="middle" font-size="18">PAT</text>
+<rect x="18" y="48" width="220" height="38" rx="4" fill="#fff" stroke="#94a3b8"/><text x="128" y="71.95" text-anchor="middle" font-size="15">192.0.2.10:1234</text>
+<rect x="442" y="48" width="220" height="38" rx="4" fill="#fff" stroke="#94a3b8"/><text x="552" y="71.95" text-anchor="middle" font-size="15">203.0.113.9:40001</text>
+<path d="M238 67H260V111H282" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M398 111H420V67H442" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="18" y="112" width="220" height="38" rx="4" fill="#fff" stroke="#94a3b8"/><text x="128" y="135.95" text-anchor="middle" font-size="15">192.0.2.20:1235</text>
+<rect x="442" y="112" width="220" height="38" rx="4" fill="#fff" stroke="#94a3b8"/><text x="552" y="135.95" text-anchor="middle" font-size="15">203.0.113.9:40002</text>
+<path d="M238 131H260V126H282" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M398 126H420V131H442" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="18" y="176" width="220" height="38" rx="4" fill="#fff" stroke="#94a3b8"/><text x="128" y="199.95" text-anchor="middle" font-size="15">192.0.2.30:1234</text>
+<rect x="442" y="176" width="220" height="38" rx="4" fill="#fff" stroke="#94a3b8"/><text x="552" y="199.95" text-anchor="middle" font-size="15">203.0.113.9:40003</text>
+<path d="M238 195H260V141H282" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M398 141H420V195H442" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="245" text-anchor="middle" font-size="15">Same translated IP, distinct source ports</text>
+</g></svg>

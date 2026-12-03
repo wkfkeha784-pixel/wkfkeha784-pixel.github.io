@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 344" role="img" aria-labelledby="title desc">
+<title id="title">Network and HTTP troubleshooting</title><desc id="desc">Check addresses, link, routes, filtering and HTTP service in sequence; same-subnet traffic does not need a default gateway.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="342" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="Arial, sans-serif" font-size="16" fill="#1e293b">
+<rect x="32" y="14" width="345" height="42" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="204.5" y="39.95" text-anchor="middle" font-size="15">1. IP / prefix / destination</text>
+<text x="396" y="40" text-anchor="start" font-size="14">ip addr</text>
+<path d="M205 56V79" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="32" y="79" width="345" height="42" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="204.5" y="104.95" text-anchor="middle" font-size="15">2. VMnet / link / ARP</text>
+<text x="396" y="105" text-anchor="start" font-size="14">ip neigh / interface status</text>
+<path d="M205 121V144" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="32" y="144" width="345" height="42" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="204.5" y="169.95" text-anchor="middle" font-size="15">3. Gateway / return route</text>
+<text x="396" y="170" text-anchor="start" font-size="14">ip route / show ip route</text>
+<path d="M205 186V209" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="32" y="209" width="345" height="42" rx="4" fill="#e2e8f0" stroke="#94a3b8"/><text x="204.5" y="234.95" text-anchor="middle" font-size="15">4. NAT if needed / firewall</text>
+<text x="396" y="235" text-anchor="start" font-size="14">translation and filter rules</text>
+<path d="M205 251V274" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="32" y="274" width="345" height="42" rx="4" fill="#dbeafe" stroke="#94a3b8"/><text x="204.5" y="299.95" text-anchor="middle" font-size="15">5. HTTP service / response / logs</text>
+<text x="396" y="300" text-anchor="start" font-size="14">ss / curl / access_log</text>
+</g></svg>
