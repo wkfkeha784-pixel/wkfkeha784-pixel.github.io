@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import threading
 from urllib.parse import urlsplit, unquote
+import re
 
 PROBE = r"""
 <script>
@@ -23,7 +24,20 @@ PROBE = r"""
   for(let i=0;i<120 && root?.dataset.ready!=='true';i++)await wait(50);
   check(root?.dataset.ready==='true','archive initialization');
   check(!$('#archive-form').hidden,'controls visible');
-  const q=$('#q'), count=$('#result-count'), result=$('#results'), fallback=$('#archive-fallback');
+  check($('#archive-error').hidden,'no archive error');
+  check(!$('#q') && !$('#result-count') && !$('#results'),'legacy IDs isolated');
+  check(/archive-index\.[a-f0-9]{64}\.json$/.test(root.dataset.index),'versioned JSON');
+  const grid=$('.archive-filters');
+  check(getComputedStyle(grid).display==='grid','filter grid CSS not loaded');
+  const labels=[...grid.querySelectorAll('label')];
+  check(labels.length===6 && getComputedStyle(labels[0]).display==='flex','filter labels layout');
+  check(grid.querySelector('select').getBoundingClientRect().height>=36,'select dimensions');
+  const columns=getComputedStyle(grid).gridTemplateColumns.split(/\s+/).length;
+  check(columns===(innerWidth<=760?2:3),'responsive filter columns: '+columns);
+  const nested=$('.tree ul li');if(nested)check(getComputedStyle(nested).listStyleType==='none','nested list marker');
+  for(const s of document.querySelectorAll('.tree summary')){const label=s.querySelector('.tree-label'),n=s.querySelector('.count');check(label&&n&&Math.abs(label.getBoundingClientRect().top-n.getBoundingClientRect().top)<=3,'tree count alignment');}
+  check(![...document.querySelectorAll('link[rel=stylesheet],script[src]')].some(e=>/\/(?:site\.css|site\.js|archive\.js)$/.test(e.href||e.src)),'unversioned resource loaded');
+  const q=$('#archive-query'), count=$('#archive-count'), result=$('#archive-results'), fallback=$('#archive-fallback');
   const choose=(id,value)=>{const el=$(id);el.value=value;check(el.value===value,'option '+id+' '+value);el.dispatchEvent(new Event('change',{bubbles:true}));};
   const search=value=>{q.value=value;q.dispatchEvent(new Event('input',{bubbles:true}));};
   const reset=()=>{$('#archive-reset').click();check(q.value==='', 'reset query');};
@@ -34,7 +48,7 @@ PROBE = r"""
   }
   search('no-result-probe-5e3f');check(rows().length===0 && result.textContent.includes('조건에 맞는'),'empty result');
   check(new URL(location.href).searchParams.get('q')==='no-result-probe-5e3f','shareable query');
-  reset();check(!fallback.hidden,'static fallback restored');
+  reset();check(!fallback.hidden,'static fallback restored');check($('#archive-error').hidden,'error not visible');
   if(window.QA_FIXTURE){
     choose('#filter-category','기술');choose('#filter-series','QA Series A');choose('#filter-week','QA Series A 1주차');choose('#filter-type','daily');choose('#filter-tag','Network');
     check(rows().length===4,'combined category/series/week/type/tag');
@@ -81,6 +95,11 @@ def run_browser(out, base, fixture=False):
             raise AssertionError('Browser QA requires isolated path prefix')
         probe='<script>window.QA_FIXTURE='+('true' if fixture else 'false')+';</script>'+PROBE
         (target/'index.html').write_text(original+probe,encoding='utf-8')
+        # Deliberately poison legacy stable asset URLs; versioned pages must ignore them.
+        (target/'css/site.css').write_text('.archive-filters{display:inline!important}',encoding='utf-8')
+        (target/'js/site.js').write_text('throw Error("stale legacy script")',encoding='utf-8')
+        (target/'js/archive.js').write_text('throw Error("stale legacy archive")',encoding='utf-8')
+        (target/'index.json').write_text('[{"title":"stale index"}]',encoding='utf-8')
         handler=partial(QuietHandler,directory=str(serve))
         server=ThreadingHTTPServer(('127.0.0.1',0),handler)
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -93,6 +112,6 @@ def run_browser(out, base, fixture=False):
                     import re
                     err=re.search(r'data-archive-qa-error="([^"]*)"',proc.stdout)
                     raise AssertionError(f'Browser QA {width}: {err.group(1) if err else proc.stderr[-1200:] or proc.stdout[:400]}')
-                print(f'PASS: isolated browser {"fixture" if fixture else "actual-source"} {width}px, search, filters, sorting, reset, dark mode, tree navigation')
+                print(f'PASS: isolated browser {"fixture" if fixture else "actual-source"} {width}px, search, filters, sorting, reset, dark mode, tree navigation, computed CSS, cache-version isolation')
         finally:
             server.shutdown();server.server_close()

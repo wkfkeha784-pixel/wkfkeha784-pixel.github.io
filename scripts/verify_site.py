@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build production source and synthetic fixtures in temporary copies; no publication."""
 import argparse
+import hashlib
+import re
 import json
 import tomllib
 from pathlib import Path
@@ -73,6 +75,17 @@ def validate_output(out, base):
                 path=urlsplit(urljoin(base,term['url'])).path
                 require(path.startswith(prefix) and (out/unquote(path[len(prefix):])/'index.html').is_file(), f'Missing taxonomy output: {path}')
     require('id=archive-form' in (out/'index.html').read_text(encoding='utf-8') or 'id="archive-form"' in (out/'index.html').read_text(encoding='utf-8'), 'Missing archive controls')
+    # Fingerprinted immutable assets must match their names and preserve the public index.
+    home=(out/'index.html').read_text(encoding='utf-8')
+    for stem,ext in (('css/site','css'),('js/site','js'),('js/archive','js'),('archive-index','json')):
+        pattern=re.escape(prefix+stem)+r'\.([a-f0-9]{64})\.'+ext
+        m=re.search(pattern,home)
+        require(m is not None, f'Missing versioned resource {stem}')
+        asset=out/f'{stem}.{m.group(1)}.{ext}'
+        require(asset.is_file() and hashlib.sha256(asset.read_bytes()).hexdigest()==m.group(1), f'Fingerprint mismatch: {asset}')
+        if ext=='json':
+            require(json.loads(asset.read_text(encoding='utf-8'))==data,'Search snapshot and public index differ')
+    print('PASS: content-hashed CSS/JS/search snapshot integrity and index equality')
     rss = ET.parse(out/'index.xml').getroot()
     sitemap = ET.parse(out/'sitemap.xml').getroot()
     print(f'PASS: generated files, JSON/XML, {link_count} local links ({len(pages)} HTML pages)')
