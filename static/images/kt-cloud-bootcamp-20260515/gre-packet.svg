@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 278" role="img" aria-labelledby="title desc"><title id="title">GRE packet anatomy</title><desc id="desc">Outer IPv4, GRE, inner IPv4, TCP and HTTP from a reconstructed observation. No GRE encryption.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="276" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="system-ui, sans-serif">
+<text x="340" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">GRE encapsulation · HTTP response</text>
+<rect x="24" y="45" width="632" height="62" rx="7" fill="#dbeafe" stroke="#94a3b8"/>
+<text x="340" y="67" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Outer IPv4 Header</text>
+<text x="340" y="87" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">203.0.113.1 → 203.0.113.19   |   Protocol 47</text>
+<rect x="24" y="113" width="632" height="34" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="340" y="135" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">GRE Header · encapsulated IPv4</text>
+<rect x="24" y="153" width="632" height="40" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="340" y="178" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Inner IP: 192.0.2.111 → 198.51.100.111</text>
+<rect x="24" y="199" width="255" height="43" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+<text x="151" y="225" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">TCP 80 → 52396</text>
+<rect x="285" y="199" width="371" height="43" rx="7" fill="#fee2e2" stroke="#94a3b8"/>
+<text x="470" y="217" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">HTTP/1.1 200 OK</text>
+<text x="470" y="233" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">GO KIA TIGERS · clear text</text>
+<text x="340" y="263" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">GRE is encapsulation, not encryption</text>
+</g></svg>

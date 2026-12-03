@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-labelledby="title desc"><title id="title">GRE topology</title><desc id="desc">Physical ISP path and logical tunnel between routers. Documentation addresses.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="298" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><g font-family="system-ui, sans-serif">
+<text x="340" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">GRE · Underlay and logical tunnel</text>
+<rect x="22" y="61" width="134" height="56" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="89" y="85" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">HQWEB</text><text x="89" y="103" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">192.0.2.111</text>
+<rect x="184" y="61" width="130" height="56" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="249" y="85" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">R1</text><text x="249" y="103" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">203.0.113.1</text>
+<rect x="366" y="61" width="130" height="56" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="431" y="85" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">R3</text><text x="431" y="103" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">203.0.113.19</text>
+<rect x="524" y="61" width="134" height="56" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="591" y="85" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">BRCLIENT</text><text x="591" y="103" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">198.51.100.111</text>
+<line x1="156" y1="89" x2="183" y2="89" stroke="#475569" stroke-width="1.7"/>
+<line x1="496" y1="89" x2="523" y2="89" stroke="#475569" stroke-width="1.7"/>
+<line x1="249" y1="117" x2="249" y2="163" stroke="#475569" stroke-width="1.7"/>
+<line x1="431" y1="117" x2="431" y2="163" stroke="#475569" stroke-width="1.7"/>
+<rect x="279" y="143" width="122" height="40" rx="7" fill="#e2e8f0" stroke="#94a3b8"/><text x="340" y="168" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">ISP</text>
+<line x1="249" y1="163" x2="279" y2="163" stroke="#475569" stroke-width="1.7"/>
+<line x1="401" y1="163" x2="431" y2="163" stroke="#475569" stroke-width="1.7"/>
+<text x="340" y="203" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">Physical IP path</text>
+<rect x="171" y="219" width="338" height="56" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="340" y="236" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Logical GRE Tunnel0</text>
+<text x="191" y="261" text-anchor="start" font-size="12" font-weight="600" fill="#0f172a">R1 .49</text>
+<text x="489" y="261" text-anchor="end" font-size="12" font-weight="600" fill="#0f172a">R3 .50</text>
+<line x1="253" y1="256" x2="427" y2="256" stroke="#475569" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text x="340" y="290" text-anchor="middle" font-size="12" font-weight="400" fill="#0f172a">Tunnel prefix: 203.0.113.48/28</text>
+</g></svg>
