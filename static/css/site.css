@@ -337,3 +337,31 @@ body[data-theme=dark] .article.post-article .post-body .post-callout[data-kind=c
 .svg-viewer button:disabled { cursor: default; opacity: .65; }
 .svg-viewer-stage { touch-action: pan-x pan-y pinch-zoom; }
 .article.post-article .post-body .svg-original-list a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+
+/* KA-STYLE-05B: native reference disclosure, scoped to posts. */
+.article.post-article .post-body > details.reference-fold {
+  margin: .75rem 0 1.25rem;
+  padding: 0 .875rem;
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+  min-width: 0;
+}
+.article.post-article .reference-fold > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: .625rem 0;
+  color: var(--text);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.article.post-article .reference-fold > summary:hover { color: var(--link); }
+.article.post-article .reference-fold > summary:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+.article.post-article .reference-fold[open] > summary { border-bottom: 1px solid var(--line); }
+.article.post-article .reference-fold > ul { padding-inline-start: 1.25rem; }
+.article.post-article .reference-fold > h3 { margin-top: 1.25rem; }
+.article.post-article .reference-fold > ul:last-child { margin-bottom: 1rem; }

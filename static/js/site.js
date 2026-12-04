@@ -107,7 +107,7 @@
   }
 })();
 
-/* KA-STYLE-03C-2: progressive post TOC navigation. */
+/* KA-STYLE-05B: preserve TOC navigation with collapsed reference groups. */
 (() => {
   'use strict';
   for (const article of document.querySelectorAll('.article.post-article')) {
@@ -152,12 +152,12 @@
       const line = Math.min(160, window.innerHeight * .25);
       let next = null;
       for (const entry of sections) {
-        if (entry.heading.getBoundingClientRect().top <= line) next = entry.link;
+        if (!entry.heading.closest('details.reference-fold:not([open])') && entry.heading.getClientRects().length && entry.heading.getBoundingClientRect().top <= line) next = entry.link;
       }
       const root = document.scrollingElement;
       if (root && root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 2) {
-        const last = sections[sections.length - 1];
-        if (last.heading.getBoundingClientRect().top < window.innerHeight) next = last.link;
+        const last = sections.filter(entry => !entry.heading.closest('details.reference-fold:not([open])') && entry.heading.getClientRects().length).at(-1);
+        if (last && last.heading.getBoundingClientRect().top < window.innerHeight) next = last.link;
       }
       if (next === current) return;
       current?.removeAttribute('aria-current');
@@ -173,6 +173,7 @@
     window.addEventListener('load', schedule, { once: true });
     window.addEventListener('pageshow', schedule);
     toc.addEventListener('toggle', schedule);
+    body.querySelector(':scope > details.reference-fold')?.addEventListener('toggle', schedule);
     if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(article);
     schedule();
   }
@@ -295,4 +296,30 @@
     img.after(tools);
     img.dataset.svgTools = 'true';
   }
+})();
+
+/* KA-STYLE-05B: reveal references for existing fragment navigation. */
+(() => {
+  'use strict';
+  function reveal(hash) {
+    let id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+    if (!id) return;
+    const target = document.getElementById(id);
+    const body = target?.closest('.article.post-article .post-body');
+    if (!body) return;
+    const fold = body.querySelector(':scope > details.reference-fold');
+    if (!fold) return;
+    let heading = fold.previousElementSibling;
+    while (heading?.matches('p')) heading = heading.previousElementSibling;
+    if (target === heading || fold.contains(target)) fold.open = true;
+  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    reveal(link.getAttribute('href'));
+  });
+  window.addEventListener('hashchange', () => reveal(location.hash));
+  window.addEventListener('pageshow', () => reveal(location.hash));
+  reveal(location.hash);
 })();
