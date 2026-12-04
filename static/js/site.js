@@ -17,3 +17,282 @@
   document.querySelectorAll('.article table').forEach(table => {const wrap = document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','표');table.before(wrap);wrap.append(table);});
   if (matchMedia('(max-width: 760px)').matches) document.querySelectorAll('.tree > li > details').forEach(el => { el.open = !!el.querySelector('[aria-current="page"]'); });
 })();
+
+/* KA-STYLE-03B-3: explicit callouts in post bodies only. */
+(() => {
+  'use strict';
+  const types = new Map(Object.entries({NOTE:'참고',TIP:'팁',IMPORTANT:'핵심',WARNING:'주의',CAUTION:'위험',RESULT:'실습 결과',TROUBLESHOOT:'장애 대응'}));
+  for (const quote of document.querySelectorAll('.article.post-article .post-body blockquote')) {
+    if (quote.closest('[data-no-callout]') || quote.parentElement.closest('blockquote, .post-callout')) continue;
+    const p = quote.firstElementChild;
+    const first = p?.firstChild;
+    if (!p || p.tagName !== 'P' || first?.nodeType !== Node.TEXT_NODE) continue;
+    const match = /^\[!([A-Z]+)\][ \t]*(\r?\n|$)/.exec(first.data);
+    if (!match || !types.has(match[1])) continue;
+    const next = first.nextSibling;
+    if (!match[2] && next && next.nodeName !== 'BR') continue;
+    // A marker without content is not a callout.
+    const remaining = first.data.slice(match[0].length) + [...p.childNodes].slice(1).map(n => n.textContent).join('');
+    if (!remaining.trim() && !p.querySelector(':not(br)') && !p.nextElementSibling) continue;
+    first.deleteData(0, match[0].length);
+    if (!match[2] && next?.nodeName === 'BR') next.remove();
+    if (!p.textContent.trim() && !p.querySelector('*')) p.remove();
+    const box = document.createElement('div');
+    for (const attr of quote.attributes) box.setAttribute(attr.name, attr.value);
+    box.classList.add('post-callout');
+    box.dataset.kind = match[1].toLowerCase();
+    box.setAttribute('role', 'note');
+    const label = document.createElement('p');
+    label.className = 'callout-label';
+    label.textContent = types.get(match[1]);
+    box.setAttribute('aria-label', label.textContent);
+    box.append(label, ...quote.childNodes);
+    quote.replaceWith(box);
+  }
+})();
+
+/* KA-STYLE-03B-2: append to site.js after 03A; code blocks only. */
+(() => {
+  'use strict';
+  const languages = new Map(Object.entries({bash:'Bash',sh:'Shell',shell:'Shell',zsh:'Zsh',powershell:'PowerShell',ps1:'PowerShell',cmd:'Batch',dockerfile:'Dockerfile',yaml:'YAML',yml:'YAML',json:'JSON',python:'Python',py:'Python',javascript:'JavaScript',js:'JavaScript',typescript:'TypeScript',ts:'TypeScript',sql:'SQL',hcl:'HCL',terraform:'Terraform',ini:'INI',toml:'TOML',xml:'XML',html:'HTML',css:'CSS',go:'Go',rust:'Rust'}));
+  const outputs = new Map(Object.entries({text:'텍스트',plaintext:'텍스트',txt:'텍스트',console:'콘솔 기록',terminal:'터미널 기록',shellsession:'셸 세션',output:'실행 결과',log:'로그',logs:'로그',diff:'Diff'}));
+  const prompt = /^(?:\s*\$\s|\s*(?:\[[^\]\n]+@[^\]\n]+\]|[\w.-]+@[\w.-]+(?::[^\n]*?)?)[#$]\s|\s*PS [^\n]*>\s|\s*[A-Za-z]:\\[^\n]*>\s|\s*>>>\s)/m;
+  for (const pre of document.querySelectorAll('.article.post-article .post-body pre')) {
+    const code = pre.firstElementChild;
+    if (!code || code.tagName !== 'CODE' || pre.children.length !== 1 || pre.closest('.code-wrap, [data-no-code-tools]')) continue;
+    const highlight = pre.closest('.highlight');
+    if (highlight && (highlight.querySelectorAll('pre').length !== 1 || highlight.querySelector('table'))) continue;
+    const target = highlight || pre;
+    const raw = code.getAttribute('data-lang') || [...code.classList].find(c => c.startsWith('language-'))?.slice(9) || '';
+    const lang = raw.trim().toLowerCase();
+    const label = languages.get(lang) || outputs.get(lang) || (lang ? '코드 · ' + lang : '텍스트');
+    const reviewed = [target, pre, code].some(el => el.classList.contains('copy-code'));
+    const excluded = pre.closest('[data-no-copy], .no-copy') || code.matches('[data-no-copy], .no-copy') || code.querySelector('.ln, .lnt');
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    const bar = document.createElement('div');
+    bar.className = 'code-toolbar';
+    const title = document.createElement('span');
+    title.className = 'code-language';
+    title.textContent = label;
+    bar.append(title);
+    target.before(wrap);
+    wrap.append(bar, target);
+    // Language alone cannot distinguish source code from captured output.
+    if (!reviewed || !languages.has(lang) || excluded || !code.textContent.trim() || prompt.test(code.textContent)) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy';
+    button.textContent = '복사';
+    button.setAttribute('aria-label', label + ' 코드 복사');
+    const status = document.createElement('p');
+    status.className = 'code-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    bar.append(button);
+    wrap.append(status);
+    let busy = false;
+    button.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      status.textContent = '';
+      try {
+        if (typeof navigator.clipboard?.writeText !== 'function') throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = '코드를 복사했습니다.';
+      } catch {
+        status.textContent = '자동 복사에 실패했습니다. 코드 영역에서 직접 선택해 복사하세요.';
+      } finally { busy = false; }
+    });
+  }
+})();
+
+/* KA-STYLE-03C-2: progressive post TOC navigation. */
+(() => {
+  'use strict';
+  for (const article of document.querySelectorAll('.article.post-article')) {
+    const toc = article.querySelector(':scope > details.toc');
+    const body = article.querySelector(':scope > .post-body');
+    const summary = toc?.querySelector(':scope > summary');
+    const fallback = body?.querySelector(':scope > .toc-return');
+    if (!summary || !body || !fallback || toc.dataset.navigationReady) continue;
+    if (!summary.id || document.getElementById(summary.id) !== summary) continue;
+    const links = [...toc.querySelectorAll('nav a[href^="#"]')];
+    const targets = new Map();
+    for (const heading of body.querySelectorAll('h2[id], h3[id]')) {
+      if (!heading.id || document.getElementById(heading.id) !== heading || targets.has(heading.id)) continue;
+      targets.set(heading.id, { heading, link: null });
+    }
+    for (const link of links) {
+      try {
+        const entry = targets.get(decodeURIComponent(link.getAttribute('href').slice(1)));
+        if (entry && !entry.link) entry.link = link;
+      } catch { /* Leave malformed fragments unchanged. */ }
+    }
+    const sections = [...targets.values()].filter(entry => entry.link);
+    if (!sections.length) continue;
+    toc.dataset.navigationReady = 'true';
+    // Place unobtrusive return links between top-level sections, not inside headings.
+    const major = sections.filter(({ heading }) => heading.matches('h2') && heading.parentElement === body);
+    for (const { heading } of major.slice(1)) {
+      if (heading.previousElementSibling?.matches('h2, h3, h4, .toc-return')) continue;
+      heading.before(fallback.cloneNode(true));
+    }
+    body.addEventListener('click', event => {
+      const link = event.target.closest('.toc-return a');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      toc.open = true;
+      summary.focus({ preventScroll: true });
+      // Native fragment navigation retains the URL/history and scroll behavior.
+    });
+    let current = null;
+    let pending = false;
+    function update() {
+      pending = false;
+      const line = Math.min(160, window.innerHeight * .25);
+      let next = null;
+      for (const entry of sections) {
+        if (entry.heading.getBoundingClientRect().top <= line) next = entry.link;
+      }
+      const root = document.scrollingElement;
+      if (root && root.scrollTop > 0 && root.scrollTop + root.clientHeight >= root.scrollHeight - 2) {
+        const last = sections[sections.length - 1];
+        if (last.heading.getBoundingClientRect().top < window.innerHeight) next = last.link;
+      }
+      if (next === current) return;
+      current?.removeAttribute('aria-current');
+      next?.setAttribute('aria-current', 'location');
+      current = next;
+    }
+    function schedule() {
+      if (!pending) { pending = true; requestAnimationFrame(update); }
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('hashchange', schedule);
+    window.addEventListener('load', schedule, { once: true });
+    window.addEventListener('pageshow', schedule);
+    toc.addEventListener('toggle', schedule);
+    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(article);
+    schedule();
+  }
+})();
+
+/* KA-STYLE-03D-2: local post SVG viewer; replace 03D-1 JS, do not combine. */
+(() => {
+  'use strict';
+  let viewer, stage, picture, original, title, status, sizeButtons, trigger, controller, baseWidth;
+  function button(text) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.textContent = text;
+    return el;
+  }
+  function zoom(percent) {
+    if (!baseWidth) return;
+    picture.style.width = (baseWidth * percent / 100) + 'px';
+    for (const [value, el] of sizeButtons) el.setAttribute('aria-pressed', String(value === percent));
+    stage.scrollTop = stage.scrollLeft = 0;
+  }
+  function widthOf(xml) {
+    const root = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement;
+    if (root.localName !== 'svg' || root.namespaceURI !== 'http://www.w3.org/2000/svg') throw new Error('SVG');
+    const raw = (root.getAttribute('width') || '').trim();
+    const view = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    const n = /^(?:\d+(?:\.\d*)?|\.\d+)(?:px)?$/.test(raw) ? parseFloat(raw) : view.length === 4 && view.every(Number.isFinite) && view[3] > 0 ? view[2] : NaN;
+    if (!Number.isFinite(n) || n <= 0 || n > 10000) throw new Error('Width');
+    return n;
+  }
+  function build() {
+    viewer = document.createElement('dialog');
+    viewer.className = 'svg-viewer';
+    viewer.setAttribute('aria-label', 'SVG 확대 보기');
+    const toolbar = document.createElement('div');
+    toolbar.className = 'svg-viewer-toolbar';
+    title = document.createElement('div');
+    title.className = 'svg-viewer-title';
+    const close = button('닫기');
+    close.autofocus = true;
+    close.addEventListener('click', () => viewer.close());
+    sizeButtons = new Map([[100, button('원본 크기')], [150, button('150%')]]);
+    for (const [value, el] of sizeButtons) el.addEventListener('click', () => zoom(value));
+    original = document.createElement('a');
+    original.textContent = '원본 열기';
+    toolbar.append(title, ...sizeButtons.values(), original, close);
+    status = document.createElement('p');
+    status.className = 'svg-viewer-status';
+    status.setAttribute('role', 'status');
+    stage = document.createElement('div');
+    stage.className = 'svg-viewer-stage';
+    stage.tabIndex = 0;
+    stage.setAttribute('role', 'region');
+    stage.setAttribute('aria-label', '확대 그림: 방향키 또는 스크롤로 이동');
+    picture = document.createElement('img');
+    picture.addEventListener('error', () => {
+      if (viewer.open && picture.hasAttribute('src')) status.textContent = '그림을 불러오지 못했습니다. 원본 열기를 이용하세요.';
+    });
+    stage.append(picture);
+    viewer.append(toolbar, status, stage);
+    document.body.append(viewer);
+    viewer.addEventListener('close', () => {
+      controller?.abort();
+      controller = null;
+      picture.removeAttribute('src');
+      trigger?.focus({ preventScroll: true });
+      trigger = null;
+    });
+  }
+  async function show(img, url, open) {
+    if (!viewer) build();
+    if (viewer.open) return;
+    trigger = open;
+    title.textContent = img.alt.trim() || 'SVG 그림';
+    picture.alt = img.alt;
+    original.href = url.href;
+    baseWidth = null;
+    picture.style.width = 'auto';
+    picture.style.maxWidth = '100%';
+    for (const el of sizeButtons.values()) { el.disabled = true; el.setAttribute('aria-pressed', 'false'); }
+    status.textContent = '원본 크기 확인 중…';
+    stage.scrollTop = stage.scrollLeft = 0;
+    try { viewer.showModal(); } catch { open.hidden = true; open.nextElementSibling?.focus(); return; }
+    picture.src = url.href;
+    const request = new AbortController();
+    controller = request;
+    try {
+      const response = await fetch(url.href, { signal: request.signal, credentials: 'same-origin', redirect: 'error' });
+      if (!response.ok) throw new Error('HTTP');
+      const width = widthOf(await response.text());
+      if (controller !== request || !viewer.open) return;
+      baseWidth = width;
+      picture.style.maxWidth = 'none';
+      for (const el of sizeButtons.values()) el.disabled = false;
+      zoom(100);
+      status.textContent = picture.complete && !picture.naturalWidth ? '그림을 불러오지 못했습니다. 원본 열기를 이용하세요.' : '';
+    } catch {
+      if (controller === request && viewer.open) status.textContent = '원본 크기를 확인하지 못했습니다. 원본 열기를 이용하세요.';
+    }
+  }
+  for (const img of document.querySelectorAll('.article.post-article .post-body img')) {
+    if (img.dataset.svgTools || img.closest('a, button, [data-no-svg-tools]')) continue;
+    let url;
+    try { url = new URL(img.getAttribute('src') || '', document.baseURI); } catch { continue; }
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin || !url.pathname.startsWith('/images/') || !/\.svg$/i.test(url.pathname)) continue;
+    const tools = document.createElement('span');
+    tools.className = 'svg-image-tools';
+    const link = document.createElement('a');
+    link.href = url.href;
+    link.textContent = '원본 열기';
+    const description = img.alt.trim();
+    if (description) link.setAttribute('aria-label', description + ' 원본 열기');
+    if (typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function' && typeof fetch === 'function' && typeof AbortController === 'function') {
+      const open = button('확대 보기');
+      if (description) open.setAttribute('aria-label', description + ' 확대 보기');
+      open.addEventListener('click', () => show(img, url, open));
+      tools.append(open);
+    }
+    tools.append(link);
+    img.after(tools);
+    img.dataset.svgTools = 'true';
+  }
+})();
