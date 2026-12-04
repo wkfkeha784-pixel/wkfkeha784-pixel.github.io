@@ -34,6 +34,8 @@ tags: ["KT Cloud Bootcamp", "Linux", "Ansible", "AWS", "HAProxy", "Docker", "Aut
 
 ## 6월 4일 - HAProxy와 AWS 인프라 자동화
 
+[6월 4일 상세 학습기록 - Ansible 변수 관리, HAProxy 및 AWS 인프라 자동화](../kt-cloud-bootcamp-20260604/)
+
 - Inventory 변수·group_vars·vars_files, OS별 패키지·웹 루트 분기
 - get_url, include_tasks, Jinja2 template 및 HAProxy 구성
 - AWS CLI 인증과 Ansible AWS 컬렉션을 이용한 VPC/Subnet 생성 학습
