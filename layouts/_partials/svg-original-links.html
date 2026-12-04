@@ -1,0 +1,10 @@
+{{- /* KA-STYLE-03D-2: posts only; current local static image paths. */ -}}
+{{- $paths := slice -}}
+{{- range findRESubmatch `<img\b[^>]*\ssrc="((?:\.\./\.\./images/|/images/)[A-Za-z0-9_/-]+\.svg)"` .Content -}}
+  {{- $paths = $paths | append (index . 1) -}}
+{{- end -}}
+{{- with uniq $paths -}}
+<noscript><details class="svg-original-list"><summary>SVG 원본 링크</summary><ul>
+{{- range . -}}<li><a href="{{ . }}">{{ path.Base . }}</a></li>{{- end -}}
+</ul></details></noscript>
+{{- end -}}
