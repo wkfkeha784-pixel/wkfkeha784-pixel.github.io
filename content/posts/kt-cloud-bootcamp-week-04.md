@@ -42,6 +42,8 @@ tags: ["KT Cloud Bootcamp", "Linux", "Ansible", "AWS", "HAProxy", "Docker", "Aut
 
 ## 6월 5일 - AWS EC2 자동화와 Docker 입문
 
+[6월 5일 상세 학습기록 - Ansible AWS EC2 자동화 및 Docker 컨테이너 입문](../kt-cloud-bootcamp-20260605/)
+
 - EC2 생성·접속·정리 흐름
 - Docker Engine, 컨테이너 실행과 이미지·레이어·태그, Registry
 - WordPress와 MySQL 컨테이너 연결, 포트 공개 및 데이터 저장
