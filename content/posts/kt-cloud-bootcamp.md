@@ -23,7 +23,7 @@ tags: ["KT Cloud Bootcamp"]
 | 05.18~05.22 | [ACL, VLAN, HSRP, Linux 계정·권한, AWS VPC·EC2](../kt-cloud-bootcamp-week-02/) |
 | 05.26~05.29 | [NFS, DNS, KVM, VM Migration, OpenStack 네트워크, OVS](../kt-cloud-bootcamp-week-03/) |
 | 06.01~06.05 | [Bash, Ansible, HAProxy, AWS 자동화, Docker 기초](../kt-cloud-bootcamp-week-04/) |
-| 06.08~06.12 | Dockerfile, Compose, Swarm, OpenStack 구축 및 자원 관리 |
+| 06.08~06.12 | [Dockerfile, Compose, Swarm, OpenStack 구축 및 자원 관리](../kt-cloud-bootcamp-week-05/) |
 | 06.15~06.19 | OpenStack LB/DNS, GitLab CI/CD, Swarm 배포, Registry |
 | 06.23~06.26 | Git/GitHub 협업, Elasticsearch, Kibana |
 | 06.29~07.03 | Elasticsearch 집계, Kibana, Logstash, Beats |
