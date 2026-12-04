@@ -26,6 +26,8 @@ tags: ["KT Cloud Bootcamp", "Linux", "Ansible", "AWS", "HAProxy", "Docker", "Aut
 
 ## 6월 2일 - Ansible 모듈과 환경별 구성관리
 
+[6월 2일 상세 학습기록 - Ansible 구성관리, Git 배포와 Handler·Facts](../kt-cloud-bootcamp-20260602/)
+
 - Terraform과 Ansible, IaC와 CI/CD의 역할 구분
 - file·lineinfile·blockinfile·shell·git 모듈
 - handler와 notify, facts와 when을 이용한 배포판별 처리
