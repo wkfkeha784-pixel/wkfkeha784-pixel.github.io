@@ -1,0 +1,17 @@
+{{- /* STYLE-05B: conservative wrapping of trusted Goldmark HTML, post template only. */ -}}
+{{- $html := .Content -}}
+{{- $anchor := `<a href="https?://[^"<>]+">[^<]+</a>` -}}
+{{- $item := printf `<li>[^<]*(?:%s[^<]*)+</li>\s*` $anchor -}}
+{{- $list := printf `<ul>\s*(?:%s)+</ul>\s*` $item -}}
+{{- $group := printf `<h3 id="[^"<>]+">[^<]+</h3>\s*%s` $list -}}
+{{- $note := `(?:<p>[^<]*</p>\s*)*` -}}
+{{- $pattern := printf `(?s)^(.*)(<h2 id="[^"<>]+">(?:[0-9]+\. )?(?:참고 자료|참고자료|출처)</h2>)(\s*%s)((?:%s)+|(?:%s)+)(%s)$` $note $list $group $note -}}
+{{- $matches := findRESubmatch $pattern $html 1 -}}
+{{- if $matches -}}
+  {{- $m := index $matches 0 -}}
+  {{- $links := len (findRE $anchor (index $m 4)) -}}
+  {{- if gt $links 0 -}}
+    {{- $html = printf `%s%s%s<details class="reference-fold"><summary>참고자료 링크 %d개</summary>%s</details>%s` (index $m 1) (index $m 2) (index $m 3) $links (index $m 4) (index $m 5) | safeHTML -}}
+  {{- end -}}
+{{- end -}}
+{{- return $html -}}
