@@ -32,6 +32,8 @@ tags: ["KT Cloud Bootcamp", "OpenStack", "Octavia", "Designate", "GitLab", "CI/C
 
 ## 6월 17일 - OpenStack 최종 실습과 GitLab Runner
 
+[6월 17일 상세 학습기록 - OpenStack LB·DNS 연동 및 GitLab CE·Runner 구성](../kt-cloud-bootcamp-20260617/)
+
 - Octavia·Designate를 연결한 웹 서비스 접속 확인
 - GitLab CE(Community Edition, 커뮤니티 에디션) 설치, 그룹·프로젝트·Git push 실습
 - GitLab Runner 등록 및 Shell Executor 구성, 자동 빌드·배포 실행 전 준비 단계
