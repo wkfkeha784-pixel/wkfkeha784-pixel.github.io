@@ -26,6 +26,8 @@ tags: ["KT Cloud Bootcamp", "Docker", "Docker Compose", "Docker Swarm", "OpenSta
 
 ## 6월 9일 - Docker Compose와 Swarm 입문
 
+[6월 9일 상세 학습기록 - Docker Compose 다중 서비스 배포 및 Swarm Routing Mesh](../kt-cloud-bootcamp-20260609/)
+
 - Dockerfile 명령 복습, Compose로 nginx·WordPress/MySQL·Elasticsearch/Kibana 구성
 - Replica와 컨테이너 이름·포트 충돌, 서비스 시작 순서와 데이터베이스 준비 상태
 - Underlay·Overlay 네트워크, Swarm Manager/Worker와 Service·Routing Mesh
