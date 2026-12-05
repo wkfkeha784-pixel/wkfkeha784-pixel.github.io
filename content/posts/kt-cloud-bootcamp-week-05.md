@@ -44,6 +44,8 @@ tags: ["KT Cloud Bootcamp", "Docker", "Docker Compose", "Docker Swarm", "OpenSta
 
 ## 6월 11일 - Swarm Config·Secret·Stack과 OpenStack 구축
 
+[6월 11일 상세 학습기록 - Swarm Config·Secret·Stack 및 OpenStack 1-node 구축](../kt-cloud-bootcamp-20260611/)
+
 - Config와 Secret을 이용한 설정 및 비밀정보 전달, Elasticsearch/Kibana Stack 실습
 - HAProxy·Nginx·Portainer 구성 과제 사전 학습, 클라우드 서비스 모델과 OpenStack 구성요소
 - Kolla-Ansible을 이용한 단일 노드 OpenStack 구축 시도 및 배포 오류 점검
