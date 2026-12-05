@@ -34,6 +34,8 @@ tags: ["KT Cloud Bootcamp", "Docker", "Docker Compose", "Docker Swarm", "OpenSta
 
 ## 6월 10일 - Swarm 서비스 배치, 공유 스토리지와 배포 전략
 
+[6월 10일 상세 학습기록 - Swarm 서비스 배치, NFS 공유 스토리지 및 업데이트·롤백](../kt-cloud-bootcamp-20260610/)
+
 - Linux 기본 설정 복습, Swarm Overlay Network와 Node Label·Placement Constraint
 - NFS(Network File System, 네트워크 파일 시스템)를 활용한 공유 데이터 저장과 Stack 구성
 - Service Update·Rollback 실습, Rolling Update와 Blue-Green 배포 전략 비교
