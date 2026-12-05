@@ -52,6 +52,8 @@ tags: ["KT Cloud Bootcamp", "Docker", "Docker Compose", "Docker Swarm", "OpenSta
 
 ## 6월 12일 - OpenStack 인스턴스·네트워크·스토리지 실습
 
+[6월 12일 상세 학습기록 - OpenStack 인스턴스·네트워크·스토리지 및 Trove DBaaS 실습](../kt-cloud-bootcamp-20260612/)
+
 - 사용자·Flavor·Glance 이미지 등록, Neutron 외부·내부 네트워크와 Router 구성
 - Nova 인스턴스 생성, Security Group·Key Pair·Floating IP를 이용한 접속
 - Cinder 볼륨 기반 부팅과 추가 볼륨 연결, Trove DBaaS(Database as a Service, 서비스형 데이터베이스) 구성 및 오류 점검
