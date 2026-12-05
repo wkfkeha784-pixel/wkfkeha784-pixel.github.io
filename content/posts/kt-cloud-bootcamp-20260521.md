@@ -250,7 +250,7 @@ curl -i http://127.0.0.1/
 
 firewalld는 Linux 방화벽 정책을 관리하는 서비스다. Zone은 인터페이스나 소스에 적용할 신뢰 수준과 허용 정책을 묶는 단위다. 방화벽 중지는 교육 환경의 조치였으며 운영에서는 허용할 트래픽만 추가하는 편이 적절하다. 중지한다고 모든 다른 방화벽·보안 정책까지 없어지는 것은 아니다.
 
-```bash
+```bash {class="copy-code"}
 sudo firewall-cmd --state
 sudo firewall-cmd --get-active-zones
 sudo firewall-cmd --get-default-zone
@@ -295,7 +295,7 @@ SELinux (Security-Enhanced Linux)는 프로세스와 자원에 보안 문맥을 
 
 서비스가 시작되지 않는 상황과 시작은 됐으나 외부에서 접근할 수 없는 상황은 구분해야 한다. 포트 충돌, 설정 문법 오류, SELinux의 포트 타입 제한 모두 시작 실패를 유발할 수 있다.
 
-```bash
+```bash {class="copy-code"}
 sudo apachectl configtest
 sudo systemctl status httpd --no-pager
 sudo journalctl -u httpd -b --no-pager -n 50
@@ -339,7 +339,8 @@ getenforce
 
 외부 클라이언트에서는 예시 주소 http://10.20.8.101:8001/로 확인한다. 성공 기준은 Enforcing 상태에서 서비스가 포트 8001에 Listen하고 허용된 클라이언트에 HTTP 응답을 반환하는 것이다.
 
-실패 시 기존 Listen 설정으로 복구하고, 이번 변경에서 추가한 포트 규칙과 SELinux 매핑만 제거한다. 기존 서비스의 규칙까지 삭제하지 않는다. 운영 변경에서는 백업, 유지보수 시간, 기존 연결 영향과 복구 명령을 사전에 준비한다.
+> [!WARNING]
+> 실패 시 기존 Listen 설정으로 복구하고, 이번 변경에서 추가한 포트 규칙과 SELinux 매핑만 제거한다. 기존 서비스의 규칙까지 삭제하지 않는다. 운영 변경에서는 백업, 유지보수 시간, 기존 연결 영향과 복구 명령을 사전에 준비한다.
 
 | 명령 | 현재 실행 상태 | 부팅 시 자동 시작 |
 | --- | --- | --- |
@@ -421,7 +422,8 @@ id labuser
 | w (2) | 내용 변경 | 항목 생성·삭제·이름 변경에 필요한 권한 |
 | x (1) | 실행 | 경로 탐색 및 내부 항목 접근 |
 
-디렉토리에서 항목을 생성하거나 삭제하려면 보통 w와 x가 함께 필요하다. 파일 자체의 w 권한이 없어도 부모 디렉토리의 권한에 따라 삭제될 수 있다. sticky bit, ACL, SELinux, 읽기 전용 마운트 등 추가 제한도 고려해야 한다.
+> [!NOTE]
+> 디렉토리에서 항목을 생성하거나 삭제하려면 보통 w와 x가 함께 필요하다. 파일 자체의 w 권한이 없어도 부모 디렉토리의 권한에 따라 삭제될 수 있다. sticky bit, ACL, SELinux, 읽기 전용 마운트 등 추가 제한도 고려해야 한다.
 
 ```text
 -rw-r--r--. 1 root root ... test.txt

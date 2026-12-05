@@ -381,9 +381,10 @@ tasks:
 | nginx service not found | 미설치·이미 제거·잘못된 대상 | 그룹과 서비스 상태 확인 |
 | nginx 재구성 중 80 포트 충돌 | 다른 웹서버 또는 프로세스 | ss로 리스너 조사 |
 
-Ubuntu 자동 업데이트 프로세스가 패키지 잠금을 보유해 삭제 작업이 실패한 사례가 있었다. 잠금 파일 자체를 지우거나 업데이트 프로세스를 무조건 종료하면 패키지 데이터베이스의 정합성을 해칠 수 있다.
+> [!WARNING]
+> Ubuntu 자동 업데이트 프로세스가 패키지 잠금을 보유해 삭제 작업이 실패한 사례가 있었다. 잠금 파일 자체를 지우거나 업데이트 프로세스를 무조건 종료하면 패키지 데이터베이스의 정합성을 해칠 수 있다.
 
-```bash
+```bash {class="copy-code"}
 ps -ef | grep '[u]nattended'
 sudo lsof /var/lib/dpkg/lock-frontend
 systemctl status nginx --no-pager
@@ -583,13 +584,15 @@ done
 | stats UP | 설정된 헬스체크 기준 상태 |
 | LB 경유 curl | 실제 사용자 경로의 응답 |
 
-원본의 stats 경로는 /haproxy?stats였다. 운영에서 통계 페이지를 공개 서비스 frontend에 인증 없이 노출하면 내부 서버 상태와 트래픽 정보가 노출될 수 있다. 별도 관리 주소, 인증·접근 제어 또는 안전한 모니터링 수집 경로를 사용한다. 수업에서는 방화벽을 일시 중지했지만 실제 운영에서는 필요한 출발지·목적지·포트만 허용한다.
+> [!WARNING]
+> 원본의 stats 경로는 /haproxy?stats였다. 운영에서 통계 페이지를 공개 서비스 frontend에 인증 없이 노출하면 내부 서버 상태와 트래픽 정보가 노출될 수 있다. 별도 관리 주소, 인증·접근 제어 또는 안전한 모니터링 수집 경로를 사용한다. 수업에서는 방화벽을 일시 중지했지만 실제 운영에서는 필요한 출발지·목적지·포트만 허용한다.
 
 ## 15. 로컬 환경 정리와 역할 기반 대상 지정
 
 AWS 실습 전 nginx와 HAProxy를 제거했다. 처음에는 nginx 제거 Playbook에 hosts: all을 지정해 nginx를 설치하지 않은 compute4에서 service not found가 발생했다. compute1~3의 nginx 삭제는 수행되었고 이후 loadbalancer만 지정한 HAProxy 제거 작업은 failed=0, skipped=0으로 기록되었다.
 
-이 사례의 핵심은 개별 명령의 성공 여부보다 역할별 작업 범위다. 패키지 설치 Playbook과 제거 Playbook은 가능한 한 동일한 Inventory 그룹을 사용한다. 운영 환경에서는 삭제보다 중지와 트래픽 차단을 먼저 고려하고 의존성·설정 백업·롤백 경로를 점검한다.
+> [!NOTE]
+> 이 사례의 핵심은 개별 명령의 성공 여부보다 역할별 작업 범위다. 패키지 설치 Playbook과 제거 Playbook은 가능한 한 동일한 Inventory 그룹을 사용한다. 운영 환경에서는 삭제보다 중지와 트래픽 차단을 먼저 고려하고 의존성·설정 백업·롤백 경로를 점검한다.
 
 ```bash
 ansible-playbook -i hosts.lst remove_nginx.yml --list-hosts

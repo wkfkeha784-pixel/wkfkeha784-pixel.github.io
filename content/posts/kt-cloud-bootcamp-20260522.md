@@ -227,7 +227,8 @@ sudo sshd -T | grep -E '^(permitrootlogin|pubkeyauthentication|passwordauthentic
 systemctl status sshd --no-pager
 ```
 
-Match 조건이 있는 설정은 접속 조건에 맞는 유효 설정을 별도로 확인한다. 설정을 변경할 때는 기존 세션과 콘솔을 유지하고 백업 → 문법 검사 → reload → 새 세션의 로그인 및 sudo 확인 순서로 검증한다.
+> [!WARNING]
+> Match 조건이 있는 설정은 접속 조건에 맞는 유효 설정을 별도로 확인한다. 설정을 변경할 때는 기존 세션과 콘솔을 유지하고 백업 → 문법 검사 → reload → 새 세션의 로그인 및 sudo 확인 순서로 검증한다.
 
 ```bash
 # 실제 변경 사항 검증과 승인이 끝난 경우에만
@@ -242,7 +243,7 @@ sudo sshd -t && sudo systemctl reload sshd
 
 서버를 여러 대 관리할 때는 현재 접속한 서버의 이름과 실제 IP를 확인할 수 있어야 한다. 실습에서는 hostnamectl로 server1의 이름을 변경하고 다시 원래 이름으로 복원했다. 새 Shell에서 프롬프트가 바뀐 것도 확인했다.
 
-```bash
+```bash {class="copy-code"}
 hostnamectl status
 hostname
 cat /etc/hostname
@@ -270,7 +271,7 @@ Rocky Linux 8 실습에서는 NetworkManager와 /etc/sysconfig/network-scripts/i
 
 다음은 콘솔에서 조회하는 명령이다.
 
-```bash
+```bash {class="copy-code"}
 nmcli device status
 nmcli connection show
 nmcli connection show --active
@@ -283,7 +284,8 @@ Device는 실제 또는 가상 네트워크 인터페이스이며 Connection은 
 
 ### 변경 예시와 복구
 
-아래 주소는 공개용 VM 실습 예시다. 현재 프로필 이름, 기존 주소·게이트웨이·DNS와 백업을 확인하고, 승인된 고립 VM의 콘솔에서만 적용한다. 원격 접속 중에는 해당 인터페이스를 내리는 작업으로 세션이 끊길 수 있다.
+> [!WARNING]
+> 아래 주소는 공개용 VM 실습 예시다. 현재 프로필 이름, 기존 주소·게이트웨이·DNS와 백업을 확인하고, 승인된 고립 VM의 콘솔에서만 적용한다. 원격 접속 중에는 해당 인터페이스를 내리는 작업으로 세션이 끊길 수 있다.
 
 ```bash
 # 예시 프로필 이름: lab-ethernet
@@ -377,7 +379,8 @@ VPC 내부 목적지에는 더 구체적인 local 경로가 적용되고, 별도
 
 Bastion(배스천)은 내부 관리 대상에 접근하기 위한 통제된 중계 서버다. 실습에서는 공인 IP를 가진 Bastion을 Public Subnet에, 공인 IP가 없는 Web1/Web2를 Private Subnet에 배치했다.
 
-관리자 PC의 개인키를 Bastion으로 복사하면 Bastion 침해 시 내부 접속 키까지 노출될 위험이 있다. OpenSSH의 ProxyJump를 사용하면 중계 서버를 경유하되 대상 서버 인증을 로컬 SSH 클라이언트에서 수행할 수 있다.
+> [!WARNING]
+> 관리자 PC의 개인키를 Bastion으로 복사하면 Bastion 침해 시 내부 접속 키까지 노출될 위험이 있다. OpenSSH의 ProxyJump를 사용하면 중계 서버를 경유하되 대상 서버 인증을 로컬 SSH 클라이언트에서 수행할 수 있다.
 
 다음은 로컬 관리 PC의 ~/.ssh/config 예시다. 주소·키 경로는 실제 승인된 환경에 맞게 설정하고 양쪽 서버 호스트 키를 별도로 검증한다. bastion.example.invalid는 실제 연결되지 않는 설명용 이름이다.
 

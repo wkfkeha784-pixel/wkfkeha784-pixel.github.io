@@ -72,7 +72,7 @@ libvirt가 관리하는 VM을 Domain(도메인)이라고 부른다. virsh와 vir
 
 Rocky/RHEL 계열에서 수업에 사용한 패키지는 qemu-kvm, libvirt, virt-install, virt-manager, nfs-utils, libguestfs-tools 등이었다. 설치 전 배포판 및 저장소에 맞는 이름을 확인한다. 당시에는 libvirtd를 사용했지만 배포판과 libvirt 버전에 따라 virtqemud 등 모듈형 데몬 구성이 있을 수 있다.
 
-```bash
+```bash {class="copy-code"}
 virsh -c qemu:///system version
 virsh -c qemu:///system list --all
 systemctl status libvirtd
@@ -245,7 +245,8 @@ qemu-img resize -f qcow2 cirros1.img 1G
 qemu-img info cirros1.img
 ```
 
-1G는 여기서 1 GiB의 가상 디스크 용량이다. 이 명령만으로 게스트 OS의 파티션과 파일시스템이 자동 확장된다고 단정할 수 없다. 게스트에서 lsblk, df -hT로 실제 상태를 확인하고 필요하면 배포판과 파일시스템에 맞는 확장 절차를 적용한다. 실행 중인 VM의 디스크에 오프라인 qemu-img 변경 명령을 사용하지 않는다.
+> [!WARNING]
+> 1G는 여기서 1 GiB의 가상 디스크 용량이다. 이 명령만으로 게스트 OS의 파티션과 파일시스템이 자동 확장된다고 단정할 수 없다. 게스트에서 lsblk, df -hT로 실제 상태를 확인하고 필요하면 배포판과 파일시스템에 맞는 확장 절차를 적용한다. 실행 중인 VM의 디스크에 오프라인 qemu-img 변경 명령을 사용하지 않는다.
 
 ## 6. virt-install로 CirrOS 인스턴스 생성
 
@@ -296,7 +297,8 @@ virsh domifaddr는 주소 정보를 조회하는 수단이다. 기본 lease 소�
 | virsh destroy cirros1 | 강제 전원 차단에 해당 |
 | virsh undefine cirros1 | 영구 도메인 정의 제거 |
 
-destroy는 디스크 삭제 명령이 아니지만 전원 강제 차단에 해당하므로 데이터 손실 가능성이 있다. undefine에 저장소 삭제 옵션을 추가하면 디스크 파일이 삭제될 수 있다. 특히 공유 NFS에 있는 디스크의 소유 관계와 사용 중인 도메인을 확인하지 않고 정리 명령을 실행해서는 안 된다.
+> [!WARNING]
+> destroy는 디스크 삭제 명령이 아니지만 전원 강제 차단에 해당하므로 데이터 손실 가능성이 있다. undefine에 저장소 삭제 옵션을 추가하면 디스크 파일이 삭제될 수 있다. 특히 공유 NFS에 있는 디스크의 소유 관계와 사용 중인 도메인을 확인하지 않고 정리 명령을 실행해서는 안 된다.
 
 ## 7. libvirt default와 private 네트워크
 

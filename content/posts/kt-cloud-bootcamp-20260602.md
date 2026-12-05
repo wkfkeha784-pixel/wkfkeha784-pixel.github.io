@@ -65,7 +65,7 @@ Ansible(앤서블)도 선언적인 모듈을 제공하고 클라우드 자원을
 
 FQCN(Fully Qualified Collection Name, 에프큐씨엔)은 모듈의 소속을 포함한 완전한 이름이다. dnf와 ansible.builtin.dnf는 해당 환경에서 같은 모듈을 가리킬 수 있지만 이름 충돌을 피하기 위해 전체 이름을 사용하는 것이 명확하다. ansible.builtin은 ansible-core에 포함된 내장 콘텐츠이며 별도 Galaxy 컬렉션과 설치 방식이 다르다.
 
-```bash
+```bash {class="copy-code"}
 ansible --version
 ansible-galaxy collection list
 ansible-doc ansible.builtin.lineinfile
@@ -188,7 +188,8 @@ changed는 모듈이 변경을 보고한 횟수이며, 실제로 수정된 파�
 | lineinfile | 특정 한 줄 | regexp, 중복 및 위치 고려 |
 | blockinfile | 마커로 구분한 블록 | 마커 충돌과 위치 고려 |
 
-원본에서는 a.txt를 state: touch로 생성하고 모든 사용자에게 읽기·쓰기·실행 권한을 부여했다. 일반 웹 파일에 모두 쓰기 권한을 주는 것은 위험하다. mode는 문자열로 인용하고 최소 권한으로 설정한다.
+> [!WARNING]
+> 원본에서는 a.txt를 state: touch로 생성하고 모든 사용자에게 읽기·쓰기·실행 권한을 부여했다. 일반 웹 파일에 모두 쓰기 권한을 주는 것은 위험하다. mode는 문자열로 인용하고 최소 권한으로 설정한다.
 
 ```yaml
 - name: Ensure lab text exists
@@ -340,7 +341,8 @@ shop_repo와 shop_revision은 사전에 승인된 실제 저장소 URL 및 커�
 
 update: true는 무조건 최신 브랜치 HEAD를 서비스에 적용한다는 뜻이 아니다. version 설정에 따라 특정 리비전을 유지할 수 있다. 운영 배포는 승인된 커밋 또는 검증된 Artifact를 지정하여 재현성과 롤백 기준을 확보하는 것이 좋다.
 
-원본에서는 저장소 전체를 웹 루트에 clone했다. 이 경우 .git 디렉터리나 비공개 설정이 외부에 노출될 위험이 있다. 새 운영 예시는 소스를 웹 루트 바깥에 checkout하고 공개 대상 파일만 선별하여 배포한다.
+> [!WARNING]
+> 원본에서는 저장소 전체를 웹 루트에 clone했다. 이 경우 .git 디렉터리나 비공개 설정이 외부에 노출될 위험이 있다. 새 운영 예시는 소스를 웹 루트 바깥에 checkout하고 공개 대상 파일만 선별하여 배포한다.
 
 ## 12. Git 변경에서 실제 서비스 배포까지
 
@@ -475,7 +477,8 @@ curl --fail --show-error --max-time 5 http://127.0.0.1:8888/
 
 실제 사용자 경로의 HTTP 응답도 별도로 확인해야 한다. 관리망에서만 접속하거나 loopback에서 확인한 결과는 서비스망의 접근 허용을 증명하지 못한다. 포트 변경 전 기존 연결의 영향, 포트 충돌, 방화벽 zone과 SELinux 정책을 검토한다.
 
-다음 작업에서 포트 변경이 없으면 Handler가 실행되지 않을 것으로 기대할 수 있지만, 원본에 그 재실행 결과가 별도로 남아 있지 않다. 앞서 ok=4 changed=0으로 확인된 일반 구성관리 재실행과 이 Handler 재실행 기대값을 혼동하지 않는다.
+> [!NOTE]
+> 다음 작업에서 포트 변경이 없으면 Handler가 실행되지 않을 것으로 기대할 수 있지만, 원본에 그 재실행 결과가 별도로 남아 있지 않다. 앞서 ok=4 changed=0으로 확인된 일반 구성관리 재실행과 이 Handler 재실행 기대값을 혼동하지 않는다.
 
 ## 17. Rocky와 Ubuntu 혼합 환경
 
