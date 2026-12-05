@@ -8,8 +8,8 @@
 <path d="M380 86V108H510V133" fill="none" stroke="#475569" stroke-width="2"/>
 <text x="224" y="101" text-anchor="middle" font-size="13">f0/0</text>
 <text x="456" y="101" text-anchor="middle" font-size="13">f0/1</text>
-<text x="170" y="126" text-anchor="middle" font-size="13">192.0.2.0/24</text>
-<text x="510" y="126" text-anchor="middle" font-size="13">198.51.100.0/24</text>
+<text x="156" y="126" text-anchor="end" font-size="13">192.0.2.0/24</text>
+<text x="524" y="126" text-anchor="start" font-size="13">198.51.100.0/24</text>
 <rect x="24" y="217" width="120" height="39" rx="4" fill="#fff" stroke="#94a3b8"/><text x="84" y="241.78" text-anchor="middle" font-size="16">PC1</text>
 <path d="M170 173V195H84V217" fill="none" stroke="#475569" stroke-width="2"/>
 <rect x="196" y="217" width="120" height="39" rx="4" fill="#fff" stroke="#94a3b8"/><text x="256" y="241.78" text-anchor="middle" font-size="16">PC2</text>

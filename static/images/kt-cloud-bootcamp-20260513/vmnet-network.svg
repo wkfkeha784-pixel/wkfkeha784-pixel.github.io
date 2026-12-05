@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" role="img" aria-labelledby="title desc">
+<title id="title">VMware VMnet networking modes</title>
+<desc id="desc">Bridged connects a VM to the physical LAN. Host-only connects a VM and the host virtual adapter on an isolated virtual LAN. NAT connects a VM to an external network through a separate NAT gateway; the host virtual adapter is another endpoint on VMnet8.</desc>
+<rect x="1" y="1" width="678" height="428" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, Arial, sans-serif" font-size="14" fill="#1e293b">
+<g font-size="16" font-weight="600">
+<text x="20" y="30">VMnet0 — Bridged</text>
+<text x="20" y="142">VMnet1 / 2 — Host-only</text>
+<text x="20" y="254">VMnet8 — NAT</text>
+</g>
+<g stroke="#475569" stroke-width="2" fill="none">
+<path d="M115 61H145 M275 61H305 M455 61H485"/>
+<path d="M115 173H145 M275 173H305"/>
+<path d="M115 285H145 M275 285H305 M455 285H485 M210 306V354H305"/>
+</g>
+<g stroke="#94a3b8" stroke-width="1">
+<g fill="#dbeafe"><rect x="20" y="40" width="95" height="42" rx="4"/><rect x="20" y="152" width="95" height="42" rx="4"/><rect x="20" y="264" width="95" height="42" rx="4"/></g>
+<g fill="#e2e8f0"><rect x="145" y="40" width="130" height="42" rx="4"/><rect x="145" y="152" width="130" height="42" rx="4"/><rect x="145" y="264" width="130" height="42" rx="4"/><rect x="305" y="40" width="150" height="42" rx="4"/><rect x="305" y="152" width="150" height="42" rx="4"/><rect x="305" y="264" width="150" height="42" rx="4"/><rect x="305" y="333" width="150" height="42" rx="4"/></g>
+<g fill="#fff"><rect x="485" y="40" width="175" height="42" rx="4"/><rect x="485" y="264" width="175" height="42" rx="4"/></g>
+</g>
+<g text-anchor="middle">
+<text x="67.5" y="66">VM</text><text x="210" y="66">Virtual bridge</text><text x="380" y="66">Physical NIC</text><text x="572.5" y="66">Physical LAN</text>
+<text x="67.5" y="178">VM</text><text x="210" y="178">Virtual LAN</text><text x="380" y="170">Host virtual</text><text x="380" y="186">adapter</text>
+<text x="67.5" y="290">VM</text><text x="210" y="290">Virtual LAN</text><text x="380" y="282">NAT gateway</text><text x="380" y="298">(NAT service)</text><text x="572.5" y="282">External network</text><text x="572.5" y="298">via host uplink</text>
+<text x="380" y="351">Host virtual</text><text x="380" y="367">adapter</text>
+</g>
+<g font-size="13" fill="#475569">
+<text x="20" y="105">VM joins the physical LAN.</text>
+<text x="20" y="217">No external route by default.</text>
+<text x="465" y="352">Separate endpoint,</text><text x="465" y="369">not the NAT gateway.</text>
+<text x="340" y="410" text-anchor="middle">Conceptual modes — no actual IP or connectivity test</text>
+</g>
+<path d="M20 121H660 M20 233H660" stroke="#cbd5e1"/>
+</g>
+</svg>
