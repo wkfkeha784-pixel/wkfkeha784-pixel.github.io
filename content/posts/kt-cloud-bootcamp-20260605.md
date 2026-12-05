@@ -96,7 +96,8 @@ Public Subnet은 연결된 라우팅 테이블에 인터넷 게이트웨이로 �
 
 NACL(Network Access Control List, 네트워크 ACL)은 Subnet 단위의 상태 비저장 접근 제어다. Security Group은 상태 기반이므로 허용된 연결의 반환 트래픽이 상태에 따라 처리되지만 NACL은 양방향 규칙을 각각 고려한다. 게스트 OS 방화벽과 sshd도 별도의 검증 대상이다.
 
-수업에서는 SSH와 HTTP 포트를 전체 IPv4 출발지에 허용하는 실습 설정이 사용되었다. 실제 운영에서는 필요한 서비스와 승인된 출발지에만 접근을 허용한다. 아래는 전용 실습 그룹의 규칙을 명시하는 보완 예시다.
+> [!WARNING]
+> 수업에서는 SSH와 HTTP 포트를 전체 IPv4 출발지에 허용하는 실습 설정이 사용되었다. 실제 운영에서는 필요한 서비스와 승인된 출발지에만 접근을 허용한다. 아래는 전용 실습 그룹의 규칙을 명시하는 보완 예시다.
 
 ```yaml
 - name: Configure lab SSH security group
@@ -135,7 +136,7 @@ AMI(Amazon Machine Image, 에이엠아이)는 인스턴스 생성에 필요한 O
 
 원본 수업에서는 `network_interfaces` 옵션을 사용한 인터넷 예제를 적용했을 때 설치된 모듈이 지원하지 않는다는 오류가 발생했다. 당시에는 `network:` 아래 `assign_public_ip: true`를 두는 형태로 변경했다. 최신 문서에 있는 파라미터가 모든 컬렉션 버전에서 사용 가능한 것은 아니다. 2026년 12월 4일 확인한 amazon.aws 12.1.0 문서에 따르면 network_interfaces는 8.2.0부터 제공되며 기존 network 옵션은 deprecated 상태이고 2026년 12월 1일 이후 릴리스에서 제거될 예정이다. 두 옵션을 동시에 사용하지 않는다.
 
-```bash
+```bash {class="copy-code"}
 ansible --version
 ansible-galaxy collection list amazon.aws
 ansible-doc amazon.aws.ec2_instance
@@ -313,9 +314,10 @@ Image(이미지)는 애플리케이션 실행에 필요한 파일·라이브러�
 | docker-buildx-plugin | BuildKit 기반 빌드 도구 |
 | docker-compose-plugin | Compose CLI 플러그인 |
 
-운영 환경에서 기존 docker.io, containerd, runc 등을 제거할 경우 기존 워크로드나 Kubernetes에 영향을 줄 수 있다. 실습 VM과 실제 운영 서버를 구분하고 패키지 의존 관계를 확인한다.
+> [!WARNING]
+> 운영 환경에서 기존 docker.io, containerd, runc 등을 제거할 경우 기존 워크로드나 Kubernetes에 영향을 줄 수 있다. 실습 VM과 실제 운영 서버를 구분하고 패키지 의존 관계를 확인한다.
 
-```bash
+```bash {class="copy-code"}
 # Ubuntu 실습 노드: 현재 OS 및 설치된 패키지 확인
 cat /etc/os-release
 dpkg --print-architecture
@@ -363,7 +365,8 @@ sudo dpkg --configure -a
 sudo apt-get update
 ```
 
-잠금 파일을 임의로 삭제하거나 여러 apt 명령을 병렬로 실행하지 않는다. 복구 이후 패키지 상태 및 Docker 서비스 상태를 다시 확인한다.
+> [!WARNING]
+> 잠금 파일을 임의로 삭제하거나 여러 apt 명령을 병렬로 실행하지 않는다. 복구 이후 패키지 상태 및 Docker 서비스 상태를 다시 확인한다.
 
 수업에서는 실습 사용자를 docker 그룹에 추가해 sudo 없이 Docker 명령을 사용할 수 있도록 했다. 일반적인 rootful Docker에서 이 그룹은 Docker 소켓을 통해 호스트의 높은 권한으로 이어질 수 있다. 따라서 단순 편의성을 위한 일반 사용자 권한으로 간주하면 안 된다.
 

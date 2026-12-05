@@ -113,7 +113,7 @@ NFS (Network File System, 엔에프에스)는 네트워크를 통해 원격 파�
 
 server3는 VMware에서 server1을 Full Clone으로 복제하여 준비했다. 복제 후 Hostname과 IP 설정을 변경한 기록이 있다. Full Clone은 원본 가상 디스크에 의존하는 Linked Clone과 달리 별도의 디스크를 갖는 방식이지만 복제한 OS의 계정·SSH 호스트 키·machine-id·네트워크 프로필 등의 중복 가능성은 별도로 검토해야 한다. 복제된 시스템을 동일 네트워크에 연결하기 전 주소 충돌을 방지한다.
 
-```bash
+```bash {class="copy-code"}
 hostnamectl status
 ip -br address
 ip route
@@ -122,7 +122,8 @@ nmcli connection show --active
 
 위 명령은 새 VM의 현재 상태를 확인하는 예시다. 5월 21~22일에 공부한 호스트명 및 네트워크 설정의 연장선이다.
 
-원본에서는 실습 편의를 위해 firewalld를 중지하고 SELinux를 Permissive로 완화했으며 영구 비활성화 설정도 설명했다. 실제 운영에서는 보안 기능을 일괄 끄는 대신 필요한 NFS 통신과 파일 접근을 허용한다. 아래의 재현 예시는 방화벽과 SELinux를 유지하는 별도 실습 구성이다.
+> [!WARNING]
+> 원본에서는 실습 편의를 위해 firewalld를 중지하고 SELinux를 Permissive로 완화했으며 영구 비활성화 설정도 설명했다. 실제 운영에서는 보안 기능을 일괄 끄는 대신 필요한 NFS 통신과 파일 접근을 허용한다. 아래의 재현 예시는 방화벽과 SELinux를 유지하는 별도 실습 구성이다.
 
 ## 5. NFS 서버 구성 및 Export
 
@@ -312,7 +313,8 @@ findmnt --mountpoint /remote
 ls /remote
 ```
 
-자동 마운트 예시를 적용한 경우에는 생성된 remote.automount 및 remote.mount 유닛의 상태도 확인한다. mount -a는 여러 fstab 항목을 활성화할 수 있으므로 운영 서버에서 무조건 사용하지 않는다. 장애가 있는 NFS의 접근 명령은 오래 대기할 수 있고 단순 시간 제한이 항상 커널 I/O 대기를 즉시 중단하는 것도 아니다.
+> [!WARNING]
+> 자동 마운트 예시를 적용한 경우에는 생성된 remote.automount 및 remote.mount 유닛의 상태도 확인한다. mount -a는 여러 fstab 항목을 활성화할 수 있으므로 운영 서버에서 무조건 사용하지 않는다. 장애가 있는 NFS의 접근 명령은 오래 대기할 수 있고 단순 시간 제한이 항상 커널 I/O 대기를 즉시 중단하는 것도 아니다.
 
 원본에는 fstab 추가와 재부팅 실행이 기록되어 있다. 재부팅 직후 두 서버의 전체 findmnt·파일 내용 출력은 별도로 남아 있지 않아 자동 마운트의 최종 성공을 독립 증거로 확정하지 않았다.
 
