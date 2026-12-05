@@ -14,7 +14,7 @@
     theme.addEventListener('click', () => { saved = document.body.dataset.theme === 'dark' ? 'light' : 'dark'; apply(saved === 'dark'); try { localStorage.setItem('blog-theme', saved); } catch {} });
     prefers.addEventListener('change', e => { if (!saved) apply(e.matches); });
   }
-  document.querySelectorAll('.article table').forEach(table => {const wrap = document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','표');table.before(wrap);wrap.append(table);});
+  document.querySelectorAll('.article table').forEach(table => {if (table.parentElement?.classList.contains('table-wrap')) return;const wrap = document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','표');table.before(wrap);wrap.append(table);});
   if (matchMedia('(max-width: 760px)').matches) document.querySelectorAll('.tree > li > details').forEach(el => { el.open = !!el.querySelector('[aria-current="page"]'); });
 })();
 
