@@ -1,7 +1,7 @@
 ---
 title: "05.12 - 네트워크, 클라우드 및 가상화 기초"
 date: 2026-12-03
-lastmod: 2026-12-03
+lastmod: 2026-12-05
 draft: false
 record_period: "학습일 2026.05.12"
 description: "네트워크 주소 체계와 DHCP, 클라우드 서비스 모델, VM·컨테이너, 자동화 및 AWS VPC 패킷 흐름을 공부한 첫날의 학습기록."
@@ -13,9 +13,11 @@ study_date: "2026-05-12"
 tags: ["KT Cloud Bootcamp", "Network", "Cloud", "Virtualization", "AWS"]
 ---
 
-부트캠프 첫날 학습 주제: 네트워크 주소 체계, 클라우드 서비스 모델, 가상화, 컨테이너, 자동화, AWS VPC.
+부트캠프 첫날에는 네트워크 주소 체계부터 클라우드 서비스 모델, 가상화, 컨테이너, 자동화, AWS VPC까지 기본 개념을 넓게 공부했다. 아래 명령과 주소 계산은 개념을 확인하기 위한 복습 예시이며, 당시 실행 결과를 기록한 것은 아니다.
 
 [부트캠프 1주차 학습기록](../kt-cloud-bootcamp-week-01/) · [전체 목차](../kt-cloud-bootcamp/)
+
+참고 자료에는 학습 이후 복습 과정에서 확인한 공식 문서도 포함했다.
 
 ## 네트워크의 기본 구성
 
@@ -63,7 +65,9 @@ Printer─┘
 
 ### Linux 네트워크 상태 확인
 
-```bash
+Linux 서버 또는 VM의 셸에서 `iproute2`가 설치된 상태로 실행하는 복습용 조회 명령이다. 네트워크 설정을 변경하지 않는다.
+
+```bash {class="copy-code"}
 ip link
 ip addr
 ip route
@@ -71,11 +75,15 @@ ip route
 
 | 명령 | 확인 대상 |
 | --- | --- |
-| `ip link` | 인터페이스, 링크 상태 |
-| `ip addr` | 할당된 IP 주소 |
-| `ip route` | 라우팅 테이블 |
+| `ip link` | 인터페이스 이름, 관리 상태, 링크 상태, MAC 주소 |
+| `ip addr` | 인터페이스에 할당된 IP 주소와 prefix |
+| `ip route` | 연결된 네트워크, 다음 홉, 기본 경로 |
 
-*명령어 예시*
+인터페이스 이름은 `eth0`, `ens160`, `enp0s3` 등 환경마다 다르다. 관리 상태가 UP이어도 물리 링크가 연결되어 있거나 IP 주소가 설정되어 있다고 단정할 수 없다. 먼저 링크와 주소를 확인한 뒤 경로를 확인한다.
+
+물리 Ethernet 인터페이스의 속도·duplex·링크 상태는 `ethtool`이 설치된 경우 `ethtool <인터페이스명>`으로 추가 조회할 수 있다. 꺾쇠 안은 실제 이름으로 바꾼다. 가상 NIC나 드라이버에 따라 제공되는 정보는 다르다.
+
+*복습용 명령 예시. 실제 출력은 실행 환경에 따라 달라진다.*
 
 ## IP 주소와 MAC 주소
 
@@ -87,8 +95,8 @@ ip route
 | 변경 | 네트워크 설정에 따라 변경 가능 | 인터페이스에 할당되며 변경·가상화 가능 |
 
 - MAC 주소는 물리 NIC뿐 아니라 VM의 가상 인터페이스에도 할당된다.
-- 같은 서브넷: 로컬 링크에서 전달.
-- 다른 서브넷: 라우터 등 다음 홉을 통해 전달.
+- 같은 서브넷: 일반적인 직접 연결 경로에서는 목적지의 MAC 주소로 로컬 링크에서 전달한다.
+- 다른 서브넷: 라우팅 결과에 따라 다음 홉 라우터의 MAC 주소로 프레임을 전달한다. NAT가 없는 일반 라우팅에서는 IP 패킷의 목적지 IP를 유지하면서 링크마다 프레임의 MAC 주소가 달라진다.
 
 ### IPv4와 IPv6
 
@@ -116,7 +124,8 @@ IPv4는 8비트 단위(Octet) 네 묶음으로 구성하며 각 값은 0~255. IP
 | DNS (Domain Name System) | 도메인 이름에 대응하는 IP 주소 등 조회 |
 | `ping` | ICMP Echo 요청·응답을 이용한 도달 가능성 확인 |
 
-**주의:** 방화벽에서 ICMP를 차단할 수 있으므로 ping 실패만으로 서비스 장애를 판단하지 않는다.
+> [!WARNING]
+> 방화벽에서 ICMP를 차단할 수 있으므로 ping 실패만으로 서비스 장애를 판단하지 않는다. DNS 이름 해석, 경로, 서비스 포트와 응답을 구분해 확인한다.
 
 ## Subnet, Subnet Mask 및 CIDR
 
@@ -157,21 +166,35 @@ Subnet Mask (binary)
 | 일반 IPv4 LAN | 2 | 254 |
 | 일반 AWS IPv4 서브넷 | 5 (앞의 네 주소와 마지막 주소) | 251 |
 
+**같은 IP 주소라도 prefix에 따라 네트워크 판정이 달라진다.** 예를 들어 두 주소 `10.10.10.10`, `10.10.20.20`에 같은 prefix를 적용해 보자.
+
+| Prefix | 첫 번째 주소의 네트워크 | 두 번째 주소의 네트워크 | 판정 |
+| --- | --- | --- | --- |
+| /16 | 10.10.0.0/16 | 10.10.0.0/16 | 같은 네트워크 |
+| /24 | 10.10.10.0/24 | 10.10.20.0/24 | 다른 네트워크 |
+
+주소만 보고 같은 네트워크인지 판단할 수 없다. IPv4 주소와 서브넷 마스크의 비트 AND 연산으로 네트워크 주소를 구한다. 위 표는 사설 주소를 사용한 계산 예시다.
+
 ### Default Gateway
 
 Default Gateway는 목적지로 가는 더 구체적인 경로가 없을 때 사용하는 기본 경로의 다음 홉이다.
 
 PC의 주소가 `192.0.2.10/24`라고 가정하면 `192.0.2.20`은 같은 네트워크의 주소다. 반면 `198.51.100.20`은 다른 네트워크에 속한다.
 
-```text
-같은 서브넷
-PC (192.0.2.10) ─ Switch ─ PC (192.0.2.20)
+![같은 서브넷에서는 목적지 PC의 MAC으로 전달하고, 다른 서브넷에서는 Gateway의 MAC으로 전달한 뒤 라우터가 서버의 MAC으로 새 프레임을 전송한다. NAT 없는 라우팅에서 목적지 IP는 유지된다.](../../images/kt-cloud-bootcamp-20260512/ipv4-next-hop.svg)
 
-다른 서브넷
-PC (192.0.2.10) ─ Gateway ─ 다른 네트워크 ─ Server
-```
+*개념도: 일반 Ethernet IPv4 직접 연결 경로와 단일 라우터를 경유하는 경로를 비교한다. 라우터에 목적지 네트워크가 직접 연결되어 있고 NAT가 없는 경우이며, MAC 표기는 실제 측정값이 아닌 인터페이스의 역할이다.*
 
 **점검:** IP Address → Subnet Mask → Gateway → Routing Table. 주소가 정상이어도 마스크와 경로 설정이 잘못되면 통신이 실패할 수 있다.
+
+라우팅 테이블에 여러 목적지 prefix가 일치하면 일반적으로 가장 구체적인 경로(Longest Prefix Match)를 선택한다. Linux에서 특정 목적지의 경로와 이웃 정보를 확인하는 복습용 명령은 다음과 같다.
+
+```bash {class="copy-code"}
+ip route get 198.51.100.20
+ip neigh show
+```
+
+`ip route get`은 실제 패킷을 보내지 않고 커널이 선택한 경로를 조회한다. `via`는 다음 홉, `dev`는 출력 인터페이스, `src`는 선택된 출발지 주소를 뜻한다(출력 항목은 경로에 따라 다름). `ip neigh show`는 이웃 캐시를 확인한다. 문서화용 목적지에 대한 경로 조회이며 통신 성공을 검증하는 명령은 아니다.
 
 ## Static IP, Dynamic IP 및 DHCP
 
@@ -209,56 +232,106 @@ PC (192.0.2.10) ─ Gateway ─ 다른 네트워크 ─ Server
 | Request | 클라이언트가 제안된 주소의 사용을 요청한다. |
 | ACK | 서버가 주소 할당을 승인한다. |
 
-- **Broadcast:** 초기 Discover에서 DHCP 서버를 탐색할 때 사용.
-- **Binding / Lease:** 서버가 주소, 클라이언트 식별 정보, 임대 기간을 관리. 임대 갱신 가능.
-- **ARP (Address Resolution Protocol):** 로컬 IPv4 주소에 대응하는 MAC 주소 조회. 주소 충돌 확인에도 활용.
-- **장애 점검:** DHCP 설정 오류 → IP·Gateway·DNS 확인. VM의 NAT 네트워크나 클라우드 VM도 자동 주소 설정을 활용한다.
+- **Broadcast (브로드캐스트):** 같은 브로드캐스트 도메인에 전달. 초기 DHCP Discover와 일반적인 ARP Request에서 사용한다.
+- **Unicast (유니캐스트):** 특정 수신자에게 전달. DHCP 응답은 클라이언트 상태와 플래그 등에 따라 브로드캐스트 또는 유니캐스트를 사용할 수 있다.
+- **Binding / Lease:** 서버가 주소, 클라이언트 식별 정보, 임대 기간을 관리한다. 임대 갱신이 가능하다.
+- **ARP (Address Resolution Protocol, 에이알피):** 로컬 링크에서 다음 홉 IPv4 주소에 대응하는 MAC 주소를 알아낸다.
+
+일반적인 Ethernet IPv4 환경에서는 ARP Request를 브로드캐스트하고 대상 호스트가 Reply를 반환한다. 같은 링크의 목적지와 통신할 때는 목적지 IP를, 다른 네트워크로 보낼 때는 라우팅이 지정한 다음 홉 IP를 조회한다. IPv6는 ARP 대신 Neighbor Discovery를 사용한다.
+
+**주소 충돌 확인:** DHCP 등으로 주소를 받은 호스트는 사용 전에 ARP Probe로 충돌을 확인할 수 있다. RFC 5227의 Probe는 송신자 IPv4를 `0.0.0.0`으로 두고 후보 주소를 조회한다. ARP Announcement는 선택한 주소를 알리고 이웃 캐시 갱신을 유도하는 동작으로, Probe와 구별한다. 응답이 없다는 사실만으로 주소 충돌이 영구적으로 없다고 보장할 수는 없다.
+
+**장애 점검:** IP가 할당되지 않았다면 인터페이스·DHCP 연결 상태를 먼저 확인한다. IP가 있어도 prefix, Gateway, DNS가 잘못되면 외부 통신에 실패할 수 있다. VM의 NAT 네트워크나 클라우드 VM도 자동 주소 설정을 활용한다.
 
 ## API, SSH 및 ESP
 
 ### API
 
-**API (Application Programming Interface):** 프로그램 간 기능·데이터 접근 인터페이스.
+**API (Application Programming Interface, 에이피아이):** 프로그램 간 기능·데이터 접근 인터페이스.
 
 ```text
 Client / CLI / Console → API Request → Service
 Client / CLI / Console ← API Response ← Service
 ```
 
-- **Console / CLI (Command Line Interface) / SDK (Software Development Kit):** 클라우드 서비스 API를 활용하여 리소스 관리.
-- **HTTP API 예시:** GET으로 조회, POST로 생성 요청. 실제 동작은 API 계약에 따름.
-- **자동화:** 반복적인 리소스 생성·관리 작업을 API 호출로 수행.
+- **Console / CLI (Command Line Interface) / SDK (Software Development Kit):** 클라우드 서비스 API를 활용하여 리소스를 관리한다.
+- **REST (Representational State Transfer, 레스트):** 자원과 표현, 일관된 인터페이스 등을 중심으로 설계하는 아키텍처 스타일. HTTP API에서 널리 활용하지만 모든 HTTP API가 REST 방식인 것은 아니다.
+- **자동화:** 반복적인 리소스 생성·관리 작업을 API 호출로 수행한다.
+
+| HTTP Method | 역할의 예 |
+| --- | --- |
+| GET | 인스턴스 목록 조회 |
+| POST | 인스턴스 생성 요청 |
+| PUT | 지정한 자원의 상태 교체 |
+| DELETE | 지정한 자원의 삭제 요청 |
+
+실제 URI와 지원 동작은 서비스의 API 계약을 확인해야 한다. 아래 흐름은 개념 설명이지 실제 API 호출 결과가 아니다.
+
+**인증(Authentication)**은 요청 주체의 신원을 확인하는 과정이고, **인가(Authorization)**는 해당 주체가 요청한 작업을 수행할 권한이 있는지 판단하는 과정이다. 예를 들어 클라우드 API는 서명이나 토큰 등으로 요청 주체를 확인한 뒤 권한 정책을 평가할 수 있다.
+
+| HTTP 상태 코드 | 의미 | 확인할 항목 |
+| --- | --- | --- |
+| 200 / 201 | 성공 / 자원 생성 성공 | 응답 데이터와 생성 상태 |
+| 400 | 잘못된 요청 | 필수 입력 및 요청 형식 |
+| 401 | 유효한 인증 정보 부족 | 자격 증명, 토큰 만료 등 |
+| 403 | 서버가 요청 수행을 거부 | 권한 정책, 접근 제한 등 |
+| 404 | 대상 자원을 찾을 수 없거나 존재 공개를 거부 | URI, 자원 식별자, 접근 조건 |
+| 429 | 요청 빈도 제한 | 서비스 한도, Retry-After가 있으면 해당 지시 |
+| 500 | 서버 내부 오류 | 응답 메시지 및 서버 로그 |
+
+401과 403은 구분해서 확인한다. 403이 항상 인증 성공을 의미하는 것은 아니며, 실제 원인은 서비스 오류 코드와 정책을 함께 확인한다. 변경 요청의 재시도는 중복 생성 등의 영향을 고려해 API의 멱등성·재시도 규칙을 먼저 확인한다.
+
+> [!WARNING]
+> 비밀 API 키, 액세스 토큰, 서명용 비밀 키는 GitHub·공개 문서·로그에 노출하지 않는다. 필요한 권한만 부여하고, 이미 노출된 자격 증명은 폐기하거나 교체한다.
+
+**HTTP와 HTTPS:** HTTP(Hypertext Transfer Protocol)는 웹 요청과 응답을 위한 프로토콜이다. HTTPS는 TLS(Transport Layer Security)로 통신을 보호하며, 일반적인 인증서 기반 연결에서는 서버 신원 검증과 전송 데이터의 기밀성·무결성을 제공한다. 기본 포트는 HTTP 80, HTTPS 443이다. 실제 서비스 포트 및 전송 방식은 구성에 따라 다르다.
 
 ### SSH
 
-SSH(Secure Shell)는 원격 시스템에 안전하게 접속하고 명령을 실행하는 프로토콜이다. 기본 포트는 TCP 22다.
+SSH(Secure Shell, 에스에스에이치)는 원격 시스템에 안전하게 접속하고 명령을 실행하는 프로토콜이다. 기본 포트는 TCP 22다.
 
 ```bash
 ssh user@server-ip
 ```
 
-*접속 명령 예시.*
+*접속 명령 예시. 클라이언트에서 실행하며 계정과 서버 주소를 실제 허가된 접속 대상에 맞게 바꾼다. 자동 복사 대상은 아니다.*
 
 | 항목 | 확인 내용 |
 | --- | --- |
 | 접속 대상 | 서버 주소, 계정, 포트 |
 | 네트워크 | 접근 권한 및 연결 경로 |
-| 인증 | 인증 수단, 호스트 키 확인 |
+| 사용자 인증 | 비밀번호 또는 등록된 공개키 등 |
+| 서버 인증 | 호스트 키 지문 확인 |
 | Telnet과 차이 | 일반 Telnet은 비암호화, SSH는 암호화 |
 
-SSH는 관리 접속용이며 HTTP는 웹서비스 통신용이다.
+공개키 인증은 서버가 사용자의 공개키를 신뢰하고, 클라이언트가 대응하는 개인키를 보유했음을 암호학적으로 증명하는 방식이다. 개인키 자체를 서버에 전송하는 방식이 아니다. 서버의 호스트 키는 접속하려는 서버의 신원을 확인하는 용도로, 사용자 인증 키와 구별한다.
+
+| 접속 오류의 예 | 우선 확인할 범위 |
+| --- | --- |
+| Connection timed out | 라우팅, 보안 규칙, 방화벽, 연결 상태 |
+| Connection refused | 서비스 실행 및 Listen 포트, 명시적 연결 거부 |
+| Permission denied | 사용자명, 인증 방식, 키 및 서버 인증 정책 |
+
+오류 메시지는 원인 범위를 좁히는 단서이지 원인을 확정하는 증거가 아니다.
+
+> [!WARNING]
+> 개인키를 외부에 공개하거나 서버에 복사해 두지 않는다. 호스트 키가 변경됐다는 경고는 신뢰할 수 있는 경로로 새 지문을 확인한 뒤 처리한다. 인터넷에 관리용 SSH 포트를 불필요하게 전체 공개하지 말고 허가된 관리망이나 접속 경로로 제한한다.
+
+SSH는 관리 접속용이며 HTTP는 웹서비스 통신용이다. 이후 Bastion Host와 Private Subnet을 학습할 때 이러한 관리 접속 경로와 접근 제어가 연결된다.
 
 ### ESP
 
-ESP(Encapsulating Security Payload)는 IPsec에서 패킷을 보호하는 프로토콜이다. 설정에 따라 암호화와 무결성 보호, 송신자 인증 등을 제공한다.
+ESP(Encapsulating Security Payload, 이에스피)는 IPsec(Internet Protocol Security)에서 패킷을 보호하는 프로토콜이다. 보안 연결 설정인 SA(Security Association)에 따라 기밀성, 무결성, 데이터 출처 인증 및 재전송 공격 방지 등을 제공할 수 있다.
 
 | 구분 | 보호 대상 |
 | --- | --- |
-| ESP Transport Mode | 원래 IP 헤더 뒤 상위 계층 데이터 |
+| ESP Transport Mode | 원래 IP 헤더 뒤 상위 계층 데이터 등 |
 | ESP Tunnel Mode | 새 IP 헤더 안에 캡슐화된 원래 IP 패킷 |
-| AH (Authentication Header) | 인증·무결성 보호, 암호화 없음 |
+| AH (Authentication Header) | 데이터 출처 인증·무결성 보호(변하지 않거나 예측 가능한 IP 헤더 필드 포함), 암호화 없음 |
 
-IPsec VPN의 기반 개념.
+**기밀성**은 내용을 알 수 없도록 보호하고, **무결성**은 변조 여부를 검증한다. 두 역할은 서로 다르다. ESP의 실제 보호 기능은 선택된 SA에 따라 달라지며, 터널 모드에서도 외부 라우팅에 필요한 새 IP 헤더까지 암호화되는 것은 아니다.
+
+Transport Mode는 호스트 간 보호, Tunnel Mode는 네트워크 간 IPsec VPN 등에 활용할 수 있다. 첫날에는 VPN의 세부 설정이 아니라 패킷 보호 범위의 차이를 이해하는 수준으로 정리한다.
 
 ## 클라우드의 종류
 
@@ -410,6 +483,8 @@ AWS는 물리 네트워크 장비 대신 가상 네트워크 구성 요소를 �
 
 ### Public Subnet과 Private Subnet의 통신 경로
 
+다음은 인터넷 연결이 필요한 IPv4 EC2와 AZ 단위 Public NAT Gateway를 사용하는 기본 구성이다. VPC Endpoint나 별도의 사설 연결을 이용하는 경우에는 다른 경로를 선택할 수 있다. Public Subnet은 Internet Gateway로 향하는 직접 경로가 있는 서브넷을 의미하며, 해당 서브넷의 모든 EC2가 자동으로 인터넷에 공개되는 것은 아니다.
+
 | 구성 | IPv4 인터넷 연결 조건 |
 | --- | --- |
 | Public EC2 | IGW 경로, 공인 IPv4 또는 Elastic IP, 허용된 보안 규칙 |
@@ -432,6 +507,7 @@ AWS는 물리 네트워크 장비 대신 가상 네트워크 구성 요소를 �
 - `local`: VPC 내부 통신.
 - `0.0.0.0/0`: IPv4 기본 경로.
 - Public NAT Gateway: Private EC2가 시작한 외부 연결의 응답은 전달하지만, 인터넷에서 Private EC2로 신규 연결을 시작하도록 공개하지 않는다.
+- 실제로 해당 Subnet에 연결된 Route Table을 확인해야 한다. 더 구체적인 목적지 경로가 기본 경로보다 우선할 수 있다.
 
 ### Route Table과 보안 규칙
 
@@ -444,14 +520,36 @@ AWS는 물리 네트워크 장비 대신 가상 네트워크 구성 요소를 �
 | 응답 | 허용 연결의 응답 별도 규칙 불필요 | 양방향 규칙 각각 평가 |
 | 규칙 | 허용 | 허용·거부 |
 
+예를 들어 EC2가 외부 HTTPS 서버에 연결할 때, Security Group의 outbound 규칙이 요청을 허용하면 연결 추적에 의해 해당 응답이 허용된다. 반면 NACL은 상태를 추적하지 않으므로 요청 방향의 TCP 443과 응답 방향에서 사용되는 임시 포트(Ephemeral Port)를 각각 고려해야 한다. 임시 포트 범위는 클라이언트 운영체제와 NAT 등 경로의 구성에 따라 달라진다.
+
+**EC2에서 인터넷으로 접속하지 못할 때 — 복습용 점검 순서**
+
+| 단계 | 확인할 사항 |
+| --- | --- |
+| 1. 인스턴스·주소 | 실행 상태, 상태 검사, 인터페이스와 IP 설정 |
+| 2. 서브넷·경로 | Public이면 IGW 경로 및 공인 IPv4, Private이면 NAT Gateway 경로 |
+| 3. NAT·IGW | AZ 단위 Public NAT Gateway의 Available 상태, Elastic IP, Public Subnet의 IGW 경로 및 VPC의 IGW 연결 |
+| 4. 접근 제어 | EC2의 SG outbound, 경로상 관련 Subnet의 NACL 양방향 및 응답 포트 |
+| 5. OS·DNS·대상 서비스 | OS 라우팅·방화벽, 이름 해석, 목적지의 포트·응답 여부 |
+
+한 단계씩 확인해 실패 지점을 좁힌다. DNS 이름 해석 실패와 TCP 연결 실패는 구분해야 한다. AmazonProvidedDNS(Route 53 Resolver)로 향하는 DNS 요청은 일반 SG/NACL 규칙으로 차단할 수 없다는 점도 일반 외부 DNS 서버와 구별한다.
+
+> [!NOTE]
+> NAT Gateway 자체에 ping을 보내 응답이 없다는 이유만으로 장애를 판단하지 않는다. 허가된 테스트 대상과 실제 필요한 프로토콜로 연결을 확인한다.
+
 ### SSH 접속 오류 점검 예시
 
-1. Public IP 및 Subnet의 라우팅 경로
-2. Internet Gateway 연결
-3. Security Group / NACL
-4. 서버 내부 SSH 서비스 및 방화벽
+외부 관리 PC에서 Public EC2로 직접 SSH 접속하는 경우다. Private EC2는 별도로 허가된 관리 접속 경로가 필요하다.
 
-공인 주소만 있다고 해서 접속이 보장되지는 않는다.
+1. EC2 실행 상태와 상태 검사, 접속 대상 공인 IPv4 또는 Elastic IP를 확인한다.
+2. 연결된 Subnet의 Route Table과 Internet Gateway 연결을 확인한다.
+3. SG inbound가 허가된 관리자 출발지의 SSH 포트를 허용하는지, NACL의 요청과 응답 방향이 허용되는지 확인한다.
+4. 접속 가능한 관리 경로가 있다면 서버 내부 SSH 서비스의 Listen 상태 및 OS 방화벽을 확인한다.
+5. 연결 이후 인증 오류가 발생한다면 AMI에 맞는 사용자명, 공개키 인증과 서버 로그를 확인한다.
+
+공인 주소만 있다고 접속이 보장되는 것은 아니다. 반대로 Private EC2에서 NAT Gateway를 통해 인터넷에 접속할 수 있다고 해서 인터넷에서 SSH 연결을 시작할 수 있는 것도 아니다. 장애를 해결하기 위해 접근 제어를 무조건 전체 허용으로 변경하지 않는다.
+
+이후 AWS 실습에서 다루는 Bastion Host는 관리 접속 경로, Load Balancer는 서비스 트래픽 진입 경로, NAT Gateway는 외부로 나가는 통신 경로로 연결된다. 이 내용은 첫날의 개념과 후속 실습을 연결하는 설명이다.
 
 ### Packet, Queue 및 병목
 
@@ -473,13 +571,20 @@ Packet 수신 → 처리·경로 결정 → Output Queue → 전송
 
 ## 복습할 내용
 
-- IP 주소와 MAC 주소는 각각 어느 구간에서 사용되는가?
-- /24 네트워크에서 네트워크 주소와 브로드캐스트 주소는 어떻게 구하는가?
-- DHCP가 IP 외에 제공하는 설정은 무엇인가?
-- IaaS와 PaaS에서 사용자 관리 범위는 어떻게 다른가?
-- VM과 컨테이너는 운영체제 커널을 어떻게 사용하는가?
-- Ansible과 Kolla-Ansible의 역할은 무엇인가?
-- Private Subnet의 EC2가 인터넷에 접속하려면 어떤 경로가 필요한가?
+첫날의 개념은 서로 독립적인 용어가 아니다. 네트워크는 서버 통신의 기반이고, 가상화는 클라우드의 컴퓨팅 자원을 제공하는 기반이며, 자동화는 여러 서버와 플랫폼의 운영을 연결한다. AWS VPC에서는 주소 체계와 라우팅, 접근 제어가 함께 적용된다.
+
+| 복습 질문 | 설명할 수 있어야 하는 핵심 |
+| --- | --- |
+| IP와 MAC은 각각 어디에서 사용되는가? | L3 목적지와 L2 다음 홉의 차이 |
+| /24 네트워크의 예약 주소는 어떻게 구하는가? | prefix 계산, 네트워크·브로드캐스트, AWS 예약 주소와의 차이 |
+| DHCP가 제공하는 정보는 무엇인가? | 주소, 마스크, Gateway, DNS, 임대 기간 |
+| IaaS와 PaaS의 차이는 무엇인가? | 제공 범위와 사용자 관리 책임 |
+| VM과 Container의 차이는 무엇인가? | Guest OS 커널과 호스트 커널 공유 |
+| Ansible과 Kolla-Ansible의 역할은 무엇인가? | 서버 자동화와 OpenStack 배포 자동화 |
+| Private EC2의 인터넷 연결 조건은 무엇인가? | 라우팅, NAT·IGW, SG/NACL, OS·DNS |
+| 외부 SSH 접속과 outbound 인터넷 연결은 왜 다른가? | 연결 시작 방향과 허용된 관리 경로 |
+
+다음 학습에서는 이 주소와 통신 개념을 OSI 7계층, TCP/UDP, 포트, Subnetting 등으로 구체화한다.
 
 ## 참고 자료
 
@@ -488,4 +593,8 @@ Packet 수신 → 처리·경로 결정 → Output Queue → 전송
 - [Docker - Container 개념](https://docs.docker.com/learn/content/what-is-a-container/)
 - [Ansible - 기본 개념](https://docs.ansible.com/projects/ansible/latest/getting_started/basic_concepts.html), [Ansible 설치 및 관리 노드](https://docs.ansible.com/projects/ansible-core/devel/installation_guide/intro_installation.html)
 - [OpenStack - Kolla-Ansible 배포 가이드](https://docs.openstack.org/project-deploy-guide/kolla-ansible/2026.1/quickstart.html)
-
+- IETF: [RFC 4632 - CIDR](https://www.rfc-editor.org/info/rfc4632/), [RFC 826 - ARP](https://www.rfc-editor.org/rfc/rfc826.html), [RFC 5227 - IPv4 주소 충돌 감지](https://www.rfc-editor.org/rfc/rfc5227.html)
+- Linux 매뉴얼: [ip(8)](https://man7.org/linux/man-pages/man8/ip.8.html), [ip-route(8)](https://www.man7.org/linux/man-pages/man8/ip-route.8.html), [ip-neighbour(8)](https://www.man7.org/linux/man-pages/man8/ip-neighbour.8.html), [ethtool(8)](https://man7.org/linux/man-pages/man8/ethtool.8.html)
+- IETF: [RFC 9110 - HTTP 의미와 상태 코드](https://www.rfc-editor.org/rfc/rfc9110.html), [RFC 6585 - HTTP 429](https://www.rfc-editor.org/rfc/rfc6585.html), [RFC 4302 - AH](https://www.rfc-editor.org/rfc/rfc4302.html)
+- [OpenSSH - ssh(1)](https://man.openbsd.org/ssh), [AWS EC2 - 보안 그룹 규칙 예시](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules-reference.html)
+- AWS: [Route Table 구성](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html), [NAT Gateway 장애 점검](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html), [Custom NACL과 임시 포트](https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html), [EC2 Linux 연결 문제 해결](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/TroubleshootingInstancesConnecting.html), [Amazon DNS 개념](https://docs.aws.amazon.com/kr_ko/vpc/latest/userguide/AmazonDNS-concepts.html)
