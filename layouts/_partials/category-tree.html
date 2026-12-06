@@ -1,22 +1,105 @@
+{{- /* Published navigation; canonical page URLs only. Native disclosure, no client-generated links. */ -}}
 {{ $current := .RelPermalink }}
-<h2 class="side-title">카테고리</h2>
+{{ $posts := where (where site.RegularPages "Section" "posts") "Draft" false }}
+{{ $categorized := slice }}
+{{ $datePattern := "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$" }}
 <ul class="category tree">
-<li><a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>전체 <span class="count">{{ len (where site.RegularPages "Section" "posts") }}</span></a></li>
-{{ range site.Taxonomies.categories.Alphabetical }}
-  {{ $cat := . }}{{ $cp := $cat.Page.RegularPages }}{{ $children := slice }}
-  {{ range site.Taxonomies.series.Alphabetical }}{{ if intersect $cp .Page.RegularPages }}{{ $children = $children | append . }}{{ end }}{{ end }}
-  
-  <li>{{ if $children }}
-    <details class="tree-group" open><summary><span class="tree-label">{{ $cat.Page.LinkTitle }}</span><span class="count">{{ len $cp }}</span></summary>
-    <ul><li><a href="{{ $cat.Page.RelPermalink }}"{{ if eq $current $cat.Page.RelPermalink }} aria-current="page"{{ end }}>카테고리 전체</a></li>
-    {{ range $children }}
-      {{ $series := . }}{{ $sp := intersect $cp $series.Page.RegularPages }}{{ $weeks := slice }}
-      {{ range site.Taxonomies.weeks.Alphabetical }}{{ if intersect $sp .Page.RegularPages }}{{ $weeks = $weeks | append . }}{{ end }}{{ end }}
-      <li>{{ if $weeks }}<details class="tree-group" open><summary><span class="tree-label">{{ $series.Page.LinkTitle }}</span><span class="count">{{ len $sp }}</span></summary><ul>
-      <li><a href="{{ $series.Page.RelPermalink }}"{{ if eq $current $series.Page.RelPermalink }} aria-current="page"{{ end }}>시리즈 전체</a></li>
-      {{ range $weeks }}<li><a href="{{ .Page.RelPermalink }}"{{ if eq $current .Page.RelPermalink }} aria-current="page"{{ end }}>{{ replace .Page.LinkTitle (printf "%s " $series.Page.LinkTitle) "" }} <span class="count">{{ len (intersect $sp .Page.RegularPages) }}</span></a></li>{{ end }}
-      </ul></details>{{ else }}<a href="{{ $series.Page.RelPermalink }}"{{ if eq $current $series.Page.RelPermalink }} aria-current="page"{{ end }}>{{ $series.Page.LinkTitle }} <span class="count">{{ len $sp }}</span></a>{{ end }}</li>
+  <li><a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}><span>전체</span><span class="count">{{ len $posts }}</span></a></li>
+  {{ range site.Taxonomies.categories.Alphabetical }}
+    {{ $cat := . }}
+    {{ $cp := intersect $posts $cat.Page.RegularPages }}
+    {{ if $cp }}
+      {{ range $cp }}{{ $categorized = $categorized | append .RelPermalink }}{{ end }}
+      {{ $catActive := or (eq $current $cat.Page.RelPermalink) (gt (len (where $cp "RelPermalink" $current)) 0) }}
+      {{ $seriesRows := slice }}
+      {{ $seriesMembers := slice }}
+      {{ range site.Taxonomies.series.Alphabetical }}
+        {{ $series := . }}
+        {{ $sp := intersect $cp $series.Page.RegularPages }}
+        {{ if $sp }}
+          {{ range $sp }}{{ $seriesMembers = $seriesMembers | append .RelPermalink }}{{ end }}
+          {{ $seriesActive := or (eq $current $series.Page.RelPermalink) (gt (len (where $sp "RelPermalink" $current)) 0) }}
+          {{ $weeks := slice }}
+          {{ $weekMembers := slice }}
+          {{ range site.Taxonomies.weeks.Alphabetical }}
+            {{ $term := . }}
+            {{ $wp := intersect $sp $term.Page.RegularPages }}
+            {{ if $wp }}
+              {{ $first := "9999-99-99" }}
+              {{ $rows := slice }}
+              {{ $active := or (eq $current $term.Page.RelPermalink) (gt (len (where $wp "RelPermalink" $current)) 0) }}
+              {{ if $active }}{{ $seriesActive = true }}{{ end }}
+              {{ range $wp }}
+                {{ $weekMembers = $weekMembers | append .RelPermalink }}
+                {{ $study := printf "%v" .Params.study_date }}
+                {{ if not (findRE $datePattern $study) }}{{ $study = "9999-99-99" }}{{ end }}
+                {{ if lt $study $first }}{{ $first = $study }}{{ end }}
+                {{ $rank := "1" }}{{ if eq .Params.record_type "weekly" }}{{ $rank = "0" }}{{ end }}
+                {{ $rows = $rows | append (dict "page" . "key" (printf "%s|%s|%s" $rank $study .RelPermalink)) }}
+              {{ end }}
+              {{ $weeks = $weeks | append (dict "term" $term.Page "count" (len $wp) "active" $active "key" (printf "%s|%s|%s" $first $term.Page.LinkTitle $term.Page.RelPermalink) "rows" (sort $rows "key" "asc")) }}
+            {{ end }}
+          {{ end }}
+          {{ $loose := slice }}
+          {{ range $sp }}
+            {{ if not (in $weekMembers .RelPermalink) }}
+              {{ $study := printf "%v" .Params.study_date }}
+              {{ if not (findRE $datePattern $study) }}{{ $study = "9999-99-99" }}{{ end }}
+              {{ $rank := "1" }}{{ if eq .Params.record_type "index" }}{{ $rank = "0" }}{{ end }}
+              {{ $loose = $loose | append (dict "page" . "key" (printf "%s|%s|%s" $rank $study .RelPermalink)) }}
+            {{ end }}
+          {{ end }}
+          {{ if $seriesActive }}{{ $catActive = true }}{{ end }}
+          {{ $seriesRows = $seriesRows | append (dict "term" $series.Page "count" (len $sp) "active" $seriesActive "weeks" (sort $weeks "key" "asc") "loose" (sort $loose "key" "asc")) }}
+        {{ end }}
+      {{ end }}
+      <li>
+        <details class="tree-group tree-category{{ if $catActive }} is-active-ancestor{{ end }}"{{ if $catActive }} open{{ end }}>
+          <summary><span class="tree-label">{{ $cat.Page.LinkTitle }}</span><span class="count">{{ len $cp }}</span></summary>
+          <ul>
+            <li><a href="{{ $cat.Page.RelPermalink }}"{{ if eq $current $cat.Page.RelPermalink }} aria-current="page"{{ end }}><span>카테고리 전체</span></a></li>
+            {{ range $seriesRows }}
+              {{ $series := . }}
+              <li>
+                <details class="tree-group tree-series{{ if .active }} is-active-ancestor{{ end }}"{{ if .active }} open{{ end }}>
+                  <summary><span class="tree-label">{{ .term.LinkTitle }}</span><span class="count">{{ .count }}</span></summary>
+                  <ul>
+                    <li><a href="{{ .term.RelPermalink }}"{{ if eq $current .term.RelPermalink }} aria-current="page"{{ end }}><span>시리즈 전체</span></a></li>
+                    {{ range .loose }}
+                      {{ $p := .page }}
+                      <li><a class="tree-post" href="{{ $p.RelPermalink }}"{{ if eq $current $p.RelPermalink }} aria-current="page"{{ end }}>{{ if eq $p.Params.record_type "index" }}<span title="{{ $p.LinkTitle }}">전체 목차</span>{{ else }}<span>{{ $p.LinkTitle }}</span>{{ end }}</a></li>
+                    {{ end }}
+                    {{ range .weeks }}
+                      <li>
+                        <details class="tree-group tree-week{{ if .active }} is-active-ancestor{{ end }}"{{ if .active }} open{{ end }}>
+                          <summary><span class="tree-label">{{ replace .term.LinkTitle (printf "%s " $series.term.LinkTitle) "" }}</span><span class="count">{{ .count }}</span></summary>
+                          <ul>
+                            <li><a href="{{ .term.RelPermalink }}"{{ if eq $current .term.RelPermalink }} aria-current="page"{{ end }}><span>주차 전체</span></a></li>
+                            {{ range .rows }}
+                              {{ $p := .page }}
+                              <li><a class="tree-post" href="{{ $p.RelPermalink }}"{{ if eq $current $p.RelPermalink }} aria-current="page"{{ end }}>{{ if eq $p.Params.record_type "weekly" }}<span title="{{ $p.LinkTitle }}">주간 목차 · {{ $p.LinkTitle }}</span>{{ else }}<span>{{ $p.LinkTitle }}</span>{{ end }}</a></li>
+                            {{ end }}
+                          </ul>
+                        </details>
+                      </li>
+                    {{ end }}
+                  </ul>
+                </details>
+              </li>
+            {{ end }}
+            {{ range sort $cp "Title" "asc" }}
+              {{ if not (in $seriesMembers .RelPermalink) }}
+                <li><a class="tree-post" href="{{ .RelPermalink }}"{{ if eq $current .RelPermalink }} aria-current="page"{{ end }}><span>{{ .LinkTitle }}</span></a></li>
+              {{ end }}
+            {{ end }}
+          </ul>
+        </details>
+      </li>
     {{ end }}
-    </ul></details>
-  {{ else }}<a href="{{ $cat.Page.RelPermalink }}"{{ if eq $current $cat.Page.RelPermalink }} aria-current="page"{{ end }}>{{ $cat.Page.LinkTitle }} <span class="count">{{ len $cp }}</span></a>{{ end }}</li>
-{{ end }}</ul>
+  {{ end }}
+  {{ range sort $posts "Title" "asc" }}
+    {{ if not (in $categorized .RelPermalink) }}
+      <li><a class="tree-post" href="{{ .RelPermalink }}"{{ if eq $current .RelPermalink }} aria-current="page"{{ end }}><span>{{ .LinkTitle }}</span></a></li>
+    {{ end }}
+  {{ end }}
+</ul>

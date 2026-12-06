@@ -15,7 +15,6 @@
     prefers.addEventListener('change', e => { if (!saved) apply(e.matches); });
   }
   document.querySelectorAll('.article table').forEach(table => {if (table.parentElement?.classList.contains('table-wrap')) return;const wrap = document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','표');table.before(wrap);wrap.append(table);});
-  if (matchMedia('(max-width: 760px)').matches) document.querySelectorAll('.tree > li > details').forEach(el => { el.open = !!el.querySelector('[aria-current="page"]'); });
 })();
 
 /* KA-STYLE-03B-3: explicit callouts in post bodies only. */
@@ -149,7 +148,10 @@
     let pending = false;
     function update() {
       pending = false;
-      const line = Math.min(160, window.innerHeight * .25);
+      const header = document.querySelector('body > header');
+      const visibleTop = document.documentElement.dataset.navSticky === 'true' && header
+        ? Math.max(0, Math.min(window.innerHeight, header.getBoundingClientRect().bottom)) : 0;
+      const line = visibleTop + Math.min(160, (window.innerHeight - visibleTop) * .25);
       let next = null;
       for (const entry of sections) {
         if (!entry.heading.closest('details.reference-fold:not([open])') && entry.heading.getClientRects().length && entry.heading.getBoundingClientRect().top <= line) next = entry.link;
@@ -170,6 +172,7 @@
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     window.addEventListener('hashchange', schedule);
+    window.addEventListener('jaradom:nav-geometry', schedule);
     window.addEventListener('load', schedule, { once: true });
     window.addEventListener('pageshow', schedule);
     toc.addEventListener('toggle', schedule);
@@ -322,4 +325,109 @@
   window.addEventListener('hashchange', () => reveal(location.hash));
   window.addEventListener('pageshow', () => reveal(location.hash));
   reveal(location.hash);
+})();
+
+/* KA-UX-02B-2: progressive navigation; native links and details remain usable. */
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const header = document.querySelector('body > header');
+  const aside = document.querySelector('.layout > aside');
+  const disclosure = aside?.querySelector(':scope > .category-disclosure');
+  if (!header || !aside || !disclosure) return;
+  const summary = disclosure.querySelector(':scope > summary');
+  if (!summary) return;
+  const media = matchMedia('(max-width: 760px)');
+  let mobile = media.matches;
+  const states = { mobile: false, desktop: true };
+  disclosure.open = states[mobile ? 'mobile' : 'desktop'];
+  function switchMode() {
+    if (mobile === media.matches) return;
+    states[mobile ? 'mobile' : 'desktop'] = disclosure.open;
+    mobile = media.matches;
+    // Do not hide a focused link during a viewport change.
+    const focusedInside = disclosure.contains(document.activeElement) && document.activeElement !== summary;
+    disclosure.open = states[mobile ? 'mobile' : 'desktop'] || focusedInside;
+  }
+  if (media.addEventListener) media.addEventListener('change', switchMode);
+  else media.addListener(switchMode);
+  disclosure.addEventListener('keydown', event => {
+    if (!media.matches || !disclosure.open || event.defaultPrevented || event.key !== 'Escape' || !disclosure.contains(document.activeElement)) return;
+    if (document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    disclosure.open = false;
+    summary.focus({ preventScroll: true });
+  });
+
+  // Static fallback when measurement or sticky positioning is unavailable.
+  if (!('ResizeObserver' in window) || !window.CSS?.supports('position', 'sticky')) return;
+  let pending = false;
+  let initialAside = true;
+  let measured = '';
+  function measure() {
+    pending = false;
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    const viewport = root.clientHeight;
+    const sticky = Number.isFinite(height) && height > 0 && viewport - height >= 240 && height <= viewport / 3;
+    const key = sticky ? `${height}:${viewport}` : 'static';
+    if (key !== measured) {
+      measured = key;
+      if (sticky) {
+        root.style.setProperty('--nav-header-height', `${height}px`);
+        root.style.setProperty('--nav-viewport-height', `${viewport}px`);
+        root.dataset.navSticky = 'true';
+      } else {
+        delete root.dataset.navSticky;
+        root.style.removeProperty('--nav-header-height');
+        root.style.removeProperty('--nav-viewport-height');
+      }
+      window.dispatchEvent(new Event('jaradom:nav-geometry'));
+    }
+    if (initialAside) {
+      initialAside = false;
+      const current = aside.querySelector('.tree a[aria-current="page"]');
+      if (!mobile && sticky && disclosure.open && current?.getClientRects().length) {
+        const link = current.getBoundingClientRect();
+        const panel = aside.getBoundingClientRect();
+        if (link.top < panel.top + 4) aside.scrollTop += link.top - panel.top - 4;
+        else if (link.bottom > panel.bottom - 4) aside.scrollTop += link.bottom - panel.bottom + 4;
+      }
+    }
+  }
+  function schedule() {
+    if (!pending) { pending = true; requestAnimationFrame(measure); }
+  }
+  try {
+    const observer = new ResizeObserver(schedule);
+    observer.observe(header);
+  } catch { return; }
+  // Set the native fragment offset before the first deferred layout/scroll.
+  measure();
+  window.addEventListener('resize', schedule, { passive: true });
+  window.addEventListener('pageshow', schedule);
+  window.addEventListener('load', schedule, { once: true });
+
+  // Only repair a visibly covered initial fragment, never ordinary scrolling or history restoration.
+  const initialHash = location.hash;
+  let allowRepair = !!initialHash && performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+  function cancelRepair() { allowRepair = false; }
+  for (const name of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'hashchange', 'pagehide']) {
+    window.addEventListener(name, cancelRepair, { once: true, passive: true });
+  }
+  function repairInitialFragment() {
+    if (!allowRepair || location.hash !== initialHash || root.dataset.navSticky !== 'true') return;
+    let target;
+    try { target = document.getElementById(decodeURIComponent(initialHash.slice(1))); } catch { return; }
+    if (!target?.getClientRects().length || !target.closest('main')) return;
+    const top = target.getBoundingClientRect().top;
+    const visibleTop = header.getBoundingClientRect().bottom;
+    if (top >= -1 && top < visibleTop) {
+      window.scrollBy({ top: top - visibleTop - 16, behavior: 'instant' });
+      allowRepair = false;
+    }
+  }
+  requestAnimationFrame(repairInitialFragment);
+  window.addEventListener('load', () => {
+    requestAnimationFrame(() => { repairInitialFragment(); allowRepair = false; });
+  }, { once: true });
 })();

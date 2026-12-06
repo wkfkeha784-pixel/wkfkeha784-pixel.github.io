@@ -15,7 +15,7 @@ tags: ["KT Cloud Bootcamp", "GitLab", "CI/CD", "Ansible", "Docker Swarm", "Priva
 
 6월 18일에는 GitLab Runner를 통해 Docker 이미지를 빌드하고 Docker Hub에 발행한 뒤 Swarm 서비스를 생성했다. 19일에는 원격 명령 실행과 반복 배포 문제를 다루고, 내부 이미지 저장소로 학습 범위를 넓혔다.
 
-당시 작성한 메인 노트, 장애 대응 기록, 일일·주간 복습을 기준으로 정리한다. 개인 실습의 성공 기록과 강사 설명, 정상 출력 예시, 현재 권장 방식은 구분한다. 원시 로그가 없는 부분을 실제 재현한 결과로 표현하지 않는다. 계정과 이미지 이름은 설명용으로 치환하며, 기술 용어의 한글 발음은 근사 표기다.
+당시 학습 노트와 장애 대응 기록, 일일·주간 복습에 근거한다. 개인 실습 결과, 강사 설명, 정상 출력 예시와 현재 권장 방식은 구분했다. 원시 로그가 없는 부분은 당시 기록에 근거하며 별도 재현 결과가 아니다. 계정과 이미지 이름은 설명용으로 치환했으며, 기술 용어의 한글 발음은 근사 표기다.
 
 [부트캠프 6주차 학습기록](../kt-cloud-bootcamp-week-06/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -148,7 +148,7 @@ sudo -H -u gitlab-runner test -s /home/gitlab-runner/my_password.txt
 sudo -H -u gitlab-runner bash -c 'docker login --username exampleuser --password-stdin < /home/gitlab-runner/my_password.txt'
 ```
 
-파일 입력 실패 시 셸은 해당 명령을 실행하지 않는다. --password-stdin은 비대화형 인증에 사용할 수 있지만 파일 자체의 보호나 Docker 자격증명 저장 방식까지 안전하게 만들어 주지는 않는다.
+파일 입력 실패 시 셸은 해당 명령을 실행하지 않는다. `--password-stdin`은 비대화형 인증에 사용할 수 있지만 파일 자체의 보호나 Docker 자격증명 저장 방식까지 안전하게 만들어 주지는 않는다.
 
 > [!WARNING]
 > 토큰 파일을 터미널에 출력하거나 권한 문제를 해결하기 위해 모든 사용자의 읽기를 허용하지 않는다. Runner의 권한, 토큰 수명과 범위, 인증 정보 저장 위치를 함께 관리한다.
@@ -218,7 +218,7 @@ shell은 파이프, 변수 확장 등 셸 문법이 필요한 경우 유용하�
 docker service create --name hello --replicas 3 --constraint 'node.role == worker' -p 8888:80 --with-registry-auth "${IMAGE_NAME}:${IMAGE_TAG}"
 ```
 
-원본의 옵션 구성을 유지하되 이미지 참조를 따옴표로 감쌌다. 이 명령은 복제본 3개를 요청하고 worker 역할의 노드에 배치하도록 제한하며, 8888 공개 포트를 컨테이너의 80 포트에 연결하는 서비스 생성 명령이다. --with-registry-auth는 서비스 배포에 필요한 레지스트리 인증 정보를 Swarm 에이전트에 전달하는 옵션이다. 복제본 수와 worker 수가 같아도 반드시 노드마다 하나씩 배치된다는 보장은 없다.
+원본의 옵션 구성을 유지하되 이미지 참조를 따옴표로 감쌌다. 이 명령은 복제본 3개를 요청하고 worker 역할의 노드에 배치하도록 제한하며, 8888 공개 포트를 컨테이너의 80 포트에 연결하는 서비스 생성 명령이다. `--with-registry-auth`는 서비스 배포에 필요한 레지스트리 인증 정보를 Swarm 에이전트에 전달하는 옵션이다. 복제본 수와 worker 수가 같아도 반드시 노드마다 하나씩 배치된다는 보장은 없다.
 
 실습 중에는 다음 포트 점유 오류가 발생했다고 기록되어 있다.
 
@@ -491,7 +491,7 @@ test1-job:
 
 when: manual은 수동 실행을 의미하며 only의 master는 Git 브랜치 조건이다. Ansible Inventory의 master 그룹과 다른 개념이다. tags의 build-server는 실행 가능한 Runner를 선택하는 조건이다.
 
-Runner에서 Docker Hub에 로그인해도 원격 worker와 manager의 Docker 인증 정보가 자동으로 동일해지지는 않는다. 비공개 이미지의 직접 pull에는 해당 worker 실행 계정의 인증이 필요하며, Stack 배포 시 --with-registry-auth를 사용하려면 배포 명령을 실행하는 Docker CLI가 적절한 인증 정보를 가지고 있어야 한다. 강사 원본의 마지막 명령에는 이 옵션이 없고 이미지 공개 범위 및 원격 인증 준비 상태는 확인되지 않았다.
+Runner에서 Docker Hub에 로그인해도 원격 worker와 manager의 Docker 인증 정보가 자동으로 동일해지지는 않는다. 비공개 이미지의 직접 pull에는 해당 worker 실행 계정의 인증이 필요하며, Stack 배포 시 `--with-registry-auth`를 사용하려면 배포 명령을 실행하는 Docker CLI가 적절한 인증 정보를 가지고 있어야 한다. 강사 원본의 마지막 명령에는 이 옵션이 없고 이미지 공개 범위 및 원격 인증 준비 상태는 확인되지 않았다.
 
 worker의 사전 pull은 이미지 준비 단계이지 Swarm 배치의 필수 전제는 아니다. Swarm은 필요한 이미지가 없으면 실행 노드에서 가져오므로 노드별 레지스트리 연결과 인증이 중요하다. 또한 stack deploy의 기본 detach 동작 때문에 명령 종료 성공만으로 모든 Task의 정상 수렴을 입증할 수 없다.
 
@@ -1365,7 +1365,7 @@ Harbor를 CI/CD와 연동할 경우 기존 이미지 이름에 Registry 호스�
 | Harbor와 TLS | 개념 노트 및 주간 이해 항목 | 개념 학습 |
 | Compose·Helm 기반 Harbor | 강사 설치 흐름 | 실제 설치 미확인 |
 
-위 결과는 당시 작성한 학습 노트에 근거한다. 원시 터미널 로그, Job ID, 캡처 원본 및 전체 노드의 설정을 다시 확보하여 실습을 재현한 것은 아니다. 특히 6월 18일의 학습 결과와 19일의 성과를 합쳐 이날의 신규 구축 성과로 계산하지 않는다.
+원시 터미널 로그, Job ID, 캡처 원본 및 전체 노드 설정을 다시 확보해 실습을 재현하지는 않았다. 6월 18일의 결과는 이날의 신규 구축 성과와 별개다.
 
 미확인 범위에는 정확한 최종 Stack YAML 및 서비스 이름, SSH 공개키 등록과 전체 접속 시험, 모든 worker의 pull 결과, 무중단 재배포 및 롤백, 내부 Registry 이미지 digest와 별도 노드 pull, 저장 데이터 복구 시험, Harbor 구축과 권한·스캔·TLS 시험이 포함된다.
 
@@ -1373,7 +1373,7 @@ Harbor를 CI/CD와 연동할 경우 기존 이미지 이름에 Registry 호스�
 
 같은 날짜의 팀 프로젝트 자료에는 AWS NAT Gateway와 Route Table, Tailscale을 이용한 WAS와 DB 연결, WAS의 Flask 및 systemd 구성에 대한 학습 기록도 있다. 이 자료들은 강의의 Docker Stack 및 Registry 실습과 별도 프로젝트 범위에 속한다.
 
-프로젝트의 최종 구성, 담당 역할, 구현 성과와 검증 결과는 프로젝트 자료를 기준으로 따로 정리할 사항이다. 이 글에서는 프로젝트 자료가 있다는 사실과 학습 범위만 구분하며 팀 성과를 개인 강의 실습 성과에 합산하지 않는다.
+프로젝트의 최종 구성, 담당 역할, 구현 성과 및 검증 결과는 별도 프로젝트 기록의 범위다. 팀 프로젝트 성과는 개인 강의 실습 결과에 포함하지 않았다.
 
 ## 42. 운영 개선 방향과 후속 학습
 
@@ -1395,7 +1395,7 @@ Harbor를 CI/CD와 연동할 경우 기존 이미지 이름에 Registry 호스�
 
 ## 참고자료
 
-아래 목록은 본문에서 참조한 공식 문서를 중복 없이 정리한 것이다. 2026년 12월 6일 재조회 기준으로 GNU gettext 통합 매뉴얼은 직접 본문 열기에 실패했으나 공식 검색 결과의 envsubst 절 본문을 확인했다. 나머지 문서는 조회 도구에서 본문을 반환했다. 이 확인은 링크와 문서 내용의 조회이며 실제 실습 환경의 호환성 또는 명령 실행 검증은 아니다.
+본문에서 참조한 공식 문서다(확인일: 2026년 12월 6일). GNU gettext 통합 매뉴얼은 본문을 직접 열지 못해 공식 검색 결과의 envsubst 절을 참고했다. 나머지 공식 문서는 조회 가능한 본문을 참고했다. 실습 환경의 호환성과 명령 실행은 별도로 검증하지 않았다.
 
 - [GitLab Shell executor](https://docs.gitlab.com/runner/executors/shell/)
 - [Ansible SSH connection](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/ssh_connection.html)
