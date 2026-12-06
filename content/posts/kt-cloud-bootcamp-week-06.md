@@ -40,6 +40,8 @@ tags: ["KT Cloud Bootcamp", "OpenStack", "Octavia", "Designate", "GitLab", "CI/C
 
 ## 6월 18일 - GitLab CI와 Docker Swarm 배포
 
+[6월 18일 상세 학습기록 - GitLab CI·Docker Swarm 배포 및 Ansible 연동 준비](../kt-cloud-bootcamp-20260618/)
+
 - CI/CD(Continuous Integration / Continuous Delivery 또는 Deployment, 지속적 통합 및 전달·배포) 파이프라인 작성과 실행
 - Docker Hub 이미지 빌드·전송, Runner 권한과 포트 충돌 점검, Swarm Worker에 서비스 배치
 - Commit SHA 기반 이미지 태그 적용, Ansible Inventory와 SSH 키 준비
