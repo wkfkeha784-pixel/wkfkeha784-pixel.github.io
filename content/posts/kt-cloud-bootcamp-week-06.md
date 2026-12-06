@@ -48,8 +48,10 @@ tags: ["KT Cloud Bootcamp", "OpenStack", "Octavia", "Designate", "GitLab", "CI/C
 
 ## 6월 19일 - Ansible·Stack 재배포와 Private Registry
 
+[6월 19일 상세 학습기록 - Ansible·Docker Stack 재배포 및 Private Registry](../kt-cloud-bootcamp-20260619/)
+
 - Ansible을 이용한 원격 명령 실행, Docker Stack 재배포 및 환경변수 처리
 - Portainer와 Private Registry, 이미지 전송 및 Registry Web 확인
 - Harbor의 역할과 TLS 인증서 기반 이미지 저장소 운영 개념
 
-이번 주는 클라우드 서비스 구성에서 코드 저장소와 자동화 실행 환경을 거쳐 이미지 빌드·배포·저장소 관리로 이어졌다. 실제 파이프라인 실행과 Ansible 연동 결과, 이미지 저장소의 동작 범위는 일별 상세 기록에서 구분한다. 상세 글은 준비 및 검증을 마친 뒤 순차적으로 연결한다.
+이번 주는 클라우드 서비스 구성에서 코드 저장소와 자동화 실행 환경을 거쳐 이미지 빌드·배포·저장소 관리로 이어졌다. 실제 파이프라인 실행과 Ansible 연동 결과, 이미지 저장소의 동작 범위는 일별 상세 기록에서 구분한다.
