@@ -38,6 +38,39 @@ def require(ok, message):
     if not ok: raise AssertionError(message)
 
 
+
+class NeighborLinks(HTMLParser):
+    def __init__(self, source):
+        super().__init__(convert_charrefs=True)
+        self.depth = 0
+        self.regions = 0
+        self.links = []
+        self.feed(source)
+        self.close()
+        require(self.depth == 0 and self.regions == 1, 'Expected exactly one post-neighbors nav')
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'nav':
+            if self.depth:
+                self.depth += 1
+            elif 'post-neighbors' in a.get('class', '').split():
+                self.depth = 1
+                self.regions += 1
+        elif tag == 'a' and self.depth:
+            self.links.append((a.get('rel', ''), urlsplit(a.get('href', '')).path))
+    def handle_endtag(self, tag):
+        if tag == 'nav' and self.depth:
+            self.depth -= 1
+
+
+def require_neighbors(source, expected):
+    links = NeighborLinks(source).links
+    require(len(links) == len(expected) and all(
+        rel == want_rel and path.endswith(want_path)
+        for (rel, path), (want_rel, want_path) in zip(links, expected)
+    ), f'Incorrect previous/next links: {links!r}; expected {expected!r}')
+
+
 def build(hugo, src, out):
     subprocess.run([hugo, 'build', '--source', str(src), '--destination', str(out), '--baseURL', BASE, '--environment', 'production', '--gc', '--minify', '--panicOnWarning'], check=True)
     return validate_output(out, BASE)
@@ -160,9 +193,10 @@ def main():
         homepage=(dest/'index.html').read_text(encoding='utf-8')
         require('QA Series A' in homepage and '1주차' in homepage and 'QA Series B' in homepage,'Hierarchy not generated')
         detail=(dest/'posts/qa-02/index.html').read_text(encoding='utf-8')
-        require('breadcrumb' in detail and 'post-neighbors' in detail and '/posts/qa-01/' in detail and '/posts/qa-03/' in detail,'Breadcrumb/adjacent chronological links')
+        require('breadcrumb' in detail,'Missing breadcrumb')
+        require_neighbors(detail, [('prev','/posts/qa-01/'), ('next','/posts/qa-03/')])
         edge=(dest/'posts/qa-08/index.html').read_text(encoding='utf-8')
-        require('/posts/qa-07/' in edge and '/posts/qa-09/' not in edge,'Previous/next crossed series')
+        require_neighbors(edge, [('prev','/posts/qa-07/')])
         print('PASS: hierarchy, archive index, unclassified fallback, breadcrumbs, chronological same-series navigation')
         if args.browser:
             run_browser(dest, BASE, fixture=True)

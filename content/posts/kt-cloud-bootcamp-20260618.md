@@ -1127,7 +1127,7 @@ Docker Hub 로그인 성공과 Docker daemon 접근 성공은 별개의 조건�
 
 6월 19일 주간 학습기록에는 기존 service create 방식 검토, 8888 포트 충돌, Stack 배포 전환, 배포 YAML 및 envsubst, 재배포 확인, Portainer와 Private Registry 구성, registry-web, insecure-registries 설정 및 Harbor 개념 학습이 이어진다.
 
-이날 확인한 8001 포트 충돌은 다음 날의 8888 포트 충돌과 다른 사건이다. 또한 18일의 Ansible 준비 기록만으로 다음 날 공개키 등록이나 Ansible 접속이 완료되었다고 추정하지 않는다. 19일의 실습 결과는 해당 날짜의 원본 자료에서 별도로 확인할 필요가 있다.
+이날 확인한 8001 포트 충돌은 다음 날의 8888 포트 충돌과 별개의 사건이다. 18일의 Ansible 준비 기록만으로는 19일의 공개키 등록이나 접속 완료 여부를 확인할 수 없다. 이후 실습은 [6월 19일 학습기록](../kt-cloud-bootcamp-20260619/)에서 다룬다.
 
 ## 40. 운영 환경에서 보완할 사항
 

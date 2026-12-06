@@ -39,6 +39,7 @@
 <a href="{{ "about/" | relURL }}"{{ if eq .Path "/about" }} aria-current="page"{{ end }}>소개</a>
 <button class="plain" id="theme" type="button" hidden>다크 모드</button></nav></div></header>
 <div class="shell layout"><aside aria-label="카테고리"><p class="intro">클라우드 인프라와 시스템 운영을 공부합니다.<br>가끔 영화, 게임, 소설 이야기도 씁니다.</p>
-{{ partial "category-tree.html" . }}</aside>
+<details class="category-disclosure" open><summary class="side-title">카테고리·학습기록</summary>
+{{ partial "category-tree.html" . }}</details></aside>
 <main id="main" class="content" tabindex="-1">{{ block "main" . }}{{ end }}</main></div>
 <footer><div class="shell">{{ site.Title }} · <a class="rss" href="https://github.com/wkfkeha784-pixel">GitHub</a>{{ with site.Home.OutputFormats.Get "RSS" }} · <a class="rss" href="{{ .RelPermalink }}">RSS</a>{{ end }}</div></footer></body></html>
