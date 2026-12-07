@@ -39,10 +39,12 @@ tags: ["KT Cloud Bootcamp", "Git", "GitHub", "Elastic Stack", "Elasticsearch", "
 - Index·Document·Mapping, REST API, text·keyword 및 Multi Field
 - Index Template·Dynamic Template, Analyzer, Query Context와 Filter Context
 
+[6월 25일 상세 학습기록](../kt-cloud-bootcamp-20260625/)
+
 ## 6월 26일 - 한글 분석과 Query DSL
 
 - Analyzer와 Nori 한글 형태소 분석, Custom Analyzer 적용
 - Full Text Query·Term Level Query, match·term·range·bool 등 검색 조건
 - Query DSL 퀴즈 출제와 다음 주 Aggregation 학습 예고
 
-6월 25~26일의 상세 학습기록은 각 날짜의 원본 실습과 결과를 확인한 뒤 연결한다.
+6월 26일의 상세 학습기록은 해당 날짜의 원본 실습과 결과를 확인한 뒤 연결한다.
