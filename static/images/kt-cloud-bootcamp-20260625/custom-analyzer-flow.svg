@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" role="img" aria-labelledby="title desc">
+<title id="title">Custom analyzer processing flow</title><desc id="desc">The my_analyzer example in section 22 has no character filters. The standard tokenizer splits Tigers Lions Eagles Giants, lowercase converts all tokens, and my_stopwords removes lions. Expected output: tigers, eagles, giants. The original token response was not preserved.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="458" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="26" font-size="17" font-weight="600">Custom analyzer processing flow</text><text x="340" y="52" font-size="12">my_analyzer / char_filter: []</text>
+<rect x="90" y="72" width="500" height="52" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="340" y="94" font-size="14" font-weight="600">Input text</text><text x="340" y="113" font-size="12">Tigers Lions Eagles Giants</text>
+<path d="M340 124 V145" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="90" y="148" width="500" height="62" rx="7" fill="#f1f5f9" stroke="#94a3b8"/><text x="340" y="171" font-size="14" font-weight="600">Tokenizer: standard</text><text x="340" y="193" font-size="13">Tigers | Lions | Eagles | Giants</text>
+<path d="M340 210 V231" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="90" y="234" width="500" height="62" rx="7" fill="#ede9fe" stroke="#94a3b8"/><text x="340" y="257" font-size="14" font-weight="600">Token filter 1: lowercase</text><text x="340" y="279" font-size="13">tigers | lions | eagles | giants</text>
+<path d="M340 296 V317" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="90" y="320" width="500" height="62" rx="7" fill="#ede9fe" stroke="#94a3b8"/><text x="340" y="343" font-size="14" font-weight="600">Token filter 2: my_stopwords</text><text x="340" y="365" font-size="12">stopwords: ["lions"] → remove lions</text>
+<path d="M340 382 V399" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="90" y="402" width="500" height="32" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="340" y="423" font-size="14" font-weight="600">Expected tokens: tigers | eagles | giants</text>
+<text x="340" y="449" font-size="12">Expected flow; full Analyze API response not preserved.</text>
+</g></svg>
