@@ -19,6 +19,17 @@
         {{ if $sp }}
           {{ range $sp }}{{ $seriesMembers = $seriesMembers | append .RelPermalink }}{{ end }}
           {{ $seriesActive := or (eq $current $series.Page.RelPermalink) (gt (len (where $sp "RelPermalink" $current)) 0) }}
+          {{ $orderKeys := dict }}
+          {{ $groups := dict }}
+          {{ range intersect $posts $series.Page.RegularPages }}
+            {{ $kind := .Params.record_type | default "article" }}
+            {{ $members := index $groups $kind | default slice }}
+            {{ $groups = merge $groups (dict $kind ($members | append .)) }}
+          {{ end }}
+          {{ range $kind, $members := $groups }}
+            {{ $order := partial "learning-order.html" (dict "pages" $members "series" $series.Page.LinkTitle "study" true) }}
+            {{ range $order.rows }}{{ $orderKeys = merge $orderKeys (dict .page.RelPermalink .key) }}{{ end }}
+          {{ end }}
           {{ $weeks := slice }}
           {{ $weekMembers := slice }}
           {{ range site.Taxonomies.weeks.Alphabetical }}
@@ -35,7 +46,7 @@
                 {{ if not (findRE $datePattern $study) }}{{ $study = "9999-99-99" }}{{ end }}
                 {{ if lt $study $first }}{{ $first = $study }}{{ end }}
                 {{ $rank := "1" }}{{ if eq .Params.record_type "weekly" }}{{ $rank = "0" }}{{ end }}
-                {{ $rows = $rows | append (dict "page" . "key" (printf "%s|%s|%s" $rank $study .RelPermalink)) }}
+                {{ $rows = $rows | append (dict "page" . "key" (printf "%s|%s" $rank (index $orderKeys .RelPermalink))) }}
               {{ end }}
               {{ $weeks = $weeks | append (dict "term" $term.Page "count" (len $wp) "active" $active "key" (printf "%s|%s|%s" $first $term.Page.LinkTitle $term.Page.RelPermalink) "rows" (sort $rows "key" "asc")) }}
             {{ end }}
@@ -43,10 +54,8 @@
           {{ $loose := slice }}
           {{ range $sp }}
             {{ if not (in $weekMembers .RelPermalink) }}
-              {{ $study := printf "%v" .Params.study_date }}
-              {{ if not (findRE $datePattern $study) }}{{ $study = "9999-99-99" }}{{ end }}
               {{ $rank := "1" }}{{ if eq .Params.record_type "index" }}{{ $rank = "0" }}{{ end }}
-              {{ $loose = $loose | append (dict "page" . "key" (printf "%s|%s|%s" $rank $study .RelPermalink)) }}
+              {{ $loose = $loose | append (dict "page" . "key" (printf "%s|%s" $rank (index $orderKeys .RelPermalink))) }}
             {{ end }}
           {{ end }}
           {{ if $seriesActive }}{{ $catActive = true }}{{ end }}

@@ -1,6 +1,7 @@
 {{ $p := .page }}
+{{ $defaultSort := .defaultSort | default "published" }}
 {{ $index := resources.FromString "archive-index.json" (partialCached "archive-index.html" site "public-posts") | fingerprint "sha256" }}
-<div id="archive" data-index="{{ $index.RelPermalink }}"{{ if eq $p.Kind "term" }} data-scope-key="{{ $p.Data.Plural }}" data-scope-url="{{ $p.RelPermalink }}"{{ end }} data-search-mode="{{ if .search }}true{{ else }}false{{ end }}">
+<div id="archive" data-default-sort="{{ $defaultSort }}" data-base-url="{{ $p.RelPermalink }}" data-index="{{ $index.RelPermalink }}"{{ if eq $p.Kind "term" }} data-scope-key="{{ $p.Data.Plural }}" data-scope-url="{{ $p.RelPermalink }}"{{ end }} data-search-mode="{{ if .search }}true{{ else }}false{{ end }}">
 <form id="archive-form" class="archive-controls" hidden>
   <label class="visually-hidden" for="archive-query">글 검색</label>
   <input class="search" id="archive-query" name="q" type="search" placeholder="제목, 본문, 태그 검색" autocomplete="off">
@@ -10,7 +11,7 @@
   <label>주차<select id="filter-week" name="week"><option value="">전체</option></select></label>
   <label>글 유형<select id="filter-type" name="type"><option value="">전체</option></select></label>
   <label>기술 태그<select id="filter-tag" name="tag"><option value="">전체</option></select></label>
-  <label>정렬<select id="filter-sort" name="sort"><option value="published">최신 발행순</option><option value="oldest">오래된 발행순</option><option value="study-asc">학습일 오름차순</option><option value="study-desc">학습일 내림차순</option></select></label>
+  <label>정렬<select id="filter-sort" name="sort">{{ if eq $defaultSort "learning" }}<option value="learning" selected>학습순</option>{{ end }}<option value="published"{{ if eq $defaultSort "published" }} selected{{ end }}>최신 발행순</option><option value="oldest">오래된 발행순</option><option value="study-asc">학습일 오름차순</option><option value="study-desc">학습일 내림차순</option></select></label>
   </div>
   <div class="archive-toolbar"><p id="archive-count" class="search-status" role="status" aria-live="polite"></p><button id="archive-reset" type="button" class="plain archive-reset">초기화</button></div>
 </form>

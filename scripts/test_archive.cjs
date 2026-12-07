@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {filterPosts,scopePosts,safeURL}=require('../static/js/archive.js');
+const {filterPosts,scopePosts,safeURL,validLearningRanks,pageFromPath,requestedSort}=require('../static/js/archive.js');
 const base='https://example.invalid/archive-qa/';
 const items=[
  {title:'Week 1',url:'posts/weekly/',record_type:'weekly',study_date:'2026-05-12',categories:['Learning'],series:['KT Cloud 부트캠프'],weeks:['KT Cloud 부트캠프 1주차'],tags:['Network'],term_links:{categories:[{url:'/archive-qa/categories/learning/',label:'Learning'}]}},
@@ -13,3 +13,24 @@ test('full text, case normalization and AND matching',()=>{assert.deepEqual(name
 test('combines category, series, week, record type and technical tag',()=>assert.deepEqual(names({category:'Learning',series:'KT Cloud 부트캠프',week:'KT Cloud 부트캠프 1주차',type:'daily',tag:'Linux'}),['GRE']));
 test('record dates separate from publication chronology; missing dates last',()=>{assert.deepEqual(names({sort:'study-asc'}),['Week 1','Cloud','GRE','Other']);assert.deepEqual(names({sort:'study-desc'}),['GRE','Week 1','Cloud','Other']);assert.deepEqual(names({sort:'oldest'}),['Other','Cloud','GRE','Week 1']);assert.equal(items[0].title,'Week 1');});
 test('taxonomy scope and same origin URL checks',()=>{assert.equal(scopePosts(items,'categories','/archive-qa/categories/learning/',base).length,3);assert.equal(scopePosts(items,'categories','/archive-qa/categories/engineering/',base).length,1);assert.equal(scopePosts(items,'categories','https://evil.invalid/',base).length,0);assert.equal(safeURL('javascript:alert(1)',base),null);assert.equal(safeURL('https://evil.invalid/',base),null);assert.equal(safeURL('posts/12/',base).pathname,'/archive-qa/posts/12/');});
+
+test('server learning ranks preserve scope order, filtering and rank zero',()=>{
+  const scope='/series/bootcamp/', list=items.map((p,i)=>({...p,learning_ranks:{[scope]:[0,2,1,3][i]}}));
+  assert(validLearningRanks(list,scope));
+  assert.deepEqual(filterPosts(list,{sort:'learning',scope}).map(p=>p.title),['Week 1','Cloud','GRE','Other']);
+  assert.deepEqual(filterPosts(list,{sort:'learning',scope,tag:'Network'}).map(p=>p.title),['Week 1','Cloud','GRE']);
+  assert.deepEqual(filterPosts(list,{sort:'published',scope}).map(p=>p.title),items.map(p=>p.title));
+  assert(!validLearningRanks([{learning_ranks:{[scope]:0}},{learning_ranks:{[scope]:0}}],scope));
+  assert(!validLearningRanks([{}],scope));
+  assert.throws(()=>filterPosts([{}],{sort:'learning',scope}),/invalid learning ranks/);
+});
+test('scope defaults and explicit URL sort, static pagination and invalid values',()=>{
+  const options=['learning','published','oldest','study-asc','study-desc'];
+  assert.equal(requestedSort(null,'learning',options),'learning');
+  assert.equal(requestedSort('published','learning',options),'published');
+  assert.equal(requestedSort('bogus','learning',options),'learning');
+  assert.equal(requestedSort('learning','published',options.slice(1)),'published');
+  assert.equal(pageFromPath('/archive-qa/series/a/page/3/','/archive-qa/series/a/'),3);
+  assert.equal(pageFromPath('/archive-qa/series/a/','/archive-qa/series/a/'),1);
+  assert.equal(pageFromPath('/archive-qa/series/b/page/3/','/archive-qa/series/a/'),1);
+});

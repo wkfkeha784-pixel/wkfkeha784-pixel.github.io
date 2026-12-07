@@ -6,6 +6,7 @@ record_period: "학습일 2026.12.02"
 description: "Organization과 Project, RBAC 권한 모델, 모니터링 및 비용 관리의 역할을 비교했다."
 categories: ["Learning"]
 series: ["kt cloud Certified Associate"]
+series_order: 2
 weeks: []
 record_type: "article"
 study_date: "2026-12-02"

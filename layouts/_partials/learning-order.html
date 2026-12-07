@@ -1,0 +1,43 @@
+{{- /* Homogeneous record-type group. Return deterministic rows; never mix valid and invalid ordinals. */ -}}
+{{- $pages := .pages -}}
+{{- $series := .series | default "" -}}
+{{- $studyMode := .study | default false -}}
+{{- $hasOrder := false -}}
+{{- $valid := true -}}
+{{- $seen := slice -}}
+{{- range $pages -}}
+  {{- $n := .Params.series_order -}}
+  {{- if isset .Params "series_order" -}}{{- $hasOrder = true -}}{{- end -}}
+  {{- $members := .Params.series | default slice -}}
+  {{- if and $series (eq (len $members) 1) (ne (.Params.record_type | default "article") "index") (findRE "^u?int(8|16|32|64)?$" (printf "%T" $n)) (findRE "^[1-9][0-9]{0,8}$" (printf "%v" $n)) -}}
+    {{- $number := int $n -}}
+    {{- if in $seen $number -}}{{- $valid = false -}}{{- end -}}
+    {{- $seen = $seen | append $number -}}
+  {{- else -}}
+    {{- $valid = false -}}
+  {{- end -}}
+{{- end -}}
+{{- $ordinal := and $hasOrder $valid -}}
+{{- if and $hasOrder (not $valid) -}}
+  {{- warnf "Invalid series_order group %q: require unique integer 1..999999999 and one series per member; using chronological fallback" $series -}}
+{{- end -}}
+{{- $rows := slice -}}
+{{- range $pages -}}
+  {{- $published := .Date.UTC.Format "2006-01-02T15:04:05.000000000Z" -}}
+  {{- $primary := $published -}}
+  {{- if $ordinal -}}
+    {{- $primary = printf "%09d" (int .Params.series_order) -}}
+  {{- else if $studyMode -}}
+    {{- $primary = "9999-99-99" -}}
+    {{- $study := printf "%v" .Params.study_date -}}
+    {{- if findRE "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" $study -}}
+      {{- with try (time.AsTime $study) -}}
+        {{- if not .Err -}}
+          {{- if eq (.Value.Format "2006-01-02") $study -}}{{- $primary = $study -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $rows = $rows | append (dict "page" . "key" (printf "%s|%s|%s" $primary $published .RelPermalink)) -}}
+{{- end -}}
+{{- return (dict "rows" (sort $rows "key" "asc") "ordinal" $ordinal "invalid" (and $hasOrder (not $valid))) -}}

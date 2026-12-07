@@ -6,6 +6,7 @@ record_period: "학습일 2026.12.02"
 description: "VPC, 사설 주소, 라우팅, 게이트웨이, Floating IP와 로드밸런서의 관계를 정리했다."
 categories: ["Learning"]
 series: ["kt cloud Certified Associate"]
+series_order: 3
 weeks: []
 record_type: "article"
 study_date: "2026-12-02"
