@@ -27,7 +27,7 @@ tags: ["KT Cloud Bootcamp"]
 | 06.01~06.05 | [Bash, Ansible, HAProxy, AWS 자동화, Docker 기초](../kt-cloud-bootcamp-week-04/) |
 | 06.08~06.12 | [Dockerfile, Compose, Swarm, OpenStack 구축 및 자원 관리](../kt-cloud-bootcamp-week-05/) |
 | 06.15~06.19 | [OpenStack LB/DNS, GitLab CI/CD, Swarm 배포, Registry](../kt-cloud-bootcamp-week-06/) |
-| 06.23~06.26 | Git/GitHub 협업, Elasticsearch, Kibana |
+| 06.23~06.26 | [Git/GitHub 협업, Elasticsearch, Kibana](../kt-cloud-bootcamp-week-07/) |
 | 06.29~07.03 | Elasticsearch 집계, Kibana, Logstash, Beats |
 
 ### 7~8월
