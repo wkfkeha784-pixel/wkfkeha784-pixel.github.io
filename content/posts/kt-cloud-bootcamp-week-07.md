@@ -31,6 +31,8 @@ tags: ["KT Cloud Bootcamp", "Git", "GitHub", "Elastic Stack", "Elasticsearch", "
 - Elasticsearch·Logstash·Kibana·Beats와 Kubernetes Manifest 구성
 - Elasticsearch·Kibana 7.10.1 설치, REST API와 Kibana Sample Data·Dev Tools·Dashboard
 
+[6월 24일 상세 학습기록](../kt-cloud-bootcamp-20260624/)
+
 ## 6월 25일 - Elasticsearch 데이터 구조와 검색 기초
 
 - ELK·Prometheus·InfluxDB의 역할과 로그·메트릭 비교
@@ -43,4 +45,4 @@ tags: ["KT Cloud Bootcamp", "Git", "GitHub", "Elastic Stack", "Elasticsearch", "
 - Full Text Query·Term Level Query, match·term·range·bool 등 검색 조건
 - Query DSL 퀴즈 출제와 다음 주 Aggregation 학습 예고
 
-6월 24~26일의 상세 학습기록은 각 날짜의 원본 실습과 결과를 확인한 뒤 연결한다.
+6월 25~26일의 상세 학습기록은 각 날짜의 원본 실습과 결과를 확인한 뒤 연결한다.
