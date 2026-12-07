@@ -6,6 +6,7 @@ record_period: "학습일 2026.12.02"
 description: "클라우드 서비스 모델과 배포 방식, 장애 영역, AI Foundry의 검색 증강 생성 구조를 정리했다."
 categories: ["Learning"]
 series: ["kt cloud Certified Associate"]
+series_order: 1
 weeks: []
 record_type: "article"
 study_date: "2026-12-02"

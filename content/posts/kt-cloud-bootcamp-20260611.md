@@ -527,13 +527,13 @@ backend nginx_backend
   server nginx nginx:80 check
 ```
 
-frontend는 외부 연결을 받을 설정, backend는 전달할 서버 그룹을 정의한다. check는 서버의 상태를 검사하도록 지정한다. 단순 TCP 상태 검사와 실제 HTTP 콘텐츠를 검증하는 상태 검사는 구분해야 한다.
+`frontend`는 외부 연결을 받을 설정, `backend`는 전달할 서버 그룹을 정의한다. `check`는 서버의 상태를 검사하도록 지정한다. 단순 TCP 상태 검사와 실제 HTTP 콘텐츠를 검증하는 상태 검사는 구분해야 한다.
 
-이 예제의 backend에는 nginx라는 Service 이름을 바라보는 server 항목 하나가 있다. 기본 Swarm VIP 방식에서는 이 이름이 Service의 가상 IP로 해석될 수 있다. 따라서 HAProxy의 roundrobin 자체가 두 nginx Task의 개별 주소를 관리하며 정확하게 분배한다고 단정할 수 없다. Task별로 직접 상태 검사 및 트래픽 제어가 필요하면 서비스 디스커버리 방식, DNS 갱신, HAProxy server-template 등과 함께 검토한다.
+이 예제의 `backend`에는 `nginx`라는 Service 이름을 바라보는 `server` 항목 하나가 있다. 기본 **Swarm VIP** 방식에서는 이 이름이 Service의 가상 IP로 해석될 수 있다. 따라서 HAProxy의 `roundrobin` 자체가 두 nginx Task의 개별 주소를 관리하며 정확하게 분배한다고 단정할 수 없다. Task별로 직접 상태 검사 및 트래픽 제어가 필요하면 서비스 디스커버리 방식, DNS 갱신, HAProxy `server-template` 등과 함께 검토한다.
 
-과제의 Stack 파일은 nginx에 별도 공개 포트를 두지 않고 HAProxy만 80번 포트를 Publish하며, 두 서비스에 같은 app_net을 연결하는 구조다. HAProxy 설정 파일은 Config로 등록하여 /usr/local/etc/haproxy/haproxy.cfg에 제공한다.
+과제의 Stack 파일은 nginx에 별도 공개 포트를 두지 않고 HAProxy만 80번 포트를 Publish하며, 두 서비스에 같은 app_net을 연결하는 구조다. HAProxy 설정 파일은 Config로 등록하여 `/usr/local/etc/haproxy/haproxy.cfg`에 제공한다.
 
-Manager에 HAProxy Task를 배치하는 것과 Manager에서만 공개 포트를 수신하는 것은 다르다. 기본 ingress 모드라면 다른 접근 가능한 노드도 해당 공개 포트를 통해 요청을 전달할 수 있다. 특정 노드만 진입점으로 사용하려면 publish mode, 방화벽 및 외부 접근 경로를 별도로 설계한다.
+**Manager에 HAProxy Task를 배치하는 것**과 **Manager에서만 공개 포트를 수신하는 것**은 다르다. 기본 `ingress` 모드라면 다른 접근 가능한 노드도 해당 공개 포트를 통해 요청을 전달할 수 있다. 특정 노드만 진입점으로 사용하려면 publish mode, 방화벽 및 외부 접근 경로를 별도로 설계한다.
 
 ### Portainer 연결의 추가 조건
 
@@ -666,11 +666,11 @@ Nova의 일부 내부 통신은 oslo.messaging을 통한 RPC 메시지 전달 �
 | Manila | 공유 파일시스템 서비스 | EFS |
 | Ceilometer | 이벤트·사용량·메트릭 수집 | CloudWatch 및 사용량 수집 기능의 일부 |
 
-Nova는 VM을 직접 실행하는 하이퍼바이저와 동일하지 않다. API와 Scheduler 등의 컴포넌트가 인스턴스 생성 작업을 관리하고 Compute 서비스가 설정된 가상화 드라이버를 이용한다.
-
-Neutron은 논리적인 Network, Subnet, Port와 Router 등을 관리하는 API 서비스다. 실제 데이터 전달은 선택한 네트워크 Backend와 에이전트가 구현한다. 이번 실습에서는 Open vSwitch를 사용하는 설정을 준비했다. 다른 Backend를 사용하는 OpenStack 환경도 존재한다.
-
-Glance는 이미지를 등록하고 관리하는 서비스이며 AMI는 AWS의 이미지 자원 개념이다. Cinder와 Swift는 각각 Block Storage와 Object Storage로 접근 방법이 다르다. Manila는 여러 클라이언트가 파일시스템을 공유하는 서비스다.
+- **Nova**는 VM을 직접 실행하는 하이퍼바이저와 동일하지 않다. API와 Scheduler 등의 컴포넌트가 인스턴스 생성 작업을 관리하고 Compute 서비스가 설정된 가상화 드라이버를 이용한다.
+- **Neutron**은 논리적인 Network, Subnet, Port와 Router 등을 관리하는 API 서비스다. 실제 데이터 전달은 선택한 네트워크 Backend와 에이전트가 구현한다. 이번 실습에서는 Open vSwitch를 사용하는 설정을 준비했다. 다른 Backend를 사용하는 OpenStack 환경도 존재한다.
+- **Glance**는 이미지를 등록하고 관리하는 서비스이며 AMI는 AWS의 이미지 자원 개념이다.
+- **Cinder**와 **Swift**는 각각 Block Storage와 Object Storage로 접근 방법이 다르다.
+- **Manila**는 여러 클라이언트가 파일시스템을 공유하는 서비스다.
 
 | 저장소 유형 | 애플리케이션 접근 방식 | 예 |
 | --- | --- | --- |
@@ -678,7 +678,9 @@ Glance는 이미지를 등록하고 관리하는 서비스이며 AMI는 AWS의 �
 | Object | API를 통해 객체와 메타데이터 저장·조회 | Swift |
 | File | 공유 파일 경로 접근 | Manila |
 
-Keystone은 인증 및 접근 권한 관리와 서비스 Endpoint 정보를 제공하지만 AWS IAM과 정책 모델 및 자원 구조가 동일하지 않다. Heat와 Terraform도 선언적으로 리소스를 관리할 수 있으나 지원 대상과 실행 모델에 차이가 있다.
+**Keystone**은 인증 및 접근 권한 관리와 서비스 Endpoint 정보를 제공하지만 AWS IAM과 정책 모델 및 자원 구조가 동일하지 않다.
+
+**Heat**와 **Terraform**도 선언적으로 리소스를 관리할 수 있으나 지원 대상과 실행 모델에 차이가 있다.
 
 이날에는 핵심 컴포넌트의 역할을 비교했다. 표에 나오는 모든 서비스를 실제로 활성화하거나 기능 검증한 것은 아니다.
 

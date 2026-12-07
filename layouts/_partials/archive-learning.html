@@ -1,0 +1,80 @@
+{{- /* Scope order shared by SSR and archive JSON. Use the NAV-01C group helper on full series, never filtered subsets. */ -}}
+{{- $term := . -}}
+{{- $posts := where (where site.RegularPages "Section" "posts") "Draft" false -}}
+{{- $scope := intersect $term.RegularPages $posts -}}
+{{- $ordered := $scope.ByDate.Reverse -}}
+{{- $enabled := false -}}
+{{- $ranks := dict -}}
+{{- if and (eq $term.Kind "term") (in (slice "series" "weeks") $term.Data.Plural) -}}
+  {{- $keys := dict -}}
+  {{- range site.Taxonomies.series.Alphabetical -}}
+    {{- $series := . -}}
+    {{- $members := intersect $posts $series.Page.RegularPages -}}
+    {{- if and (intersect $scope $members) (or (ne $term.Data.Plural "series") (eq $series.Page.RelPermalink $term.RelPermalink)) -}}
+      {{- $groups := dict -}}
+      {{- range $members -}}
+        {{- $type := .Params.record_type | default "article" -}}
+        {{- $group := index $groups $type | default slice -}}
+        {{- $groups = merge $groups (dict $type ($group | append .)) -}}
+      {{- end -}}
+      {{- range $type, $group := $groups -}}
+        {{- $order := partial "learning-order.html" (dict "pages" $group "series" $series.Page.LinkTitle "study" true) -}}
+        {{- range $order.rows -}}
+          {{- $url := .page.RelPermalink -}}
+          {{- if not (isset $keys $url) -}}{{- $keys = merge $keys (dict $url .key) -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $weekKeys := dict -}}
+  {{- range site.Taxonomies.weeks.Alphabetical -}}
+    {{- $week := . -}}
+    {{- $members := intersect $scope $week.Page.RegularPages -}}
+    {{- if $members -}}
+      {{- $first := "9999-99-99" -}}
+      {{- range $members -}}
+        {{- $day := printf "%v" .Params.study_date -}}
+        {{- if findRE "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" $day -}}
+          {{- with try (time.AsTime $day) -}}
+            {{- if not .Err -}}
+              {{- if and (eq (.Value.Format "2006-01-02") $day) (lt $day $first) -}}{{- $first = $day -}}{{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $weekKeys = merge $weekKeys (dict $week.Page.RelPermalink (printf "%s|%s" $first $week.Page.RelPermalink)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $rows := slice -}}
+  {{- range $scope -}}
+    {{- $p := . -}}
+    {{- $type := .Params.record_type | default "article" -}}
+    {{- if or .Params.study_date (isset .Params "series_order") (in (slice "index" "weekly" "daily") $type) (eq $term.Data.Plural "weeks") -}}{{- $enabled = true -}}{{- end -}}
+    {{- $key := index $keys .RelPermalink | default (printf "9999-99-99|%s|%s" (.Date.UTC.Format "2006-01-02T15:04:05.000000000Z") .RelPermalink) -}}
+    {{- $prefix := "2" -}}
+    {{- if eq $type "index" -}}
+      {{- $prefix = "0" -}}
+    {{- else -}}
+      {{- $weeks := slice -}}
+      {{- range $p.GetTerms "weeks" -}}
+        {{- if and (isset $weekKeys .RelPermalink) (or (ne $term.Data.Plural "weeks") (eq .RelPermalink $term.RelPermalink)) -}}
+          {{- $weeks = $weeks | append (index $weekKeys .RelPermalink) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if $weeks -}}
+        {{- $rank := "1" -}}{{- if eq $type "weekly" -}}{{- $rank = "0" -}}{{- end -}}
+        {{- $prefix = printf "1|%s|%s" (index (sort $weeks) 0) $rank -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $rows = $rows | append (dict "page" $p "key" (printf "%s|%s|%s" $prefix $key $p.RelPermalink)) -}}
+  {{- end -}}
+  {{- if $enabled -}}
+    {{- /* Keep a typed Pages collection for Paginate; no maps or []any passed to it. */ -}}
+    {{- $ordered = where $scope "RelPermalink" "eq" "" -}}
+    {{- range $i, $row := sort $rows "key" "asc" -}}
+      {{- $ordered = $ordered | append (where $scope "RelPermalink" "eq" $row.page.RelPermalink) -}}
+      {{- $ranks = merge $ranks (dict $row.page.RelPermalink $i) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "enabled" $enabled "pages" $ordered "ranks" $ranks) -}}

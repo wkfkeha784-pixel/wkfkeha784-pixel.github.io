@@ -8,6 +8,11 @@
   const type = p => p.record_type || 'article';
   const day = p => /^\d{4}-\d{2}-\d{2}$/.test(p.study_date || '') ? p.study_date : '';
   const rank = p => ({index:0,weekly:1,daily:2})[type(p)] ?? 3;
+  const learningRank = (p,scope) => p.learning_ranks?.[scope];
+  function validLearningRanks(items, scope) {
+    const ranks=items.map(p=>learningRank(p,scope));
+    return ranks.every(n=>Number.isSafeInteger(n)&&n>=0)&&new Set(ranks).size===ranks.length;
+  }
   function filterPosts(items, state) {
     const words = norm(state.q).trim().split(/\s+/).filter(Boolean);
     const filtered = items.filter(p => {
@@ -16,6 +21,10 @@
       const haystack = norm([p.title,p.description,p.content,p.record_period,day(p),TYPES[type(p)]||type(p),...Object.values(FIELDS).flatMap(k=>values(p,k))].join(' '));
       return words.every(w=>haystack.includes(w));
     });
+    if(state.sort==='learning') {
+      if(!validLearningRanks(filtered,state.scope))throw Error('invalid learning ranks');
+      return filtered.sort((a,b)=>learningRank(a,state.scope)-learningRank(b,state.scope));
+    }
     if(state.sort==='oldest') return filtered.reverse();
     if(state.sort==='study-asc'||state.sort==='study-desc') {
       const direction=state.sort==='study-asc'?1:-1;
@@ -37,26 +46,47 @@
     const target=safeURL(path,base); if(!target)return [];
     return items.filter(p=>termLinks(p,key).some(t=>safeURL(t.url,base)?.pathname===target.pathname));
   }
-  if(typeof module!=='undefined' && module.exports) {module.exports={filterPosts,scopePosts,safeURL}; return;}
+  function pageFromPath(path,basePath) {
+    if(path===basePath)return 1;
+    if(!path.startsWith(basePath))return 1;
+    const match=path.slice(basePath.length).match(/^page\/([1-9]\d*)\/$/);
+    const n=match?Number(match[1]):1;
+    return Number.isSafeInteger(n)?n:1;
+  }
+  function requestedSort(value,defaultSort,options) {return options.includes(value)?value:defaultSort;}
+  if(typeof module!=='undefined' && module.exports) {module.exports={filterPosts,scopePosts,safeURL,validLearningRanks,pageFromPath,requestedSort}; return;}
   const root=document.querySelector('#archive'); if(!root)return;
   const form=document.querySelector('#archive-form'), q=document.querySelector('#archive-query'), status=document.querySelector('#archive-count'), results=document.querySelector('#archive-results');
   const fallback=document.querySelector('#archive-fallback'), dynamic=document.querySelector('#archive-dynamic'), pager=document.querySelector('#archive-pager'), pageLabel=document.querySelector('#archive-page'), prev=document.querySelector('#archive-prev'), next=document.querySelector('#archive-next');
   const controls={category:document.querySelector('#filter-category'),series:document.querySelector('#filter-series'),week:document.querySelector('#filter-week'),type:document.querySelector('#filter-type'),tag:document.querySelector('#filter-tag'),sort:document.querySelector('#filter-sort')};
   const searchMode=root.dataset.searchMode==='true', keys=['q','category','series','week','type','tag','sort','p'];
-  const state={q:'',category:'',series:'',week:'',type:'',tag:'',sort:'published',p:1};
+  const defaultSort=root.dataset.defaultSort==='learning'?'learning':'published';
+  const staticPage=Number.parseInt(fallback.querySelector('.pager span')?.textContent||'1',10)||1;
+  const stripPager=value=>staticPage>1&&value?.endsWith(`page/${staticPage}/`)?value.slice(0,-`page/${staticPage}/`.length):value;
+  const scope=stripPager(root.dataset.scopeUrl)||'';
+  const baseURL=safeURL(stripPager(root.dataset.baseUrl),location.href);
+  if(!baseURL)return;
+  const state={q:'',category:'',series:'',week:'',type:'',tag:'',sort:defaultSort,scope,p:1};
+  const hasFilters=()=>!!q.value.trim()||Object.keys(FIELDS).some(k=>controls[k].value)||!!controls.type.value;
   const addOption=(el,value,label)=>{const option=document.createElement('option');option.value=value;option.textContent=label;el.append(option);};
   function optionValues(items,key) {return [...new Set(items.flatMap(p=>values(p,key)))].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));}
   function readURL(){
     const params=new URLSearchParams(location.search);
     q.value=params.get('q')||'';
-    for(const [k,el] of Object.entries(controls)){const value=params.get(k)|| (k==='sort'?'published':'');el.value=[...el.options].some(o=>o.value===value)?value:(k==='sort'?'published':'');}
-    state.p=Math.max(1,Number.parseInt(params.get('p')||'1',10)||1);
+    for(const [k,el] of Object.entries(controls)){
+      const value=params.get(k), allowed=[...el.options].map(o=>o.value);
+      el.value=k==='sort'?requestedSort(value,defaultSort,allowed):(allowed.includes(value)?value:'');
+    }
+    const explicit=params.get('p');
+    const n=explicit&&/^[1-9]\d*$/.test(explicit)?Number(explicit):null;
+    state.p=Number.isSafeInteger(n)?n:(hasFilters()||controls.sort.value!==defaultSort||searchMode?1:pageFromPath(location.pathname,baseURL.pathname));
   }
   function readControls(){state.q=q.value;for(const [k,el] of Object.entries(controls))state[k]=el.value;}
   function writeURL(){
     const url=new URL(location.href);
+    url.pathname=baseURL.pathname;
     for(const k of keys)url.searchParams.delete(k);
-    for(const k of keys)if(state[k] && !(k==='sort'&&state[k]==='published') && !(k==='p'&&state[k]===1))url.searchParams.set(k,String(state[k]));
+    for(const k of keys)if(state[k] && !(k==='sort'&&state[k]===defaultSort) && !(k==='p'&&state[k]===1))url.searchParams.set(k,String(state[k]));
     try{history.replaceState(null,'',url);}catch{}
   }
   function appendLink(meta,term,prefix=''){const url=safeURL(term.url,location.href);if(!url)return;const a=document.createElement('a');a.href=url.href;a.textContent=prefix+term.label;meta.append(a);}
@@ -77,13 +107,14 @@
   }
   fetch(root.dataset.index).then(r=>{if(!r.ok)throw Error('index unavailable');return r.json();}).then(raw=>{
     if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.title!=='string'||typeof p.content!=='string'||!p.term_links||!Array.isArray(p.series)||!Array.isArray(p.weeks)))throw Error('invalid index schema');
-    const items=scopePosts(raw.filter(p=>p&&typeof p.title==='string'&&safeURL(p.url,location.href)),root.dataset.scopeKey,root.dataset.scopeUrl,location.href);
+    const items=scopePosts(raw.filter(p=>p&&typeof p.title==='string'&&safeURL(p.url,location.href)),root.dataset.scopeKey,scope,location.href);
+    if(defaultSort==='learning'&&!validLearningRanks(items,scope))throw Error('incomplete learning scope ranks');
     for(const [field,key] of Object.entries(FIELDS))for(const v of optionValues(items,key)){const label=field==='week'?v.replace(/^.*?(\d+주차)$/,'$1'):v;addOption(controls[field],v,label);}
     for(const v of [...new Set(items.map(type))].sort((a,b)=>rank({record_type:a})-rank({record_type:b})||a.localeCompare(b)))addOption(controls.type,v,TYPES[v]||v);
     function render(update=false) {
       readControls();
-      const active=searchMode||!!state.q.trim()||Object.keys(FIELDS).some(k=>state[k])||!!state.type||state.sort!=='published'||state.p>1;
       const found=filterPosts(items,state), total=Math.max(1,Math.ceil(found.length/SIZE));state.p=Math.min(state.p,total);
+      const active=searchMode||hasFilters()||state.sort!==defaultSort||state.p!==staticPage;
       fallback.hidden=!!active;dynamic.hidden=!active;status.textContent=found.length+'개 글';results.replaceChildren();
       if(active){
         for(const p of found.slice((state.p-1)*SIZE,state.p*SIZE)){const row=makeRow(p);if(row)results.append(row);}
@@ -96,7 +127,7 @@
     form.addEventListener('submit',e=>{e.preventDefault();state.p=1;render(true);});
     q.addEventListener('input',()=>{state.p=1;render(true);});
     for(const el of Object.values(controls))el.addEventListener('change',()=>{state.p=1;render(true);});
-    document.querySelector('#archive-reset').addEventListener('click',()=>{form.reset();state.p=1;render(true);q.focus();});
+    document.querySelector('#archive-reset').addEventListener('click',()=>{form.reset();controls.sort.value=defaultSort;state.p=1;render(true);q.focus();});
     prev.addEventListener('click',()=>{state.p--;render(true);});
     next.addEventListener('click',()=>{state.p++;render(true);});
     window.addEventListener('popstate',()=>{readURL();render();});

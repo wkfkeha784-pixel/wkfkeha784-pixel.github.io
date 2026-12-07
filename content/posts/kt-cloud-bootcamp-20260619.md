@@ -77,11 +77,15 @@ Shell executor의 실제 실행 계정은 설치·서비스 실행 설정에 따
 
 ## 4. Git push 인증 실패와 Personal Access Token
 
+**증상**
+
 당시 일일 복습에는 Git push 과정에서 다음 인증 오류가 기록되어 있다.
 
 ```text
 HTTP Basic: Access denied
 ```
+
+**당시 해결 방법**
 
 당시 해결 방법으로 GitLab의 Personal Access Token(PAT, 개인 접근 토큰)을 생성하고 Git 인증 시 비밀번호 대신 입력하는 방법을 정리했다. 웹 로그인과 Git의 HTTPS 인증에 동일한 비밀번호를 사용할 수 있다고 가정해서는 안 된다.
 
@@ -91,9 +95,13 @@ HTTP Basic: Access denied
 | write_repository | Git 저장소 읽기 및 쓰기 |
 | api | 더 넓은 API 접근 권한 |
 
+**권한과 인증 조건**
+
 일반적인 Git push에 필요한 토큰 권한은 write_repository이며, 사용자의 저장소 권한과 브랜치 보호 정책도 충족해야 한다. 단순 Git push를 위해 넓은 api 권한을 추가할 필요는 없다. 당시 관리자 계정으로 접근하는 방법을 학습했지만, 관리자가 아니면 토큰 인증을 할 수 없다는 의미도 아니다.
 
 동일한 오류는 잘못된 토큰, 만료 또는 권한 부족 등 여러 조건에서 발생할 수 있다. 실제 GitLab 인스턴스의 인증 정책과 발급한 토큰의 세부 설정은 원시 증거로 확인되지 않았다.
+
+**복습용 확인**
 
 복습용으로 원격 저장소 주소를 점검할 수 있다.
 
@@ -109,12 +117,16 @@ git remote -v
 
 전날에는 토큰 파일이 있는 위치와 Runner가 사용하는 경로를 구분했다. 이날은 파일이 존재하더라도 실행 계정의 권한에 따라 읽기 단계에서 실패할 수 있다는 문제가 다시 등장했다.
 
+**증상**
+
 당시 장애 대응 노트와 일일 복습에 다음 오류가 기록되어 있다.
 
 ```text
 cat: /home/gitlab-runner/my_password.txt: Permission denied
 password is empty
 ```
+
+**오류 해석**
 
 첫 오류는 파일을 읽는 과정의 실패다. 두 번째 오류는 정상적인 인증 입력을 얻지 못했을 때 나타날 수 있는 후속 증상이다. 두 줄이 반드시 하나의 원시 로그에 연속하여 출력되었다는 뜻은 아니다.
 
@@ -125,6 +137,8 @@ password is empty
 | 상위 디렉터리 | 파일에 도달할 수 있는 탐색 권한이 있는지 |
 | Docker Hub 인증 주체 | 토큰이 올바른 사용자와 권한에 대응하는지 |
 
+**당시 해결 방법**
+
 원본에 남은 해결 명령은 다음과 같다. 기존 파일이 해당 Runner 전용이라는 전제에서의 실습 기록이며, 공유 파일이나 다른 사용자의 자격증명에 무조건 적용하는 명령이 아니다.
 
 ```bash
@@ -134,6 +148,8 @@ sudo chmod 600 /home/gitlab-runner/my_password.txt
 
 600 권한은 소유자의 읽기·쓰기만 허용한다. 상위 경로와 계정의 실제 접근 가능성도 확인해야 한다. 당시 자료에 설정 명령은 있지만 최종 소유권과 권한을 증명하는 원시 출력은 없다.
 
+**복습용 권한 확인**
+
 복습용 점검 예시는 다음과 같다. 내용은 출력하지 않고 파일 메타데이터와 읽기 가능 여부만 확인한다.
 
 ```bash
@@ -141,6 +157,8 @@ sudo stat -c '%U %G %a %n' /home/gitlab-runner/my_password.txt
 sudo -H -u gitlab-runner test -r /home/gitlab-runner/my_password.txt
 sudo -H -u gitlab-runner test -s /home/gitlab-runner/my_password.txt
 ```
+
+**복습용 인증 확인**
 
 실제 인증 재시험은 승인된 토큰과 계정을 준비한 상태에서 진행한다. 다음 명령은 원본의 파이프 입력 방식을 파일 리다이렉션으로 바꾼 복습용 예시이며 당일 재실행 결과는 없다.
 
@@ -194,7 +212,11 @@ ansible master -m ansible.builtin.shell -a 'id -un; pwd'
 ansible master -m ansible.builtin.shell -a 'docker context show && docker service ls'
 ```
 
-첫 명령은 원격 계정과 작업 디렉터리를 확인한다. 두 번째 명령은 해당 계정의 Docker context와 Swarm 서비스 조회가 가능한지 확인한다. Docker context가 예상한 manager의 Engine을 가리키는지도 별도로 확인해야 한다.
+**확인 명령의 역할**
+
+- 첫 명령은 원격 계정과 작업 디렉터리를 확인한다.
+- 두 번째 명령은 해당 계정의 Docker context와 Swarm 서비스 조회가 가능한지 확인한다.
+- Docker context가 예상한 manager의 Engine을 가리키는지도 별도로 확인해야 한다.
 
 | 확인할 조건 | 실패 시 검토 방향 |
 | --- | --- |
@@ -203,6 +225,8 @@ ansible master -m ansible.builtin.shell -a 'docker context show && docker servic
 | 환경변수 | 로컬 셸과 원격 셸의 변수 전달 |
 | Docker 명령 | 원격 계정의 Docker 접근 권한 |
 | Swarm 관리 | manager 연결 및 클러스터 상태 |
+
+**모듈 선택과 입력 안전성**
 
 shell은 파이프, 변수 확장 등 셸 문법이 필요한 경우 유용하지만 신뢰되지 않은 값을 명령 문자열에 직접 넣으면 명령 삽입 위험이 있다. 단순 명령에는 shell보다 command 모듈 사용을 검토하며, 필요한 작업 경로와 인수는 명확하게 지정한다.
 
@@ -218,7 +242,18 @@ shell은 파이프, 변수 확장 등 셸 문법이 필요한 경우 유용하�
 docker service create --name hello --replicas 3 --constraint 'node.role == worker' -p 8888:80 --with-registry-auth "${IMAGE_NAME}:${IMAGE_TAG}"
 ```
 
-원본의 옵션 구성을 유지하되 이미지 참조를 따옴표로 감쌌다. 이 명령은 복제본 3개를 요청하고 worker 역할의 노드에 배치하도록 제한하며, 8888 공개 포트를 컨테이너의 80 포트에 연결하는 서비스 생성 명령이다. `--with-registry-auth`는 서비스 배포에 필요한 레지스트리 인증 정보를 Swarm 에이전트에 전달하는 옵션이다. 복제본 수와 worker 수가 같아도 반드시 노드마다 하나씩 배치된다는 보장은 없다.
+원본의 옵션 구성을 유지하되 이미지 참조를 따옴표로 감쌌다.
+
+| 옵션 | 역할 |
+| --- | --- |
+| `--replicas 3` | 복제본 3개 요청 |
+| `--constraint 'node.role == worker'` | worker 역할 노드로 배치 제한 |
+| `-p 8888:80` | 8888 공개 포트를 컨테이너의 80 포트에 연결 |
+| `--with-registry-auth` | 서비스 배포에 필요한 레지스트리 인증 정보를 Swarm 에이전트에 전달 |
+
+이 명령은 새로운 서비스를 생성한다. 복제본 수와 worker 수가 같아도 반드시 노드마다 하나씩 배치된다는 보장은 없다.
+
+**증상**
 
 실습 중에는 다음 포트 점유 오류가 발생했다고 기록되어 있다.
 
@@ -226,7 +261,11 @@ docker service create --name hello --replicas 3 --constraint 'node.role == worke
 port '8888' is already in use by service 'hello'
 ```
 
+**원인**
+
 기존 서비스가 이미 사용하는 ingress 공개 포트를 다른 서비스가 중복 요청한 것이 당시 기록상의 원인이다. 같은 이름의 서비스가 존재하는 경우 이름 중복 문제도 생길 수 있다.
+
+**상태 확인**
 
 실제 상태 확인을 위한 명령은 manager에서 실행한다.
 
@@ -261,7 +300,11 @@ docker stack deploy -c hello.yml hello
 
 Stack의 서비스 이름은 일반적으로 Stack 이름과 파일의 서비스 키를 조합하여 만들어진다. 따라서 독립적으로 생성했던 hello 서비스와 Stack에 속하는 서비스는 서로 다른 대상일 수 있다.
 
+**최초 전환과 반복 갱신**
+
 최초 전환 시 기존 독립 서비스가 8888 포트를 계속 점유하고 있다면 Stack을 배포하더라도 충돌이 자동으로 해소되지 않는다. 별도의 전환 절차가 필요하다. 반면 이미 같은 Stack으로 관리되는 서비스에 새로운 구성을 적용하는 반복 배포는 기존 서비스를 업데이트할 수 있다.
+
+**실제 결과와 검증 범위**
 
 선언형 배포라는 말이 언제나 무중단이거나 변경 사항이 전혀 없는 것을 뜻하지 않는다. 이미지 변경, 업데이트 정책, Task 상태와 실제 서비스 응답을 확인해야 한다. 원본에는 Stack 재배포 성공이 기록되어 있지만 최초 전환의 정확한 명령 순서, 무중단 여부와 롤백 성공은 확인되지 않았다.
 
@@ -367,9 +410,15 @@ GitLab Job에서 IMAGE_NAME과 IMAGE_TAG를 설정해도 Ansible이 접속한 �
 | Stack YAML | 배포 시 이미지 참조를 구성 |
 | 컨테이너 | environment 등으로 명시적으로 전달된 값 사용 |
 
+**변수의 전달 범위**
+
 셸 변수와 export된 환경변수는 구분된다. export를 통해 자식 프로세스가 값을 사용할 수 있게 해도 다른 호스트나 새 SSH 세션까지 자동으로 전달되지는 않는다.
 
-Compose의 변수 치환 문법에는 기본값과 필수값 등의 표현이 있지만 Stack은 레거시 구현이므로 최신 Compose 동작을 그대로 전제하지 않는다. 특히 Docker Compose CLI의 .env 자동 로딩에 의존하지 말고 실제 배포 CLI의 환경을 확인해야 한다. 이미지 값이 누락되면 정상적인 이미지 참조가 만들어지지 않을 수 있다.
+**Stack에서 주의할 점**
+
+- Compose의 변수 치환 문법에는 기본값과 필수값 등의 표현이 있지만 Stack은 레거시 구현이므로 최신 Compose 동작을 그대로 전제하지 않는다.
+- 특히 Docker Compose CLI의 .env 자동 로딩에 의존하지 말고 실제 배포 CLI의 환경을 확인해야 한다.
+- 이미지 값이 누락되면 정상적인 이미지 참조가 만들어지지 않을 수 있다.
 
 원본 장애 기록은 변수 치환 문제의 원인과 해결 방법을 설명한다. 정확한 오류 문자열과 실패한 Job의 전체 로그는 보존되어 있지 않다.
 
@@ -383,7 +432,11 @@ Compose의 변수 치환 문법에는 기본값과 필수값 등의 표현이 �
 ansible master -m shell -a "cd /home/exampleuser/test1 && export IMAGE_NAME=${IMAGE_NAME} && export IMAGE_TAG=${IMAGE_TAG} && docker stack deploy -c stack.yml hello --with-registry-auth"
 ```
 
+**명령의 실행 흐름**
+
 바깥쪽 큰따옴표 안의 변수는 Runner 측 셸에서 먼저 확장된다. 그 값이 포함된 명령이 원격으로 전달되고, 원격 셸에서 export와 배포가 같은 명령 실행 문맥 안에서 이루어진다. &&는 앞 명령이 성공했을 때 다음 명령을 실행하도록 연결한다.
+
+**실행 전제**
 
 이 방식에서 stack.yml은 미리 원격 서버에 존재해야 한다. 원격 실행 계정에 파일 읽기 및 Docker 관리 권한도 필요하다. 원본에서 개인 파일 이름은 stack.yml이고 강사 파일은 hello.yml이다.
 
@@ -396,7 +449,9 @@ ansible master -m shell -a "cd /home/exampleuser/test1 && export IMAGE_NAME=${IM
 
 ## 15. 강사의 envsubst 기반 배포 파일 생성
 
-강사 구성은 Runner에서 이미지 참조를 확정한 뒤 그 값이 들어간 YAML을 생성하는 방식이다. envsubst는 GNU gettext에 포함된 텍스트 치환 도구이며 표준 입력의 환경변수 참조를 실제 값으로 바꾸어 표준 출력으로 내보낸다.
+강사 구성은 Runner에서 이미지 참조를 확정한 뒤 그 값이 들어간 YAML을 생성하는 방식이다.
+
+**`envsubst`**는 GNU gettext에 포함된 텍스트 치환 도구이며 표준 입력의 환경변수 참조를 실제 값으로 바꾸어 표준 출력으로 내보낸다.
 
 원본의 핵심 명령은 다음과 같다. 계정과 이미지 이름만 가명으로 변경했다.
 
@@ -422,7 +477,14 @@ image: "exampleuser/example-app:1234abcd"
 envsubst '${IMAGE_NAME} ${IMAGE_TAG}' < hello.yml > hello-deploy.yml
 ```
 
-앞의 두 줄은 셸에서 필수값을 확인한다. 앞선 export가 동일한 Runner 셸에 적용되어 두 변수가 환경변수로 전달된 상태를 전제로 한다. 별도 실행 시 값을 확인한 뒤 export IMAGE_NAME IMAGE_TAG를 실행하고, 필수값 검사나 치환에 실패하면 이후 복사·배포 단계로 진행하지 않는다. 작은따옴표로 감싼 인수는 envsubst가 치환할 변수 목록을 지정한다. envsubst 자체는 셸의 기본값·필수값 표현이나 명령 치환을 실행하는 도구가 아니다. 또한 YAML 구문, 이미지 이름의 유효성 및 배포 권한을 검증하지 않는다. 생성 파일을 실제 배포하기 전에 별도 확인이 필요하다.
+**치환 명령의 역할과 전제**
+
+- 앞의 두 줄은 셸에서 필수값을 확인한다.
+- 앞선 export가 동일한 Runner 셸에 적용되어 두 변수가 환경변수로 전달된 상태를 전제로 한다.
+- 별도 실행 시 값을 확인한 뒤 export IMAGE_NAME IMAGE_TAG를 실행하고, 필수값 검사나 치환에 실패하면 이후 복사·배포 단계로 진행하지 않는다.
+- 작은따옴표로 감싼 인수는 envsubst가 치환할 변수 목록을 지정한다.
+- envsubst 자체는 셸의 기본값·필수값 표현이나 명령 치환을 실행하는 도구가 아니다.
+- 또한 YAML 구문, 이미지 이름의 유효성 및 배포 권한을 검증하지 않는다. 생성 파일을 실제 배포하기 전에 별도 확인이 필요하다.
 
 공식 문서: [GNU gettext utilities — Invoking the envsubst program](https://www.gnu.org/software/gettext/manual/gettext.html).
 
@@ -435,6 +497,8 @@ ansible master -m copy -a "src=hello-deploy.yml dest=hello-deploy.yml"
 ansible master -m shell -a "docker stack deploy -c hello-deploy.yml hello"
 ```
 
+**파일 전송 위치**
+
 copy의 기본 동작은 제어 노드에서 관리 대상으로 파일을 전송하는 것이다. 상대경로 dest의 기준은 원격 환경에 의해 결정되므로 복사 위치와 원격 명령의 작업 디렉터리가 항상 일치한다고 가정할 수 없다.
 
 다음은 기존 디렉터리가 준비되어 있다는 전제에서 절대경로를 사용하는 복습용 예시다.
@@ -443,6 +507,8 @@ copy의 기본 동작은 제어 노드에서 관리 대상으로 파일을 전�
 ansible master -m ansible.builtin.copy -a "src=hello-deploy.yml dest=/home/exampleuser/hello-deploy.yml mode=0600"
 ansible master -m ansible.builtin.shell -a "test -s /home/exampleuser/hello-deploy.yml"
 ```
+
+**경로·권한 전제**
 
 실제 배포 명령에도 같은 절대경로를 지정할 수 있다. 부모 디렉터리가 없는 경우 파일 복사는 실패할 수 있으므로 경로와 권한을 먼저 확인한다. 파일에 비밀값이 포함된 경우 출력하거나 공개 아티팩트로 남기지 않는다.
 
@@ -489,9 +555,15 @@ test1-job:
 | copy | Runner → manager | 파일 전송 |
 | stack deploy | manager | Stack 생성 또는 갱신 요청 |
 
-when: manual은 수동 실행을 의미하며 only의 master는 Git 브랜치 조건이다. Ansible Inventory의 master 그룹과 다른 개념이다. tags의 build-server는 실행 가능한 Runner를 선택하는 조건이다.
+- `when: manual`: 수동 실행을 의미한다.
+- `only`의 `master`: Git 브랜치 조건으로, Ansible Inventory의 `master` 그룹과 다르다.
+- `tags`의 `build-server`: 실행 가능한 Runner를 선택하는 조건이다.
+
+**Registry 인증 범위**
 
 Runner에서 Docker Hub에 로그인해도 원격 worker와 manager의 Docker 인증 정보가 자동으로 동일해지지는 않는다. 비공개 이미지의 직접 pull에는 해당 worker 실행 계정의 인증이 필요하며, Stack 배포 시 `--with-registry-auth`를 사용하려면 배포 명령을 실행하는 Docker CLI가 적절한 인증 정보를 가지고 있어야 한다. 강사 원본의 마지막 명령에는 이 옵션이 없고 이미지 공개 범위 및 원격 인증 준비 상태는 확인되지 않았다.
+
+**배포와 수렴의 차이**
 
 worker의 사전 pull은 이미지 준비 단계이지 Swarm 배치의 필수 전제는 아니다. Swarm은 필요한 이미지가 없으면 실행 노드에서 가져오므로 노드별 레지스트리 연결과 인증이 중요하다. 또한 stack deploy의 기본 detach 동작 때문에 명령 종료 성공만으로 모든 Task의 정상 수렴을 입증할 수 없다.
 
@@ -579,6 +651,8 @@ Pipeline 성공, 서비스의 이미지 참조 변경, 복제본 수, 실제 HTT
 | 노드 장애 | Ready 상태 및 Active/Drain 설정 |
 | 포트 관련 오류 | 실제 publish mode와 Task 오류 |
 
+**포트 충돌의 조건**
+
 원본의 포트 충돌 후보는 상황에 따라 해석해야 한다. Ingress 모드의 동일 서비스 복제본은 공개 포트를 공유할 수 있다. 단순히 같은 노드에 복제본이 존재한다는 이유로 포트 충돌이 발생한다고 단정하지 않는다. Host publish 모드 또는 다른 서비스의 포트 점유 등 실제 설정을 확인해야 한다.
 
 다음은 Manager에서 실행하는 복습용 진단 명령이다. hello_web은 원본의 서비스 이름 예시이므로 실제 조회 결과에 맞게 바꾼다.
@@ -588,6 +662,8 @@ docker stack services hello
 docker service ps --no-trunc hello_web
 docker node ls
 ```
+
+**진단 출력 해석**
 
 service ps는 Task의 배치 위치, 목표 상태, 현재 상태 및 오류를 보여준다. --no-trunc는 생략된 오류나 이미지 식별자를 확인할 때 유용하다. 종료된 과거 Task가 목록에 남을 수 있으므로 현재 활성 Task와 교체 이력을 구분한다. 출력에는 내부 주소나 이미지 이름이 포함될 수 있어 공유 전 검토한다.
 
@@ -629,6 +705,8 @@ docker run -d -p 9000:9000 --network hello_web --name portainer --restart always
 
 ## 22. Docker Socket과 관리 권한의 경계
 
+**Socket의 역할**
+
 Unix Socket(유닉스 소켓)은 같은 시스템의 프로세스 간 통신에 사용되는 인터페이스다. 일반적인 Linux Docker Engine 환경에서는 Docker CLI가 /var/run/docker.sock을 통해 daemon API에 접근한다.
 
 Portainer 컨테이너에 해당 소켓을 bind mount하면 컨테이너 내부 애플리케이션이 호스트 Docker Engine과 통신할 수 있다. 웹 화면을 단순히 조회하는 용도로 사용하더라도 연결 자체가 조회 전용 권한을 보장하는 것은 아니다.
@@ -639,6 +717,8 @@ Portainer 컨테이너에 해당 소켓을 bind mount하면 컨테이너 내부 
 | Portainer | 웹 UI 요청을 관리 작업으로 변환 |
 | Docker Socket | 로컬 Docker API 접근 경로 |
 | Docker daemon | 컨테이너와 관련 자원의 실제 관리 |
+
+**관리 권한의 범위**
 
 일반적인 rootful Docker에서 daemon 제어 권한은 호스트의 강력한 권한으로 이어질 수 있다. 컨테이너 생성과 호스트 경로 마운트 같은 기능도 제어할 수 있기 때문이다. Socket 마운트에 읽기 전용 옵션을 붙이는 것만으로 Docker API의 변경 작업이 차단된다고 가정해서는 안 된다.
 
@@ -660,7 +740,11 @@ Portainer 컨테이너에 해당 소켓을 bind mount하면 컨테이너 내부 
 | hello_web | 당시 지정한 애플리케이션 네트워크 |
 | Registry 저장 데이터 | 별도의 이미지 저장소 데이터 |
 
+**데이터 유지와 복구**
+
 같은 볼륨을 정상적으로 재연결하면 컨테이너를 다시 만들 때 데이터를 유지할 수 있다. 그러나 볼륨이 남는다는 사실만으로 백업이나 장애 복구가 보장되지는 않는다. 호스트 장애, 볼륨 삭제, 버전 변경 및 데이터 마이그레이션을 별도로 고려해야 한다.
+
+**overlay 연결 조건**
 
 또한 standalone Portainer 컨테이너를 Stack에서 생성한 overlay network에 연결하려면 해당 네트워크가 실제로 존재하고 독립 컨테이너의 연결을 허용해야 한다. 앞 절의 attachable 설정이 이 조건과 관련된다. Portainer가 Socket을 통해 로컬 Engine을 관리하는 것 자체에는 애플리케이션 overlay 연결이 필수인 것은 아니다.
 
@@ -720,7 +804,11 @@ Registry는 HTTP API를 통해 이미지 Manifest(매니페스트)와 Blob(블�
 | /v2/ | API 버전 지원 여부 확인 경로 |
 | /var/lib/registry | 기본 파일 시스템 저장 구성의 데이터 경로 |
 
+**당시 저장소 구성**
+
 원본 실행 명령에는 명시적인 이름 지정 볼륨이나 bind mount가 없다. 이미지가 자동으로 생성하는 익명 볼륨의 존재 여부 등 실제 저장 위치는 inspect로 확인해야 한다. 명시적인 저장소 연결이 없다는 이유만으로 모든 이미지가 컨테이너 쓰기 계층에 저장되었다고 단정하지 않는다.
+
+**운영 시 데이터 보존**
 
 운영에서는 저장 경로를 명시적으로 관리하고 재생성 전 데이터 위치와 백업을 확인한다. 기본 구성의 예시로 registry_data:/var/lib/registry 형태를 사용할 수 있지만 실제 저장 드라이버 설정과 일치해야 한다. 기존 컨테이너에 새 볼륨을 임의로 연결하면 기존 저장 데이터가 보이지 않을 수 있다.
 
@@ -757,13 +845,19 @@ hyper/docker-registry-web은 당시 자료의 이미지 이름이며 현재 유�
 
 ## 27. registry 컨테이너 이름 충돌
 
+**증상**
+
 당시 Registry 구성 중 같은 이름으로 컨테이너를 다시 생성하면서 다음 오류가 발생한 기록이 있다.
 
 ```text
 Error response from daemon: Conflict. The container name "/registry" is already in use
 ```
 
+**원인**
+
 컨테이너 이름은 동일 Docker Engine 안에서 중복될 수 없다. 중지된 컨테이너도 이름을 점유한다. 이는 이전 Stack의 8888 공개 포트 충돌과 다른 종류의 문제다.
+
+**상태 확인**
 
 먼저 해당 Docker 호스트에서 상태를 확인한다.
 
@@ -782,6 +876,8 @@ docker container inspect registry
 | 교체 필요 | 데이터 백업·연결 영향·복구 계획 확인 |
 | UI만 없는 상태 | Registry가 정상인지 확인 후 UI 구성 |
 
+**대응 후보와 확인 범위**
+
 원본에는 docker start registry 또는 docker rm 후 재생성이라는 대응 후보가 제시되어 있다. 실제로 기존 Registry를 재사용했는지 삭제하고 다시 만들었는지는 확인되지 않았다.
 
 > [!WARNING]
@@ -789,7 +885,7 @@ docker container inspect registry
 
 ## 28. Repository 목록이 비어 있는 초기 화면
 
-당시 실습 결과에는 Registry Web에 접속했을 때 Repository 목록이 비어 있었고 이후 이미지 저장 후 목록을 확인한 기록이 있다.
+당시 Registry Web의 초기 접속 및 이미지 저장 후 관찰 기록은 다음과 같다.
 
 | 구분 | 당시 기록 |
 | --- | --- |
@@ -805,7 +901,11 @@ curl -i http://192.0.2.50:5000/v2/
 curl -i http://192.0.2.50:5000/v2/_catalog
 ```
 
-HTTP 200 응답과 빈 repositories 배열은 조회 가능한 목록이 비어 있음을 판단하는 근거가 될 수 있다. 인증이 필요한 저장소의 401 응답은 인증 요구 상태일 수 있고, 연결 실패나 잘못된 응답은 네트워크와 API 경로를 별도로 점검해야 한다. Catalog 조회 결과는 권한 및 페이지네이션의 영향을 받을 수 있으므로 전체 저장 데이터의 부재를 언제나 증명하지는 않는다.
+**API 응답 해석**
+
+- HTTP 200 응답과 빈 repositories 배열은 조회 가능한 목록이 비어 있음을 판단하는 근거가 될 수 있다.
+- 인증이 필요한 저장소의 401 응답은 인증 요구 상태일 수 있고, 연결 실패나 잘못된 응답은 네트워크와 API 경로를 별도로 점검해야 한다.
+- Catalog 조회 결과는 권한 및 페이지네이션의 영향을 받을 수 있으므로 전체 저장 데이터의 부재를 언제나 증명하지는 않는다.
 
 > [!RESULT]
 > 당시 초기 빈 화면은 실제 관찰 기록에 해당한다. 이후 UI에서 Repository와 Tags: 1이 표시되었다는 기록도 확인된다. 실제 API 원시 응답이나 digest, 저장소 재생성 후 데이터 유지 여부는 확인되지 않았다.
@@ -824,6 +924,8 @@ Docker는 일반적으로 신뢰할 수 있는 TLS 연결을 사용하여 Regist
 http: server gave HTTP response to HTTPS client
 ```
 
+**오류의 의미**
+
 이는 HTTPS 통신을 시도했는데 상대 서버가 일반 HTTP 응답을 반환하는 상황을 나타낸다. Registry 주소 또는 포트가 잘못되었거나 프록시의 TLS 종료 설정이 맞지 않는 경우에도 비슷한 문제가 발생할 수 있다. 해당 문자열은 당시 장애 대응 및 일일 복습에 가능한 오류로 기재되어 있으며, 실제 실패 로그가 보존된 것은 아니다.
 
 | Registry 구성 | Docker daemon의 신뢰 조건 |
@@ -831,6 +933,8 @@ http: server gave HTTP response to HTTPS client
 | 공인 CA가 서명한 정상 TLS | 해당 CA를 신뢰하고 서버 이름 및 인증서 검증 통과 |
 | 조직 내부 CA로 서명한 TLS | 내부 CA 인증서를 필요한 Docker 호스트에 신뢰하도록 구성 |
 | 신뢰되지 않는 TLS 또는 일반 HTTP | 격리된 실습에서 제한적인 insecure-registries 설정 검토 |
+
+**신뢰 예외의 범위**
 
 Insecure Registry(인시큐어 레지스트리) 설정은 HTTP 연결 또는 신뢰할 수 없는 인증서의 TLS 연결을 허용할 수 있다. 정상적인 인증서 검증을 거친 HTTPS 연결과 같은 보안 수준을 제공하지 않으며, Registry 사용자에게 필요한 인증 권한을 부여하는 설정도 아니다.
 
@@ -852,6 +956,8 @@ Insecure Registry(인시큐어 레지스트리) 설정은 HTTP 연결 또는 신
 ## 30. daemon.json 변경과 노드별 설정 적용
 
 당시 자료는 Linux Docker 호스트의 /etc/docker/daemon.json을 수정한 뒤 systemctl restart docker를 실행하는 방법을 설명한다. 이 경로는 일반적인 rootful Linux Docker Engine의 기본 설정 파일 경로다. Rootless Docker, Docker Desktop 또는 사용자 지정 daemon 설정 경로에는 그대로 적용되지 않을 수 있다.
+
+**설정 보존**
 
 기존 설정 파일이 있는 경우 insecure-registries만 포함한 새 JSON으로 전체 파일을 덮어쓰면 안 된다. 예를 들어 기존 로그 정책, 네트워크 주소 풀, 데이터 경로 등의 설정을 잃을 수 있다.
 
@@ -879,6 +985,8 @@ Insecure Registry(인시큐어 레지스트리) 설정은 HTTP 연결 또는 신
 | 정상화 | daemon 상태, 유효 설정, 서비스와 노드 상태 확인 |
 | 실패 시 | 로그 확인 및 기존 설정 복구, 재적용 후 정상화 검증 |
 
+**변경 전 검증**
+
 다음은 해당 호스트에서 사용할 수 있는 복습용 사전 검증 명령이다. 현재 공식 dockerd 문서의 검증 기능을 기준으로 하며 당일 실행 명령은 아니다.
 
 ```bash
@@ -888,6 +996,8 @@ sudo systemctl cat docker
 
 첫 명령은 지원되는 Docker 버전에서 daemon을 시작하지 않고 지정한 설정 파일을 검사한다. 단독 파일 검증이 실제 서비스 실행 환경의 모든 오류를 검출하는 것은 아니다. 두 번째 명령으로 서비스 실행 옵션도 확인할 수 있다. 출력에 내부 환경 정보가 포함되어 있다면 공유하지 않는다.
 
+**설정 반영**
+
 현재 Docker 문서에는 insecure-registries가 재로드 가능한 옵션으로 포함되어 있다. 지원되는 Linux systemd 환경에서 reload 적용 가능 여부를 먼저 확인할 수 있다. 당시 기록에 제시된 재시작 명령은 다음과 같다.
 
 ```bash
@@ -895,6 +1005,8 @@ sudo systemctl restart docker
 ```
 
 이 명령은 실제 서비스를 변경한다. 운영 환경에서 실행하려면 영향 범위와 변경 승인을 확보해야 한다. Docker daemon의 중단이 컨테이너 실행에 영향을 줄 수 있으며 live-restore가 설정되었다고 해서 Swarm 서비스의 무중단 운영이 보장되는 것은 아니다.
+
+**적용 후 확인**
 
 적용 후에는 읽기 전용 조회 명령으로 상태를 확인한다.
 
@@ -905,6 +1017,8 @@ docker container ls
 ```
 
 Manager에서는 docker node ls와 docker service ls를 추가로 확인할 수 있다. daemon 시작 실패 시에는 journalctl -u docker 등으로 원인을 확인하고 사전에 보존한 설정을 이용해 복구한다.
+
+**노드별 적용 범위**
 
 강사가 모든 노드에서 설정해야 한다고 설명한 이유는 이미지 push/pull을 실제로 수행하는 daemon이 노드별로 독립적이기 때문이다. Runner가 별도 Docker Engine을 사용한다면 그 Engine도 확인 대상이 된다. CLI를 실행한 단말과 실제 daemon이 실행되는 호스트가 다를 수 있으므로 Docker context도 확인해야 한다.
 
@@ -937,7 +1051,10 @@ docker image push 192.0.2.50:5000/example-app:1
 | Repository | example-app | 저장소 내 이미지 이름 |
 | Tag | 1 | 이미지 버전 등의 구분에 사용하는 참조 |
 
-docker image tag는 로컬 이미지에 새 참조를 추가하는 작업이다. 이 단계에서 원격 Registry로 이미지 데이터가 전송되지는 않는다. docker image push에서 대상 주소로 필요한 데이터를 전송한다. 이미 존재하는 레이어는 다시 업로드되지 않을 수 있으므로 모든 레이어가 반드시 Pushed라고 표시되어야 성공하는 것은 아니다.
+- **`docker image tag`**: 로컬 이미지에 새 참조를 추가한다. 원격 Registry로 이미지 데이터는 전송되지 않는다.
+- **`docker image push`**: 대상 주소로 필요한 데이터를 전송한다. 이미 존재하는 레이어는 다시 업로드되지 않을 수 있으므로 모든 레이어가 반드시 Pushed라고 표시되어야 성공하는 것은 아니다.
+
+**가능한 오류**
 
 원본 장애 대응에는 다음과 같은 태그 대상 부재 오류도 가능한 사례로 정리되어 있다.
 
@@ -952,6 +1069,8 @@ docker context show
 docker image inspect exampleuser/example-app:2222bbbb
 ```
 
+**복습용 점검**
+
 위 명령은 현재 선택한 context와 정확한 이미지 참조의 존재 여부를 확인하는 복습용 예시다. inspect 출력 전체를 공개하지 않는다. 이미지가 없다면 승인된 저장소에서 필요한 정확한 버전을 다시 pull하거나 소스에 맞게 빌드하는 방법을 검토한다. 임의로 latest 태그로 대체하면 의도한 코드와 다른 이미지가 배포될 수 있다.
 
 당시 자료에는 이 오류가 실제로 발생했다는 원시 로그가 아니라 가능한 오류와 해결 절차가 남아 있다. 따라서 개인 실습에서 실제로 겪은 장애로 분류하지 않는다.
@@ -960,9 +1079,9 @@ docker image inspect exampleuser/example-app:2222bbbb
 
 ## 32. Registry Web에서 확인한 저장 결과와 검증 범위
 
-메인 노트에는 이미지 push 전 Registry Web의 Repository 목록이 비어 있었고 push 이후 이미지 Repository와 Tags: 1 표시를 확인했다고 기록되어 있다. 일일 복습에도 Private Registry push 성공 항목이 남아 있다.
+메인 노트와 일일 복습에는 Private Registry push 및 Registry Web 확인 성공이 기록되어 있다. 28절의 초기 화면과 이후 저장 결과를 함께 정리하면 다음과 같다.
 
-다음 표는 당시 확인 내용을 실제 이미지 이름 대신 설명용 이름으로 정리한 것이다.
+이미지 이름은 설명용으로 치환했다.
 
 | 단계 | 확인 기록 |
 | --- | --- |
@@ -972,10 +1091,14 @@ docker image inspect exampleuser/example-app:2222bbbb
 | UI 태그 표시 | Tags: 1 표시 기록 |
 | push 대상 태그 | :1 (명령 기록, 별도 상세 화면 미확인) |
 
+**UI 표시의 해석**
+
 Tags: 1이라는 UI 표시는 태그 개수를 의미하는 화면일 수도 있다. 숫자 표시만으로 태그 문자열을 단정하지 않는다. 원본의 push 대상은 :1이며 tag 1 표시도 성공 기준으로 제시되어 있다. 다만 UI에서 실제 태그 문자열을 별도로 확인한 기록이나 원시 API 응답·digest는 확인되지 않았다.
 
 > [!RESULT]
 > Docker Hub용 이미지에 내부 Registry 주소를 부여하여 push하고 Registry Web에서 저장 결과를 확인한 것이 이날의 실습 성과다. 별도 worker에서 내부 Registry의 이미지를 다시 pull하거나 해당 이미지로 Swarm 서비스를 배포한 성공 기록은 확인되지 않았다.
+
+**후속 검증 기준**
 
 실제 운영 검증에서는 push 명령의 종료 상태와 반환된 digest, Registry에서 조회한 manifest, 별도 실행 노드의 pull 결과를 연결할 필요가 있다.
 
@@ -986,6 +1109,8 @@ curl -fsS http://192.0.2.50:5000/v2/example-app/tags/list
 ```
 
 이 요청은 지정한 Repository의 태그 목록 확인용이다. 실제 운영 환경에서는 검증된 HTTPS 주소와 필요한 인증을 사용한다. UI 또는 API에서 태그를 조회했다는 사실은 모든 이미지 레이어를 다른 노드에서 내려받을 수 있다는 보장이 아니다.
+
+**별도 노드에서 검증**
 
 원격 pull 검증을 수행하는 경우 기존 운영 이미지를 삭제하지 않고 별도 검증 노드에서 정확한 이미지 참조를 pull한다. 가능한 경우 manifest digest를 기준으로 이미지 일치 여부도 확인한다. 태그는 다른 manifest를 가리키도록 변경할 수 있으므로 이름과 태그가 같다는 사실만으로 이미지의 불변성을 입증할 수 없다. 다중 플랫폼 이미지에서는 인덱스 digest와 개별 플랫폼 manifest digest도 구분해야 한다.
 
@@ -1006,7 +1131,11 @@ curl -fsS http://192.0.2.50:5000/v2/example-app/tags/list
 | 저장소 운영 | 서비스 정책과 한도에 따름 | 용량·성능·백업 직접 관리 |
 | 비용 및 가용성 | 요금제와 서비스 조건에 영향 | 서버·저장소·인력 및 장애 대응 비용 발생 |
 
+**공개 범위와 접근 통제**
+
 Docker Hub에도 비공개 Repository 기능이 있다. 외부 저장소를 사용한다는 사실 자체가 이미지 공개 또는 정보 유출을 의미하지는 않는다. 반대로 내부 Registry도 인증과 네트워크 통제가 없으면 승인되지 않은 접근이 가능할 수 있다.
+
+**인증 및 TLS**
 
 당시 registry:2 기본 실습 구성에는 별도의 인증 및 TLS 설정이 명시되지 않았다. 이는 Distribution 자체가 인증과 TLS를 지원하지 않는다는 의미가 아니다. 공식 설정 문서는 TLS, htpasswd 기반 인증, 외부 토큰 인증 및 다양한 저장 드라이버 구성을 설명한다. 평문으로 자격증명을 전달할 수 있는 인증 방식을 사용할 때는 먼저 안전한 TLS 통신을 구성해야 한다.
 
@@ -1019,6 +1148,8 @@ Docker Hub에도 비공개 Repository 기능이 있다. 외부 저장소를 사�
 | 이미지 보안 | 취약점 검사 및 배포 정책 연계 |
 | 감사·관측 | 인증 주체, 요청 이력, 용량 및 오류 모니터링 |
 | 가용성 | 저장소 장애 영향과 복구 목표에 맞는 설계 |
+
+**저장소와 복구**
 
 Distribution의 저장 드라이버는 로컬 파일 시스템과 여러 객체 저장소를 지원한다. 저장 방식을 선택했다고 해서 복구 가능성이나 고가용성이 자동으로 확보되는 것은 아니다. 또한 불필요한 이미지 데이터 정리 작업은 실제 사용 중인 manifest 및 레이어와의 관계를 고려하여 수행해야 한다.
 
@@ -1040,9 +1171,13 @@ Harbor(하버)는 컨테이너 이미지와 OCI 아티팩트를 관리하는 Reg
 | Audit 및 Logs | 지원 범위 내 작업 이력 확인 |
 | HTTPS | 서버 신원 확인과 전송 보호를 위한 TLS 구성 |
 
-RBAC(Role-Based Access Control, 역할 기반 접근 제어)는 프로젝트의 구성원에게 필요한 작업 범위를 부여하는 방식이다. 공개 프로젝트와 비공개 프로젝트의 pull 정책도 다르므로 내부 서비스용이라는 이유만으로 접근 범위가 자동 제한된다고 가정하면 안 된다.
+**RBAC(Role-Based Access Control, 역할 기반 접근 제어)**는 프로젝트의 구성원에게 필요한 작업 범위를 부여하는 방식이다. 공개 프로젝트와 비공개 프로젝트의 pull 정책도 다르므로 내부 서비스용이라는 이유만으로 접근 범위가 자동 제한된다고 가정하면 안 된다.
+
+**CI와 배포 계정의 권한 분리**
 
 예를 들어 CI에는 필요한 프로젝트의 이미지 발행 권한을, 운영 배포 환경에는 필요한 이미지 조회 및 pull 권한을 부여하는 방식을 검토할 수 있다. 시스템 관리자 계정을 모든 Job에서 공유하는 것보다 자동화 전용 계정과 제한된 권한을 사용하는 편이 적절하다. 세부 역할 및 Robot Account 지원 범위는 사용 버전의 문서에 따라 결정한다.
+
+**이미지 스캔의 범위**
 
 이미지 스캔은 알려진 취약점 정보를 바탕으로 판단하는 기능이다. 스캐너 설치 및 연결 상태, 취약점 데이터 갱신, 대상 이미지와 정책에 따라 결과가 달라지며 스캔 통과만으로 모든 보안 위험이 제거되는 것은 아니다. 배포 차단 정책 역시 별도 설정이 필요하다.
 
@@ -1053,9 +1188,12 @@ RBAC(Role-Based Access Control, 역할 기반 접근 제어)는 프로젝트의 
 
 ## 35. TLS와 PKI: 서버 신원 확인과 CA 신뢰
 
-TLS(Transport Layer Security, 전송 계층 보안)는 통신 데이터를 보호하고 상대방의 신원을 검증하는 프로토콜이다. HTTPS는 HTTP를 TLS로 보호한 통신 방식이다. 앞 절의 insecure-registries 설정과 달리 정상적인 TLS 운영에서는 인증서 검증을 유지한다.
+- **TLS(Transport Layer Security, 전송 계층 보안)**: 통신 데이터를 보호하고 상대방의 신원을 검증하는 프로토콜이다.
+- **HTTPS**: HTTP를 TLS로 보호한 통신 방식이다.
+- **PKI(Public Key Infrastructure, 공개키 기반 구조)**: 인증서 발급과 신뢰 관계, 키 관리 및 폐기 등을 다루는 체계다.
+- **CA(Certificate Authority, 인증기관)**: 인증서의 신원 정보와 공개키를 결합하여 서명한다.
 
-PKI(Public Key Infrastructure, 공개키 기반 구조)는 인증서 발급과 신뢰 관계, 키 관리 및 폐기 등을 다루는 체계다. CA(Certificate Authority, 인증기관)는 인증서의 신원 정보와 공개키를 결합하여 서명한다.
+앞 절의 insecure-registries 설정과 달리 정상적인 TLS 운영에서는 인증서 검증을 유지한다.
 
 | 구성 | 역할 |
 | --- | --- |
@@ -1065,11 +1203,22 @@ PKI(Public Key Infrastructure, 공개키 기반 구조)는 인증서 발급과 �
 | 서버 인증서 | 서버의 공개키, 접속 이름 및 발급자 등 전달 |
 | 클라이언트 신뢰 저장소 | 신뢰할 CA 등을 관리 |
 
+**내부 CA 서명과 자체 서명의 차이**
+
 조직 내부 CA가 서버 인증서에 서명하는 방식과 서버 자체가 자신의 인증서에 서명하는 self-signed leaf 방식은 구분한다. 내부 Root CA 인증서는 자체 서명될 수 있지만 그 CA가 발급한 서버 인증서까지 자체 서명된 것은 아니다.
 
-일반적인 서버 TLS에서는 서버가 인증서 체인을 제시하고 클라이언트가 신뢰 체인, 인증서 유효기간, 접속 대상 이름 등의 조건을 검증한다. 서버는 대응하는 개인키의 보유를 증명한다. 정상적인 핸드셰이크를 통해 세션 키가 설정되고 이후 통신을 보호한다. 서버 개인키 자체를 클라이언트에 전달할 필요는 없다.
+**일반적인 서버 TLS의 인증 흐름**
 
-mTLS(Mutual TLS, 상호 TLS)는 이 과정에 클라이언트 인증서 기반 신원 확인도 추가한다. 클라이언트는 자신에게 발급된 별도 인증서와 개인키를 사용한다. 일반적인 Harbor 사용자 로그인 및 이미지 접근 토큰과 mTLS는 서로 다른 인증 계층이다.
+1. 서버가 인증서 체인을 제시한다.
+2. 클라이언트가 신뢰 체인, 인증서 유효기간, 접속 대상 이름 등의 조건을 검증한다.
+3. 서버는 대응하는 개인키의 보유를 증명한다.
+4. 정상적인 핸드셰이크를 통해 세션 키가 설정되고 이후 통신을 보호한다.
+
+서버 개인키 자체를 클라이언트에 전달할 필요는 없다.
+
+**mTLS(Mutual TLS, 상호 TLS)**는 이 과정에 클라이언트 인증서 기반 신원 확인도 추가한다. 클라이언트는 자신에게 발급된 별도 인증서와 개인키를 사용한다. 일반적인 Harbor 사용자 로그인 및 이미지 접근 토큰과 mTLS는 서로 다른 인증 계층이다.
+
+**별도의 운영 보안 조건**
 
 TLS를 적용해도 프로젝트별 권한, 관리자 계정 보호, 이미지 보안 및 데이터 복구 정책은 별도로 구성해야 한다. 또한 CA 개인키가 유출되면 해당 CA의 신뢰 관계 전체에 영향을 줄 수 있으므로 서버 개인키와 구분하여 보호한다.
 
@@ -1077,9 +1226,13 @@ TLS를 적용해도 프로젝트별 권한, 관리자 계정 보호, 이미지 �
 
 ## 36. CSR·SAN과 인증서 파일 및 개인키 보호
 
-원본에서는 내부 CA를 만든 후 Harbor 서버의 개인키와 CSR을 생성하고 CA로 서명하는 흐름을 소개했다. CSR(Certificate Signing Request, 인증서 서명 요청)은 공개키와 신청 정보 등을 포함하며 서버 개인키에 대응하는 서명으로 요청의 무결성과 키 보유를 확인할 수 있게 한다. CSR 자체는 신뢰할 수 있는 발급 완료 인증서가 아니다.
+원본에서는 내부 CA를 만든 후 Harbor 서버의 개인키와 CSR을 생성하고 CA로 서명하는 흐름을 소개했다.
 
-SAN(Subject Alternative Name, 주체 대체 이름)은 인증서가 적용될 DNS 이름 또는 IP 주소 등을 나타내는 확장 필드다. 실제 Registry 접속 이름과 SAN이 맞아야 하며 CN(Common Name)만 지정한 인증서를 현대 클라이언트에서 사용할 수 있다고 가정하지 않는다.
+**CSR(Certificate Signing Request, 인증서 서명 요청)**은 공개키와 신청 정보 등을 포함하며 서버 개인키에 대응하는 서명으로 요청의 무결성과 키 보유를 확인할 수 있게 한다. CSR 자체는 신뢰할 수 있는 발급 완료 인증서가 아니다.
+
+**SAN(Subject Alternative Name, 주체 대체 이름)**은 인증서가 적용될 DNS 이름 또는 IP 주소 등을 나타내는 확장 필드다. 실제 Registry 접속 이름과 SAN이 맞아야 하며 CN(Common Name)만 지정한 인증서를 현대 클라이언트에서 사용할 수 있다고 가정하지 않는다.
+
+**복습용 인증서 발급**
 
 다음은 내부 CA 서명 방식의 복습용 구성이다. 원본 명령을 그대로 재현한 것이 아니라 필요한 확장 필드와 개인키 보호 조건을 명시한 예시다. 승인된 별도 실습 디렉터리에서만 실행하며 실제 운영 CA를 생성하거나 변경하는 절차가 아니다.
 
@@ -1091,7 +1244,13 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out server.key
 openssl req -new -key server.key -subj "/CN=harbor.example.com" -out server.csr
 ```
 
-CA 개인키는 암호화하여 저장하는 예시이며 암호 입력이 필요하다. 서버 개인키는 자동화된 TLS 종료 구성에서 사용할 수 있도록 별도 암호 없이 생성하는 예시이므로 파일 접근 권한과 저장 위치를 엄격히 관리해야 한다. 신규 파일을 만드는 작업이므로 기존 CA 또는 서버 키 파일이 없는 전용 디렉터리를 사용한다.
+**키 생성 전제**
+
+- CA 개인키는 암호화하여 저장하는 예시이며 암호 입력이 필요하다.
+- 서버 개인키는 자동화된 TLS 종료 구성에서 사용할 수 있도록 별도 암호 없이 생성하는 예시이므로 파일 접근 권한과 저장 위치를 엄격히 관리해야 한다.
+- 신규 파일을 만드는 작업이므로 기존 CA 또는 서버 키 파일이 없는 전용 디렉터리를 사용한다.
+
+**서버 인증서 확장 필드**
 
 다음은 서버 인증서에 적용할 server-ext.cnf 예시다.
 
@@ -1121,6 +1280,8 @@ openssl verify -CAfile ca.crt -purpose sslserver -verify_hostname harbor.example
 | server.key | 서버 개인키. 승인된 TLS 종료 지점에만 보관 |
 | client.cert / client.key | mTLS 필요 시 클라이언트에 별도로 발급한 인증서 및 개인키 |
 
+**파일 확장자와 실제 인코딩**
+
 .crt와 .cert는 일반적으로 파일 확장자일 뿐이며 파일 자체의 PEM 또는 DER 인코딩을 확정하지 않는다. 파일 이름만 바꾸어도 인코딩이 변환되는 것은 아니다. OpenSSL의 출력 형식과 이를 읽는 프로그램의 요구사항을 확인해야 한다.
 
 Docker의 certs.d 디렉터리에서는 .crt를 CA 인증서로, .cert를 클라이언트 인증서로 처리한다. 원본은 .cert를 Registry 서버 인증서라고 설명하고 서버 개인키를 Docker 인증서 디렉터리에 복사하도록 안내하지만, 일반적인 HTTPS 서버 인증에는 이 구성을 사용하지 않는다.
@@ -1133,6 +1294,8 @@ Docker의 certs.d 디렉터리에서는 .crt를 CA 인증서로, .cert를 클라
 ## 37. Docker와 운영체제의 CA 신뢰 설정
 
 내부 CA를 사용하는 Harbor에서는 각 이미지 전송 주체가 해당 Registry의 인증서를 정상적으로 검증할 수 있어야 한다. 단순히 CA 파일을 아무 위치에 복사하는 것만으로 모든 애플리케이션의 신뢰 설정이 끝나는 것은 아니다.
+
+**Docker 전용 신뢰 저장소**
 
 일반적인 rootful Linux Docker Engine은 Registry 주소에 대응하는 certs.d 디렉터리를 지원한다.
 
@@ -1153,6 +1316,8 @@ sudo install -m 0644 ca.crt /etc/docker/certs.d/harbor.example.com/ca.crt
 
 지문 출력 자체는 신뢰 여부를 입증하지 않는다. 신뢰 가능한 경로에서 받은 예상 지문과 대조해야 한다. 서버 개인키나 CA 개인키를 위 디렉터리로 복사하지 않는다. 인증서 파일에 기존 항목이 있다면 승인된 갱신인지 확인하고 백업한 뒤 변경한다.
 
+**OS 시스템 신뢰 저장소**
+
 Debian 및 Ubuntu 계열에서는 시스템 신뢰 저장소에 승인된 내부 CA를 등록하는 방법도 있다.
 
 ```bash
@@ -1162,6 +1327,8 @@ sudo update-ca-certificates
 
 이 방식은 Registry 전용 설정보다 넓은 시스템 신뢰 범위에 영향을 줄 수 있다. 다른 배포판은 관리 방법이 다를 수 있고 브라우저, Java 애플리케이션 또는 컨테이너 내부의 신뢰 저장소는 호스트 설정과 별개일 수 있다. 일반적인 내부 CA 발급 방식에서는 서버 leaf 인증서를 시스템 CA 목록에 추가할 필요가 없다.
 
+**연결 검증**
+
 복습용 연결 확인 예시는 다음과 같다.
 
 ```bash
@@ -1170,6 +1337,8 @@ curl --cacert ca.crt -i https://harbor.example.com/v2/
 ```
 
 첫 명령은 TLS 서버의 인증서 체인과 이름 검증을 확인하는 데 사용한다. 두 번째 명령은 인증서 검증을 유지한 상태에서 Registry API에 접근한다. 인증 요구에 따른 HTTP 401 응답과 TLS 검증 실패를 구분한다. 401이 곧 로그인 성공이라는 뜻은 아니다.
+
+**실행 노드·런타임별 적용**
 
 Swarm에서는 이미지를 가져오는 각 Docker daemon의 신뢰 조건을 확인한다. Kubernetes에서는 실제 노드의 컨테이너 런타임 및 설정에 따라 별도의 CA 등록이 필요할 수 있다. Docker용 certs.d 설정만으로 containerd 등 모든 런타임이 같은 CA를 사용하는 것은 아니다.
 
@@ -1192,6 +1361,8 @@ Swarm에서는 이미지를 가져오는 각 Docker daemon의 신뢰 조건을 �
 | 설치 | 해당 버전의 install.sh 및 필요한 스캐너 설치 옵션 |
 | 검증 | 서비스 상태, TLS, 웹 접속, 프로젝트 권한과 이미지 전송 |
 
+**설치 설정**
+
 harbor.yml은 설치 패키지의 harbor.yml.tmpl을 복사하여 작성한다. 다음은 핵심 설정의 구조를 보여주는 일부 예시이며 설치 가능한 전체 설정 파일이 아니다.
 
 ```yaml
@@ -1205,7 +1376,11 @@ data_volume: /data/harbor
 
 실제 파일에는 초기 관리자 및 DB 인증 정보 등의 필수값을 승인된 비밀관리 방법으로 제공한다. 원본의 예시 비밀번호는 재사용하지 않는다. 파일 경로와 저장소 구성은 설치 호스트에 맞게 검토하며, 동일 경로를 모든 환경에 그대로 적용하지 않는다.
 
+**설치와 재구성**
+
 원본의 prepare 및 install.sh 명령은 설치 도구의 흐름을 설명한다. 현재 공식 설치 문서에서는 설정 파일을 준비한 뒤 install.sh를 실행하는 절차를 안내하며 기존 배포의 HTTPS 재설정 등에 prepare를 사용할 수 있다. 설치 버전의 절차에 따라 필요한 스크립트를 실행하고 불필요한 중복 실행이나 기존 인스턴스 제거를 피한다. 신규 설치와 기존 환경 재구성은 영향 범위가 다르다.
+
+**설치 후 검증**
 
 설치가 정상적으로 완료되었다는 가정하에 다음과 같은 검증을 계획할 수 있다.
 
@@ -1227,11 +1402,15 @@ docker image push harbor.example.com/lab/example-app:1
 
 ## 39. Kubernetes Helm 기반 Harbor 설치와 TLS Secret
 
-강사 자료에서는 Docker Compose와 별도로 Kubernetes 환경에 Harbor를 설치하는 방법도 설명했다. Helm(헬름)은 Chart로 정의된 Kubernetes 리소스를 설치하고 Release 단위로 관리하는 도구다.
+강사 자료에서는 Docker Compose와 별도로 Kubernetes 환경에 Harbor를 설치하는 방법도 설명했다.
+
+**Helm(헬름)**은 Chart로 정의된 Kubernetes 리소스를 설치하고 Release 단위로 관리하는 도구다.
 
 Harbor Chart는 노출 방식, 외부 접속 URL, 데이터 저장소 및 내부 구성 요소 등의 값을 설정할 수 있다. 실제 Chart 버전에 따라 values 구조와 지원되는 옵션이 달라질 수 있다.
 
 원본에는 원격 설치 스크립트와 Ingress Controller 매니페스트를 바로 실행하는 명령이 있지만, 신규 환경에서는 지원되는 컨트롤러와 버전 및 배포 매니페스트를 확인한 뒤 승인된 절차로 설치한다. 인터넷에서 내려받은 스크립트를 검토하지 않고 셸에 전달하는 방식을 권장하지 않는다.
+
+**1. Chart 저장소와 버전 선택**
 
 다음은 공식 Harbor Chart 저장소를 등록하고 설치 후보 버전을 확인하는 명령이다.
 
@@ -1246,6 +1425,8 @@ helm search repo harbor/harbor --versions
 ```bash
 helm show values harbor/harbor --version "$CHART_VERSION"
 ```
+
+**2. 외부 HTTPS 노출 설정**
 
 아래는 현재 조회한 공식 Chart README의 설정 키를 기준으로 외부 HTTPS 노출 부분만 정리한 harbor-values.yaml 예시다. 해당 Chart 버전에 실제로 적용되는지 확인한 후 사용해야 하며 운영용 완성 설정은 아니다.
 
@@ -1268,7 +1449,12 @@ persistence:
 
 example-ingress는 설명용 IngressClass 이름이다. 실제 클러스터에서 제공하는 클래스에 맞추어야 한다. 원본의 expose.ingress.tls 및 최상위 tls.existingSecret을 그대로 사용할 수 있다고 가정하지 않는다. 외부 접속 TLS와 Harbor 내부 컴포넌트 사이의 TLS는 별도의 설정이다.
 
-TLS Secret은 해당 서버 인증서와 이에 대응하는 개인키를 Kubernetes에서 관리하는 방법이다. 서버 인증서의 SAN과 Ingress의 접속 이름이 맞아야 한다. Secret을 먼저 만들려면 해당 Namespace가 이미 존재해야 한다.
+**3. TLS Secret과 Namespace 준비**
+
+**TLS Secret**은 해당 서버 인증서와 이에 대응하는 개인키를 Kubernetes에서 관리하는 방법이다.
+
+- 서버 인증서의 SAN과 Ingress의 접속 이름이 맞아야 한다.
+- Secret을 먼저 만들려면 해당 Namespace가 이미 존재해야 한다.
 
 ```bash
 kubectl config current-context
@@ -1282,7 +1468,25 @@ kubectl create namespace harbor
 kubectl create secret tls harbor-tls --cert=server.crt --key=server.key -n harbor
 ```
 
-인증서는 PEM 형식이며 필요한 인증서 체인을 포함하도록 구성하고 개인키가 해당 인증서와 일치해야 한다. Kubernetes는 TLS Secret의 지정 키 이름을 사용하지만 Secret 자체가 모든 보안 조건을 검증하거나 개인키를 자동으로 안전하게 보호한다는 뜻은 아니다. Base64는 암호화가 아니며 Secret 읽기 권한, etcd 저장 암호화, 백업 및 접근 기록을 별도로 관리한다. CA 개인키는 이 TLS Secret에 포함하지 않는다.
+**인증서와 개인키의 보호 조건**
+
+- 인증서는 PEM 형식이며 필요한 인증서 체인을 포함하도록 구성하고 개인키가 해당 인증서와 일치해야 한다.
+- Kubernetes는 TLS Secret의 지정 키 이름을 사용하지만 Secret 자체가 모든 보안 조건을 검증하거나 개인키를 자동으로 안전하게 보호한다는 뜻은 아니다.
+- Base64는 암호화가 아니며 Secret 읽기 권한, etcd 저장 암호화, 백업 및 접근 기록을 별도로 관리한다.
+- CA 개인키는 이 TLS Secret에 포함하지 않는다.
+
+**4. 설치와 상태 확인**
+
+명령을 실행하기 전에 CHART_VERSION이 실제 선정 버전으로 설정되어 있는지 확인한다. 위 설정 조각만으로 안전한 설치가 완성되는 것은 아니다.
+
+**설치 전 추가 검토 항목**
+
+- Chart가 생성하는 초기 인증 정보
+- 내부 DB 및 Redis 구성
+- StorageClass, PVC 접근 모드, 이미지 저장소 용량
+- Ingress 접근 경로
+
+values 파일이나 Helm 렌더링 결과에는 민감정보가 포함될 수 있으므로 공개하지 않는다. 위 항목은 해당 환경에 맞게 검토한다.
 
 Chart 버전, 비밀값, 저장소 및 리소스 요구사항을 준비한 후 설치하는 예시는 다음과 같다.
 
@@ -1292,8 +1496,6 @@ helm status harbor -n harbor
 kubectl get pods,svc,ingress,pvc -n harbor
 ```
 
-명령을 실행하기 전에 CHART_VERSION이 실제 선정 버전으로 설정되어 있는지 확인한다. 위 설정 조각만으로 안전한 설치가 완성되는 것은 아니다. Chart가 생성하는 초기 인증 정보와 내부 DB 및 Redis 구성, StorageClass, PVC 접근 모드, 이미지 저장소 용량, Ingress 접근 경로를 해당 환경에 맞게 검토한다. values 파일이나 Helm 렌더링 결과에는 민감정보가 포함될 수 있으므로 공개하지 않는다.
-
 | 구분 | Docker Compose | Kubernetes Helm |
 | --- | --- | --- |
 | 실행 단위 | Docker 호스트의 컨테이너 묶음 | Kubernetes 리소스 및 Helm Release |
@@ -1302,6 +1504,8 @@ kubectl get pods,svc,ingress,pvc -n harbor
 | 서버 키 관리 | 호스트의 보호된 파일 경로 | 승인된 TLS Secret 및 관련 권한 |
 | 영속 데이터 | 호스트 경로 또는 외부 저장소 | PVC 또는 지원되는 외부 저장소 |
 | 가용성 | 호스트 및 구성 요소 운영 방식에 의존 | 다중 복제와 저장소·DB 등의 실제 설계에 의존 |
+
+**설치와 운영 검증의 차이**
 
 Kubernetes에 설치하거나 PVC를 활성화했다는 이유만으로 고가용성 및 장애 복구가 보장되지는 않는다. Release 상태, Pod readiness, 서비스 연결, 인증서 검증, 이미지 전송, 스캔 및 복구 시험을 구분해야 한다.
 
@@ -1330,7 +1534,11 @@ Harbor를 CI/CD와 연동할 경우 기존 이미지 이름에 Registry 호스�
 
 실제 오류로 기록되었다고 해서 정확한 원시 로그, 최종 조치 순서 및 모든 해결 결과가 보존된 것은 아니다. 반대로 정상 초기 화면을 장애 건수에 포함하지 않는다.
 
-장애를 분석할 때는 먼저 작업이 실행되는 위치와 인증 주체를 확인한다. GitLab HTTPS 인증, Runner의 로컬 파일 접근, Registry 인증 및 원격 Docker 권한은 서로 다른 경계다. 다음으로 이미지 참조와 변수값, 파일 경로를 확인하고 실제 배포 요청이 전달되었는지 살펴본다. 마지막으로 Task 상태와 HTTP 응답을 비교한다.
+**장애 진단 순서**
+
+1. 작업 실행 위치와 인증 주체를 확인한다. GitLab HTTPS 인증, Runner의 로컬 파일 접근, Registry 인증 및 원격 Docker 권한은 서로 다른 경계다.
+2. 이미지 참조와 변수값, 파일 경로를 확인하고 실제 배포 요청이 전달되었는지 살펴본다.
+3. Task 상태와 HTTP 응답을 비교한다.
 
 | 진단 계층 | 읽기 중심 확인 예시 |
 | --- | --- |
@@ -1341,7 +1549,11 @@ Harbor를 CI/CD와 연동할 경우 기존 이미지 이름에 Registry 호스�
 | Registry | 컨테이너 상태, TLS 검증, API 및 이미지 참조 |
 | 애플리케이션 | 실제 접속 경로, HTTP 상태와 응답 내용 |
 
-토큰 내용이나 개인키를 출력하지 않고 파일 메타데이터와 접근 가능 여부를 확인한다. 인증 실패를 해결하려고 모든 권한을 부여하거나 TLS 검증을 우회하지 않는다. 서비스 삭제 및 daemon 재시작은 읽기 전용 진단과 구분하며, 영향 범위와 복구 방법을 확인한 후 수행한다.
+**진단 시 주의사항**
+
+- 토큰 내용이나 개인키를 출력하지 않고 파일 메타데이터와 접근 가능 여부를 확인한다.
+- 인증 실패를 해결하려고 모든 권한을 부여하거나 TLS 검증을 우회하지 않는다.
+- 서비스 삭제 및 daemon 재시작은 읽기 전용 진단과 구분하며, 영향 범위와 복구 방법을 확인한 후 수행한다.
 
 > [!IMPORTANT]
 > 정상화 판정은 최초 증상의 해소뿐 아니라 관련 서비스의 정상 상태까지 확인한 뒤 내린다. Pipeline Passed, 복제본 목표 수 도달, 이미지 태그 변경, Registry UI 표시, 웹 응답은 각각 독립적인 검증 지점이다.
@@ -1367,7 +1579,15 @@ Harbor를 CI/CD와 연동할 경우 기존 이미지 이름에 Registry 호스�
 
 원시 터미널 로그, Job ID, 캡처 원본 및 전체 노드 설정을 다시 확보해 실습을 재현하지는 않았다. 6월 18일의 결과는 이날의 신규 구축 성과와 별개다.
 
-미확인 범위에는 정확한 최종 Stack YAML 및 서비스 이름, SSH 공개키 등록과 전체 접속 시험, 모든 worker의 pull 결과, 무중단 재배포 및 롤백, 내부 Registry 이미지 digest와 별도 노드 pull, 저장 데이터 복구 시험, Harbor 구축과 권한·스캔·TLS 시험이 포함된다.
+**확인하지 못한 범위**
+
+- 정확한 최종 Stack YAML 및 서비스 이름
+- SSH 공개키 등록과 전체 접속 시험
+- 모든 worker의 pull 결과
+- 무중단 재배포 및 롤백
+- 내부 Registry 이미지 digest와 별도 노드 pull
+- 저장 데이터 복구 시험
+- Harbor 구축과 권한·스캔·TLS 시험
 
 ### 별도 팀 프로젝트 학습 범위
 
@@ -1389,7 +1609,13 @@ Harbor를 CI/CD와 연동할 경우 기존 이미지 이름에 Registry 호스�
 | 이미지 보안 | 스캐너 상태·취약점 결과·차단 정책 검증 |
 | 관측 및 복구 | Job 및 서비스 오류 기록, 정상화 기준, 복구 시간과 영향 확인 |
 
-먼저 기존 Swarm 실습을 격리된 환경에서 재현하고 배포 요청부터 실제 서비스 응답까지 증거를 남기는 것이 효율적이다. 다음으로 내부 Registry의 TLS와 인증을 구성하고 실제 worker에서 동일한 이미지의 pull을 확인한다. 이후 Harbor를 별도 환경에 설치하여 프로젝트별 권한과 이미지 보안 및 백업을 검증한다. 이 순서는 후속 실습 계획이며 이날 완료한 작업 목록이 아니다.
+**후속 실습 계획**
+
+1. 기존 Swarm 실습을 격리된 환경에서 재현하고 배포 요청부터 실제 서비스 응답까지 증거를 남긴다.
+2. 내부 Registry의 TLS와 인증을 구성하고 실제 worker에서 동일한 이미지의 pull을 확인한다.
+3. Harbor를 별도 환경에 설치하여 프로젝트별 권한과 이미지 보안 및 백업을 검증한다.
+
+이 순서는 후속 실습 계획이며 이날 완료한 작업 목록이 아니다.
 
 학습 자료에 등장한 Portainer 2.9.1, registry:2, Harbor 2.2.2 및 레거시 Docker 링크 옵션은 당시 기록을 설명하기 위해 유지했다. 현재 공식 문서는 당시 버전의 정확한 동작을 보장하지 않으므로 재현 시 제품 버전과 문서 버전을 일치시켜야 한다. Docker Stack의 레거시 Compose v3 지원과 최신 Compose Specification을 구분하고 Harbor main/edge 및 Chart main의 설정을 특정 릴리스의 고정 계약으로 해석하지 않는다. OpenSSL 3.5와 Helm v3 문서는 해당 버전 기준으로 참고하며 현재 설치한 도구와 호환성을 확인한다.
 

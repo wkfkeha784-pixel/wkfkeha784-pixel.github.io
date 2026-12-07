@@ -69,7 +69,8 @@ Horizon / CLI -> Octavia API -> Worker
               -> Amphora Agent 관리 통신
 ```
 
-Control Plane(컨트롤 플레인, 제어 계층)은 자원 생성·정책 변경·상태 관리를 담당한다. Data Plane(데이터 플레인, 데이터 전달 계층)은 실제 사용자 트래픽을 처리한다.
+- **Control Plane(컨트롤 플레인, 제어 계층)**: 자원 생성·정책 변경·상태 관리를 담당한다.
+- **Data Plane(데이터 플레인, 데이터 전달 계층)**: 실제 사용자 트래픽을 처리한다.
 
 두 흐름은 기능적으로 연결되어 있지만 같은 네트워크 또는 포트를 사용한다는 의미는 아니다. 관리 통신이 실패하여 설정 변경이 적용되지 않더라도 기존 데이터 전달이 계속될 수 있으며, 반대로 관리 API가 응답해도 사용자 트래픽이 차단될 수 있다.
 
@@ -93,7 +94,9 @@ VIP(Virtual IP, 가상 IP)는 로드밸런서가 클라이언트 접속 지점�
 
 ## 5. Listener와 Pool
 
-Listener(리스너)는 로드밸런서가 받아들일 프로토콜과 포트를 정의한다. Pool(풀)은 로드밸런서가 요청을 전달할 백엔드 그룹이다. Member(멤버)는 Pool에 등록된 실제 서버의 주소와 포트다.
+- **Listener(리스너)**: 로드밸런서가 받아들일 프로토콜과 포트를 정의한다.
+- **Pool(풀)**: 로드밸런서가 요청을 전달할 백엔드 그룹이다.
+- **Member(멤버)**: Pool에 등록된 실제 서버의 주소와 포트다.
 
 | 구성 | 실습 값 | 역할 |
 | --- | --- | --- |
@@ -471,9 +474,11 @@ ls: cannot access '/etc/octavia/certs': No such file or directory
 
 ![관리 mTLS 개념도: Worker는 server CA로 Amphora 서버 인증서를 검증하고 Amphora는 client CA로 Worker 클라이언트 인증서를 검증한다. CA 개인키는 발급·서명용이며 사용자 HTTPS와 별개다.](../../images/kt-cloud-bootcamp-20260615/octavia-management-mtls.svg)
 
-TLS(Transport Layer Security, 전송 계층 보안)는 통신을 암호화하고 상대의 신원을 검증할 수 있게 하는 프로토콜이다. Octavia Worker와 Amphora Agent 간 제어 통신은 상호 인증 방식으로 구성된다.
+- **TLS(Transport Layer Security, 전송 계층 보안)**: 통신을 암호화하고 상대의 신원을 검증할 수 있게 하는 프로토콜이다.
+- **mTLS(mutual TLS, 상호 TLS)**: 서버뿐 아니라 클라이언트 인증서도 검증한다.
+- **CA(Certificate Authority, 인증 기관)**: 인증서에 서명하여 신뢰 관계를 구축하는 역할을 한다.
 
-mTLS(mutual TLS, 상호 TLS)는 서버뿐 아니라 클라이언트 인증서도 검증한다. CA(Certificate Authority, 인증 기관)는 인증서에 서명하여 신뢰 관계를 구축하는 역할을 한다.
+Octavia Worker와 Amphora Agent 간 제어 통신은 상호 인증 방식으로 구성된다.
 
 | 파일 | 역할 |
 | --- | --- |
@@ -567,7 +572,9 @@ Application -> Resolver -> DNS 서버 -> A Record 응답
 
 ## 28. DNS Zone과 Record Set
 
-Zone(존, 영역)은 DNS 이름 공간 중 하나의 관리 권한으로 관리하는 영역이다. Record(레코드)는 해당 이름에 관한 자원 정보다. Designate는 같은 이름과 유형을 가진 레코드 집합을 Record Set으로 관리한다.
+- **Zone(존, 영역)**: DNS 이름 공간 중 하나의 관리 권한으로 관리하는 영역이다.
+- **Record(레코드)**: 해당 이름에 관한 자원 정보다.
+- **Record Set**: Designate가 같은 이름과 유형을 가진 레코드 집합을 관리하는 단위다.
 
 아래 이름과 주소는 공개 기록을 위한 설명용 값이다. 원래 실습의 내부 도메인과 이메일은 각각 예약 예시 도메인과 예시 연락처로 바꾼다. example.net과 example.org는 예시용 이름이며 아래 실습 서비스를 실제로 제공하는 도메인이 아니다.
 
@@ -713,9 +720,11 @@ Horizon의 프로젝트 DNS 메뉴에서 Create Zone을 이용해 영역을 생�
 | TTL | 3600초 |
 | Type | Primary |
 
-Primary 영역은 Designate에서 직접 영역 데이터를 관리하는 유형이다. 이메일은 DNS 영역의 관리 연락처에 해당하는 입력으로, 일반 사용자 로그인 계정과 동일한 개념이 아니다.
+- **Primary 영역**: Designate에서 직접 영역 데이터를 관리하는 유형이다.
+- **이메일**: DNS 영역의 관리 연락처에 해당하는 입력으로, 일반 사용자 로그인 계정과 동일한 개념이 아니다.
+- **TTL(Time To Live, 생존 시간)**: DNS 레코드를 캐시에서 유지할 수 있는 시간과 관련된 값이다. 3600초는 1시간이다.
 
-TTL(Time To Live, 생존 시간)은 DNS 레코드를 캐시에서 유지할 수 있는 시간과 관련된 값이다. 3600초는 1시간이다. 영역 기본 TTL과 개별 레코드의 TTL이 다르게 설정될 수 있으며 캐시의 동작은 실제 Resolver에 따라 확인해야 한다.
+영역 기본 TTL과 개별 레코드의 TTL이 다르게 설정될 수 있으며 캐시의 동작은 실제 Resolver에 따라 확인해야 한다.
 
 원본에는 Zone이 Active 상태가 된 뒤 Record Set 생성으로 진행한 내용이 남아 있다. 영역이 생성되어도 모든 DNS 서버에서 동일한 응답을 제공하는지와 외부 위임이 완료됐는지는 별도 검증한다.
 
@@ -770,7 +779,10 @@ nslookup과 dig는 DNS 레코드를 조회하는 도구다. 직접 지정한 서
 curl -sL http://www.example.net
 ```
 
--s는 진행 표시와 오류 메시지를 조용하게 처리하는 옵션이고 -L은 HTTP 리다이렉트를 따라가는 옵션이다. HTML 본문이 나타나는지 확인하는 방법이지만 이 명령만으로 처음 응답의 HTTP 상태와 최종 주소를 모두 확인할 수 있는 것은 아니다.
+- `-s`: 진행 표시와 오류 메시지를 조용하게 처리하는 옵션이다.
+- `-L`: HTTP 리다이렉트를 따라가는 옵션이다.
+
+HTML 본문이 나타나는지 확인하는 방법이지만 이 명령만으로 처음 응답의 HTTP 상태와 최종 주소를 모두 확인할 수 있는 것은 아니다.
 
 > [!RESULT]
 > 당시 기록에는 Designate 설정·배포, Zone과 A Record 생성, 테스트 DNS 설정 및 도메인을 통한 HTTP 응답 확인이 완료된 것으로 남아 있다. 다만 nslookup 전체 출력과 반환 IP, HTTP 응답 전문 및 상태 코드를 확인할 독립 로그는 남아 있지 않다.

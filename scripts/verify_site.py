@@ -47,7 +47,7 @@ class NeighborLinks(HTMLParser):
         self.links = []
         self.feed(source)
         self.close()
-        require(self.depth == 0 and self.regions == 1, 'Expected exactly one post-neighbors nav')
+        require(self.depth == 0 and self.regions <= 1, 'Unexpected duplicate/unclosed post-neighbors nav')
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == 'nav':
@@ -64,16 +64,105 @@ class NeighborLinks(HTMLParser):
 
 
 def require_neighbors(source, expected):
-    links = NeighborLinks(source).links
+    parsed = NeighborLinks(source)
+    links = parsed.links
+    require(parsed.regions == bool(expected), 'Incorrect neighbor region presence')
     require(len(links) == len(expected) and all(
         rel == want_rel and path.endswith(want_path)
         for (rel, path), (want_rel, want_path) in zip(links, expected)
     ), f'Incorrect previous/next links: {links!r}; expected {expected!r}')
 
 
+def require_chain(out, slugs):
+    for i, slug in enumerate(slugs):
+        expected = []
+        if i: expected.append(('prev', f'/posts/{slugs[i-1]}/'))
+        if i+1 < len(slugs): expected.append(('next', f'/posts/{slugs[i+1]}/'))
+        require_neighbors((out/f'posts/{slug}/index.html').read_text(encoding='utf-8'), expected)
+
+
 def build(hugo, src, out):
     subprocess.run([hugo, 'build', '--source', str(src), '--destination', str(out), '--baseURL', BASE, '--environment', 'production', '--gc', '--minify', '--panicOnWarning'], check=True)
     return validate_output(out, BASE)
+
+
+class ArchiveRows(HTMLParser):
+    def __init__(self, source):
+        super().__init__(convert_charrefs=True)
+        self.default_sort = None
+        self.rows = []
+        self.depth = 0
+        self.heading = False
+        self.feed(source)
+        self.close()
+        require(self.depth == 0, 'Unclosed static archive')
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if a.get('id') == 'archive':
+            self.default_sort = a.get('data-default-sort')
+        if tag == 'div' and (self.depth or a.get('id') == 'archive-fallback'):
+            self.depth += 1
+        if self.depth and tag == 'h2':
+            self.heading = True
+        if self.depth and self.heading and tag == 'a' and a.get('href'):
+            self.rows.append(unquote(urlsplit(a['href']).path))
+    def handle_endtag(self, tag):
+        if tag == 'h2':
+            self.heading = False
+        if tag == 'div' and self.depth:
+            self.depth -= 1
+
+
+def require_archive_pages(out, base, scope, expected, default_sort):
+    prefix = urlsplit(base).path
+    scope_path = unquote(urlsplit(urljoin(base, scope)).path)
+    require(scope_path.startswith(unquote(prefix)), f'Archive scope escaped base: {scope}')
+    rel = scope_path[len(unquote(prefix)):].strip('/')
+    directory = out/rel
+    size = 15
+    for i in range(max(1, (len(expected)+size-1)//size)):
+        path = directory/'index.html' if i == 0 else directory/f'page/{i+1}/index.html'
+        parsed = ArchiveRows(path.read_text(encoding='utf-8'))
+        want = [unquote(urlsplit(urljoin(base, p['url'])).path) for p in expected[i*size:(i+1)*size]]
+        require(parsed.default_sort == default_sort, f'Archive default sort mismatch: {path}')
+        require(parsed.rows == want, f'Archive SSR order mismatch: {path}: {parsed.rows!r} != {want!r}')
+
+
+def verify_archive_order(out, base, data):
+    require_archive_pages(out, base, base, data, 'published')
+    scopes = {}
+    for p in data:
+        require(isinstance(p.get('learning_ranks'), dict), 'Missing learning ranks map')
+        allowed = {t['url'] for k in ('series', 'weeks') for t in p['term_links'][k] or []}
+        require(set(p['learning_ranks']) <= allowed, 'Rank for unrelated scope')
+        for kind in ('categories', 'series', 'weeks'):
+            for term in p['term_links'][kind] or []:
+                key = (kind, term['url'])
+                scopes.setdefault(key, []).append(p)
+    for (kind, scope), members in scopes.items():
+        ranks = [p['learning_ranks'].get(scope) for p in members]
+        eligible = kind == 'weeks' or (kind == 'series' and any(
+            p['study_date'] or p['record_type'] in ('index','weekly','daily') for p in members))
+        if kind != 'categories' and (eligible or any(n is not None for n in ranks)):
+            require(all(type(n) is int for n in ranks) and sorted(ranks)==list(range(len(members))),
+                    f'Incomplete/duplicate learning ranks: {scope}')
+            ordered = sorted(members, key=lambda p: p['learning_ranks'][scope])
+            require_archive_pages(out, base, scope, ordered, 'learning')
+        else:
+            require(all(n is None for n in ranks), f'Unexpected learning rank: {scope}')
+            require_archive_pages(out, base, scope, members, 'published')
+    print(f'PASS: archive defaults, static pagination and JSON learning rank parity ({len(scopes)} scopes)')
+
+
+def require_series_sequence(items, expected):
+    if not items:
+        return
+    scopes = set.intersection(*[{t['url'] for t in p['term_links']['series']} for p in items])
+    require(len(scopes) == 1, 'Expected one common series scope')
+    scope = next(iter(scopes))
+    ordered = sorted(items, key=lambda p: p['learning_ranks'][scope])
+    actual = [urlsplit(p['url']).path.rstrip('/').rsplit('/', 1)[-1] for p in ordered]
+    require(actual == expected, f'Incorrect learning sequence: {scope}: {actual!r}')
 
 
 def validate_output(out, base):
@@ -127,6 +216,7 @@ def validate_output(out, base):
                 require(term.get('label') and term.get('url'), 'Invalid term link')
                 path=urlsplit(urljoin(base,term['url'])).path
                 require(path.startswith(prefix) and (out/unquote(path[len(prefix):])/'index.html').is_file(), f'Missing taxonomy output: {path}')
+    verify_archive_order(out, base, data)
     require('id=archive-form' in (out/'index.html').read_text(encoding='utf-8') or 'id="archive-form"' in (out/'index.html').read_text(encoding='utf-8'), 'Missing archive controls')
     # Fingerprinted immutable assets must match their names and preserve the public index.
     home=(out/'index.html').read_text(encoding='utf-8')
@@ -161,6 +251,26 @@ def main():
         shutil.copytree(ROOT, src, ignore=shutil.ignore_patterns('.git','public','resources','.hugo_build.lock','__pycache__'))
         data, _, _ = build(exe,src,out)
         print(f'PASS: actual source build, {len(data)} indexed posts')
+        by_series = lambda name, kind: [p for p in data if name in p['series'] and p['record_type']==kind]
+        slug = lambda p: urlsplit(p['url']).path.rstrip('/').rsplit('/', 1)[-1]
+        for kind in ('daily', 'weekly'):
+            chain = sorted(by_series('KT Cloud 부트캠프', kind), key=lambda p: (p['study_date'], p['published'], p['url']))
+            require_chain(out, [slug(p) for p in chain])
+        ordered = []
+        for p in by_series('kt cloud Certified Associate', 'article'):
+            raw = (src/f'content/posts/{slug(p)}.md').read_text(encoding='utf-8').split('---', 2)[1]
+            match = re.search(r'^series_order: ([1-9][0-9]{0,8})$', raw, re.M)
+            require(match is not None, f'Missing series_order: {slug(p)}')
+            ordered.append((int(match.group(1)), slug(p)))
+        require(len({n for n, _ in ordered})==len(ordered), 'Duplicate Associate order')
+        require_chain(out, [s for _, s in sorted(ordered)])
+        for p in by_series('KT Cloud 부트캠프', 'index'):
+            require_neighbors((out/f'posts/{slug(p)}/index.html').read_text(encoding='utf-8'), [])
+        print('PASS: published daily, weekly, and ordinal neighbor chains')
+        bootcamp = [p for p in data if 'KT Cloud 부트캠프' in p['series']]
+        expected_bootcamp = sorted(bootcamp, key=lambda p: (p['record_type']!='index', p['study_date'], p['record_type']!='weekly', p['published'], p['url']))
+        require_series_sequence(bootcamp, [slug(p) for p in expected_bootcamp])
+        require_series_sequence(by_series('kt cloud Certified Associate', 'article'), [s for _, s in sorted(ordered)])
         if args.browser:
             from verify_browser import run_browser
             run_browser(out, BASE)
@@ -224,5 +334,41 @@ def main():
                 content=p.read_text(encoding='utf-8')
                 require(not any(x in content for x in (DRAFT,FUTURE,EXPIRED)), f'Unpublished content leaked: {p.name}')
         print('PASS: fixtures, pagination, tags, RSS, draft/future/expired exclusion, subpath URLs')
+        # Additional ordinal cases reuse the existing isolated fixture site.
+        def ordinal_post(slug, order_line, series='["QA Ordinal"]', draft='false'):
+            (posts/f'{slug}.md').write_text(
+                f'---\ntitle: "{slug}"\ndate: 2020-01-01\ndraft: {draft}\n'
+                f'categories: ["기술"]\nseries: {series}\nrecord_type: "article"\n'
+                f'study_date: "2019-05-01"\n{order_line}---\n\nOrdinal fixture.\n', encoding='utf-8')
+        for slug, n in [('z-first', 1), ('m-second', 2), ('a-tenth', 10)]:
+            ordinal_post(slug, f'series_order: {n}\n')
+        ordinal_post('hidden-third', 'series_order: 3\n', draft='true')
+        ordinal_dest = tmp/'ordinal-output'
+        ordinal_data, _, _ = build(exe, fixture, ordinal_dest)
+        require_series_sequence([p for p in ordinal_data if 'QA Ordinal' in p['series']], ['z-first', 'm-second', 'a-tenth'])
+        require_chain(ordinal_dest, ['z-first', 'm-second', 'a-tenth'])
+        require(not (ordinal_dest/'posts/hidden-third/index.html').exists(), 'Draft ordinal leaked')
+        home = (ordinal_dest/'index.html').read_text(encoding='utf-8')
+        tree_links = re.findall(r'<a\b[^>]*\bclass=(?:"tree-post"|tree-post)(?=\s|>)[^>]*>', home)
+        ordinal_links = [tag for tag in tree_links if any(f'/posts/{s}/' in tag for s in ('z-first','m-second','a-tenth'))]
+        require(len(ordinal_links)==3 and all(f'/posts/{s}/' in tag for s,tag in zip(('z-first','m-second','a-tenth'),ordinal_links)), 'Tree ordinal order')
+        print('PASS: same-date ordinal 1/2/10, tree order and draft exclusion')
+        for group, lines in [('duplicate', ['series_order: 1\n','series_order: 1\n']),
+                             ('missing', ['series_order: 1\n','']),
+                             ('string', ['series_order: "2"\n']),
+                             ('zero', ['series_order: 0\n']),
+                             ('negative', ['series_order: -1\n']),
+                             ('overflow', ['series_order: 1000000000\n'])]:
+            for i,line in enumerate(lines):
+                ordinal_post(f'bad-{group}-{i}', line, series=f'["QA {group}"]')
+        ordinal_post('bad-multi', 'series_order: 1\n', series='["QA multi", "QA other"]')
+        rejected = subprocess.run([exe, 'build', '--source', str(fixture), '--destination', str(tmp/'invalid-output'), '--baseURL', BASE, '--environment', 'production', '--panicOnWarning'], capture_output=True, text=True)
+        require(rejected.returncode != 0 and 'Invalid series_order group' in rejected.stdout+rejected.stderr, 'Invalid ordinal group not rejected')
+        fallback_dest = tmp/'invalid-fallback'
+        subprocess.run([exe, 'build', '--source', str(fixture), '--destination', str(fallback_dest), '--baseURL', BASE, '--environment', 'production'], check=True)
+        require_chain(fallback_dest, ['bad-duplicate-0', 'bad-duplicate-1'])
+        require_chain(fallback_dest, ['bad-missing-0', 'bad-missing-1'])
+        require_neighbors((fallback_dest/'posts/bad-multi/index.html').read_text(encoding='utf-8'), [])
+        print('PASS: invalid ordinal rejection and deterministic whole-group fallback')
     print('PASS: actual Hugo build and generated-output QA (browser QA separate)')
 if __name__=='__main__': main()
