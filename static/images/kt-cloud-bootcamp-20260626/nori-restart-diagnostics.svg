@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 390" role="img" aria-labelledby="title desc">
+<title id="title">Nori restart: two different symptoms</title><desc id="desc">Recorded terminal paste control sequence and systemd unit warning are separate symptoms. Suggested actions and verification are not recorded as completed.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="388" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="26" font-size="17" font-weight="600">Nori restart: two different symptoms</text><text x="340" y="52" font-size="12">Recorded symptoms / proposed checks</text>
+<rect x="20" y="76" width="308" height="88" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="174" y="106" font-size="14" font-weight="600">Paste input error</text>
+<text x="174" y="125" font-size="12" font-weight="400">^[[200~sudo ...</text>
+<text x="174" y="144" font-size="12" font-weight="400">sudo: command not found</text>
+<rect x="352" y="76" width="308" height="88" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="506" y="106" font-size="14" font-weight="600">systemd unit warning</text>
+<text x="506" y="125" font-size="12" font-weight="400">Unit changed on disk</text>
+<text x="506" y="144" font-size="12" font-weight="400">Reload requested</text>
+<rect x="20" y="190" width="308" height="94" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="174" y="223" font-size="14" font-weight="600">Input recovery</text>
+<text x="174" y="242" font-size="12" font-weight="400">Cancel malformed input</text>
+<text x="174" y="261" font-size="12" font-weight="400">Check sudo; retype command</text>
+<rect x="352" y="190" width="308" height="94" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="506" y="223" font-size="14" font-weight="600">Unit configuration recovery</text>
+<text x="506" y="242" font-size="12" font-weight="400">Review changes; daemon-reload</text>
+<text x="506" y="261" font-size="12" font-weight="400">Restart after approval</text>
+<rect x="75" y="310" width="530" height="48" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="340" y="329" font-size="14" font-weight="600">Verify status / logs / node plugins / Analyze API</text>
+<text x="340" y="348" font-size="12" font-weight="400">Actual reload and restart logs not preserved</text>
+<path d="M174 164 V188" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M506 164 V188" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M174 284 V297 H340 V308" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M506 284 V297 H340" fill="none" stroke="#475569" stroke-width="1.7"/>
+<text x="340" y="379" font-size="12">Recovery steps are recommendations, not confirmed execution.</text>
+</g></svg>
