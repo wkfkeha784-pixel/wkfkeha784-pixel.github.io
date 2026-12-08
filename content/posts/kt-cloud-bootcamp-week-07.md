@@ -47,4 +47,4 @@ tags: ["KT Cloud Bootcamp", "Git", "GitHub", "Elastic Stack", "Elasticsearch", "
 - Full Text Query·Term Level Query, match·term·range·bool 등 검색 조건
 - Query DSL 퀴즈 출제와 다음 주 Aggregation 학습 예고
 
-6월 26일의 상세 학습기록은 해당 날짜의 원본 실습과 결과를 확인한 뒤 연결한다.
+[6월 26일 상세 학습기록](../kt-cloud-bootcamp-20260626/)

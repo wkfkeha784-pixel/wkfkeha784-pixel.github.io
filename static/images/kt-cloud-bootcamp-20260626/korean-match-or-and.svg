@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 392" role="img" aria-labelledby="title desc">
+<title id="title">Why a friendly customer can match</title><desc id="desc">The note records a friendly customer among results for 진상고객. Assuming separate 진상 and 고객 clauses, default OR may match 고객 alone; AND would require both. Actual tokens and AND results were not verified.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="390" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="26" font-size="17" font-weight="600">Why a friendly customer can match</text><text x="340" y="52" font-size="12">Logical explanation under a two-clause assumption</text>
+<rect x="100" y="76" width="480" height="52" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="340" y="97" font-size="14" font-weight="600">Query: 진상고객</text>
+<text x="340" y="116" font-size="12" font-weight="400">Assume clauses: 진상 / 고객</text>
+<rect x="20" y="156" width="308" height="76" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="174" y="180" font-size="14" font-weight="600">Default match OR</text>
+<text x="174" y="199" font-size="12" font-weight="400">진상 OR 고객</text>
+<text x="174" y="218" font-size="12" font-weight="400">At least one clause</text>
+<rect x="352" y="156" width="308" height="76" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="506" y="180" font-size="14" font-weight="600">match operator AND</text>
+<text x="506" y="199" font-size="12" font-weight="400">진상 AND 고객</text>
+<text x="506" y="218" font-size="12" font-weight="400">Both clauses</text>
+<rect x="20" y="260" width="308" height="82" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="174" y="287" font-size="14" font-weight="600">매우 친절한 고객</text>
+<text x="174" y="306" font-size="12" font-weight="400">고객 alone may match</text>
+<text x="174" y="325" font-size="12" font-weight="400">Inclusion noted in daily review</text>
+<rect x="352" y="260" width="308" height="82" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="506" y="287" font-size="14" font-weight="600">매우 친절한 고객</text>
+<text x="506" y="306" font-size="12" font-weight="400">Would fail if 진상 is absent</text>
+<text x="506" y="325" font-size="12" font-weight="400">AND result not measured</text>
+<path d="M340 128 V142 H174 V154" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M340 142 H506 V154" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M174 232 V258" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M506 232 V258" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="340" y="381" font-size="12">Exact tokens, scores and full hit count were not preserved.</text>
+</g></svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" role="img" aria-labelledby="title desc">
+<title id="title">should and minimum_should_match</title><desc id="desc">At the same bool level, should with no must or filter defaults to one required match. With must or filter the default is zero. Explicit minimum_should_match of one requires at least one should clause in addition to other required clauses. Mary and Monday examples are conceptual.</desc>
+<rect x="1" y="1" width="678" height="438" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="26" font-size="17" font-weight="600">should and minimum_should_match</text><text x="340" y="52" font-size="12" font-weight="400">Defaults apply at the same bool level when should is present</text>
+<rect x="20" y="76" width="308" height="90" rx="7" fill="#ede9fe" stroke="#94a3b8"/><text x="174" y="98" font-size="14" font-weight="600">Only should: Monday / Tuesday</text>
+<text x="174" y="117" font-size="12" font-weight="400">No must or filter</text>
+<text x="174" y="136" font-size="12" font-weight="400">Default minimum = 1</text>
+<rect x="352" y="76" width="308" height="90" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="506" y="98" font-size="14" font-weight="600">must or filter + should</text>
+<text x="506" y="117" font-size="12" font-weight="400">Example: must Mary, should Monday</text>
+<text x="506" y="136" font-size="12" font-weight="400">Default minimum = 0</text>
+<rect x="20" y="178" width="308" height="70" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="174" y="200" font-size="14" font-weight="600">At least one should matches</text>
+<text x="174" y="219" font-size="12" font-weight="400">Monday OR Tuesday</text>
+<rect x="352" y="178" width="308" height="70" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="506" y="200" font-size="14" font-weight="600">Required clause must match</text>
+<text x="506" y="219" font-size="12" font-weight="400">Monday may add relevance score</text>
+<rect x="20" y="260" width="640" height="52" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="340" y="282" font-size="14" font-weight="600">Explicit minimum_should_match: 1</text>
+<text x="340" y="301" font-size="12" font-weight="400">Required clauses still apply; at least one should must also match</text>
+<text x="130" y="339" font-size="14" font-weight="600">Example (must Mary)</text>
+<text x="345" y="339" font-size="14" font-weight="600">Default 0</text>
+<text x="550" y="339" font-size="14" font-weight="600">Explicit 1</text>
+<text x="130" y="363" font-size="12" font-weight="400">Mary + Monday</text><text x="345" y="363" font-size="12" font-weight="400">Include</text><text x="550" y="363" font-size="12" font-weight="400">Include</text>
+<text x="130" y="385" font-size="12" font-weight="400">Mary + other day</text><text x="345" y="385" font-size="12" font-weight="400">Include</text><text x="550" y="385" font-size="12" font-weight="400">Exclude</text>
+<text x="130" y="407" font-size="12" font-weight="400">No Mary + Monday</text><text x="345" y="407" font-size="12" font-weight="400">Exclude</text><text x="550" y="407" font-size="12" font-weight="400">Exclude</text>
+<text x="340" y="427" font-size="12" font-weight="400">Conceptual outcomes, not measured hit counts or ranking.</text>
+</g></svg>

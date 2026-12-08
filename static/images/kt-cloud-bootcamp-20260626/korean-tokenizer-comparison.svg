@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 368" role="img" aria-labelledby="title desc">
+<title id="title">Korean tokenization: standard vs Nori</title><desc id="desc">Approximate lecture examples for the same Korean sentence: standard five tokens, Nori eight. Exact token positions and raw responses were not preserved.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="366" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="26" font-size="17" font-weight="600">Korean tokenization: standard vs Nori</text><text x="340" y="52" font-size="12">Tokenizer comparison, not complete analyzer output</text>
+<rect x="90" y="76" width="500" height="52" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="340" y="97" font-size="14" font-weight="600">Same input</text>
+<text x="340" y="116" font-size="12" font-weight="400">매 통화마다 진상을 부리는 고객</text>
+<rect x="20" y="156" width="308" height="118" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="174" y="191" font-size="14" font-weight="600">standard tokenizer</text>
+<text x="174" y="210" font-size="12" font-weight="400">매 | 통화마다</text>
+<text x="174" y="229" font-size="12" font-weight="400">진상을 | 부리는 | 고객</text>
+<text x="174" y="248" font-size="12" font-weight="400">5 tokens in the note</text>
+<rect x="352" y="156" width="308" height="118" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="506" y="191" font-size="14" font-weight="600">nori_tokenizer</text>
+<text x="506" y="210" font-size="12" font-weight="400">매 | 통화 | 마다</text>
+<text x="506" y="229" font-size="12" font-weight="400">진상 | 을 | 부리 | 는 | 고객</text>
+<text x="506" y="248" font-size="12" font-weight="400">8 tokens in the note</text>
+<rect x="75" y="298" width="530" height="42" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="340" y="324" font-size="14" font-weight="600">Approximate examples; raw token response not preserved</text>
+<path d="M340 128 V142 H174 V154" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M340 142 H506 V154" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="340" y="357" font-size="12">Full nori analyzer can apply additional token filters.</text>
+</g></svg>

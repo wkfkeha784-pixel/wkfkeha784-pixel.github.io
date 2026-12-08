@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 418" role="img" aria-labelledby="title desc">
+<title id="title">object vs nested: same-item matching</title><desc id="desc">One order contains product A Nike price 80 and product B another brand price 40. A flattened object array may match Nike and price 30 to under 50 across items. A nested query on a nested mapping requires both conditions in one item and does not match this order. Actual sample mapping was not verified.</desc>
+<rect x="1" y="1" width="678" height="416" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="26" font-size="17" font-weight="600">object vs nested: same-item matching</text><text x="340" y="52" font-size="12" font-weight="400">Example order | require Nike and 30 ≤ price &lt; 50</text>
+<rect x="20" y="76" width="308" height="68" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="174" y="98" font-size="14" font-weight="600">Product A</text>
+<text x="174" y="117" font-size="12" font-weight="400">나이키 (Nike) / 80</text>
+<rect x="352" y="76" width="308" height="68" rx="7" fill="#e0f2fe" stroke="#94a3b8"/><text x="506" y="98" font-size="14" font-weight="600">Product B</text>
+<text x="506" y="117" font-size="12" font-weight="400">Other brand / 40</text>
+<rect x="20" y="162" width="308" height="90" rx="7" fill="#ede9fe" stroke="#94a3b8"/><text x="174" y="184" font-size="14" font-weight="600">object mapping</text>
+<text x="174" y="203" font-size="12" font-weight="400">brand: [Nike, Other]</text>
+<text x="174" y="222" font-size="12" font-weight="400">price: [80, 40]</text>
+<rect x="352" y="162" width="308" height="90" rx="7" fill="#ede9fe" stroke="#94a3b8"/><text x="506" y="184" font-size="14" font-weight="600">nested mapping</text>
+<text x="506" y="203" font-size="12" font-weight="400">A: Nike + 80 (price fails)</text>
+<text x="506" y="222" font-size="12" font-weight="400">B: Other + 40 (brand fails)</text>
+<rect x="20" y="270" width="308" height="76" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="174" y="292" font-size="14" font-weight="600">Order may match</text>
+<text x="174" y="311" font-size="12" font-weight="400">Nike from A + price 40 from B</text>
+<text x="174" y="330" font-size="12" font-weight="400">Cross-item values</text>
+<rect x="352" y="270" width="308" height="76" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="506" y="292" font-size="14" font-weight="600">Order does not match</text>
+<text x="506" y="311" font-size="12" font-weight="400">No single item satisfies both</text>
+<text x="506" y="330" font-size="12" font-weight="400">One nested query, same path</text>
+<text x="340" y="378" font-size="12" font-weight="400">A nested query requires a nested mapping; matching items return the parent.</text>
+<text x="340" y="400" font-size="12" font-weight="400">Illustration only; actual ecommerce products mapping was not verified.</text>
+</g></svg>
