@@ -106,7 +106,7 @@ ADD index.html /usr/share/nginx/html/index.html
 
 이 설정은 nginx 이미지의 기본 웹 문서 경로에 테스트 파일을 넣기 위한 것이다.
 
-**Build Context(빌드 컨텍스트)**는 이미지 빌드에 사용할 수 있도록 빌더에 제공하는 파일 범위다. 이 실습에서는 프로젝트 디렉터리를 컨텍스트로 사용할 수 있다. 파일이 저장소에 존재하더라도 선택한 컨텍스트에 포함되지 않으면 빌드에서 참조할 수 없다.
+**Build Context**(빌드 컨텍스트)는 이미지 빌드에 사용할 수 있도록 빌더에 제공하는 파일 범위다. 이 실습에서는 프로젝트 디렉터리를 컨텍스트로 사용할 수 있다. 파일이 저장소에 존재하더라도 선택한 컨텍스트에 포함되지 않으면 빌드에서 참조할 수 없다.
 
 복습에서는 단순 파일 복사 목적에 `COPY`를 사용하는 구성을 고려할 수 있다. 또한 `FROM nginx`는 버전이 고정되지 않은 참조이므로 재현성 확보가 필요한 환경에서는 검증된 버전 또는 digest(이미지 콘텐츠 식별값)를 선택한다. 이러한 개선은 당시 실행한 설정과 구분한다.
 
@@ -501,7 +501,7 @@ sudo usermod -aG docker gitlab-runner
 sudo systemctl restart gitlab-runner
 ```
 
-**`-aG`**는 기존 보조 그룹을 유지하면서 지정 그룹을 추가하는 옵션이다. 이미 실행 중인 프로세스의 그룹 자격이 자동으로 바뀌는 것은 아니므로 당시에는 Runner 서비스를 다시 시작했다. 운영 환경에서는 실행 중인 Job 및 다른 사용자의 작업에 미치는 영향을 먼저 확인해야 한다.
+`-aG`는 기존 보조 그룹을 유지하면서 지정 그룹을 추가하는 옵션이다. 이미 실행 중인 프로세스의 그룹 자격이 자동으로 바뀌는 것은 아니므로 당시에는 Runner 서비스를 다시 시작했다. 운영 환경에서는 실행 중인 Job 및 다른 사용자의 작업에 미치는 영향을 먼저 확인해야 한다.
 
 **복습용 확인**
 
@@ -736,7 +736,7 @@ docker service ps hello
 
 **REPLICAS**의 앞 숫자는 실제 Task 수, 뒤 숫자는 목표 Task 수를 나타낸다. 3/3은 해당 시점에 목표 수를 충족한다는 의미이지 모든 HTTP 요청이 정상이라는 보증은 아니다.
 
-**`service ps`**는 개별 Task의 배치 노드, 목표 상태, 현재 상태 및 오류를 확인하는 명령이다. 과거 실패 Task도 표시될 수 있으므로 현재 실행 중인 Task와 구별해야 한다. 원본의 worker1·worker2·worker3 배치 표는 예시 출력으로 유지한다. Daily Review에는 세 worker에 복제본을 배치한 것으로 기록되어 있지만 정확한 Task ID와 개별 배치 시각은 미확인이다.
+`service ps`는 개별 Task의 배치 노드, 목표 상태, 현재 상태 및 오류를 확인하는 명령이다. 과거 실패 Task도 표시될 수 있으므로 현재 실행 중인 Task와 구별해야 한다. 원본의 worker1·worker2·worker3 배치 표는 예시 출력으로 유지한다. Daily Review에는 세 worker에 복제본을 배치한 것으로 기록되어 있지만 정확한 Task ID와 개별 배치 시각은 미확인이다.
 
 ### 웹 접속 관찰
 
@@ -782,9 +782,9 @@ curl http://192.0.2.50:8001
 docker service update --image exampleuser/example-app:release-2 --with-registry-auth hello
 ```
 
-**Rolling Update(롤링 업데이트)**는 서비스의 Task를 일정한 순서와 개수로 교체하는 방법이다. 무중단이 자동으로 보장되는 것은 아니며 가용 복제본, 헬스 체크, 갱신 순서 및 자원 여유에 따라 중단 가능성이 달라진다.
+**Rolling Update**(롤링 업데이트)는 서비스의 Task를 일정한 순서와 개수로 교체하는 방법이다. 무중단이 자동으로 보장되는 것은 아니며 가용 복제본, 헬스 체크, 갱신 순서 및 자원 여유에 따라 중단 가능성이 달라진다.
 
-**Rollback(롤백)**은 이전 서비스 설정으로 되돌리는 조치다. Swarm은 이전 서비스 설정으로 돌아가는 기능과 업데이트 실패 시 자동 롤백 정책을 제공한다. 그러나 외부 데이터나 애플리케이션의 모든 변경까지 되돌린다는 뜻은 아니다. 이전 이미지의 가용성과 실제 복구 결과도 확인해야 한다.
+**Rollback**(롤백)은 이전 서비스 설정으로 되돌리는 조치다. Swarm은 이전 서비스 설정으로 돌아가는 기능과 업데이트 실패 시 자동 롤백 정책을 제공한다. 그러나 외부 데이터나 애플리케이션의 모든 변경까지 되돌린다는 뜻은 아니다. 이전 이미지의 가용성과 실제 복구 결과도 확인해야 한다.
 
 **실습 범위와 남은 검증**
 
@@ -816,7 +816,7 @@ docker service update --image exampleuser/example-app:release-2 --with-registry-
 
 ## 29. GitLab 내장 변수 CI_COMMIT_SHORT_SHA
 
-**SHA(Secure Hash Algorithm, 에스에이치에이)**는 데이터를 일정한 길이의 해시 값으로 표현하는 알고리즘 계열이다. Git은 커밋을 포함한 객체를 해시 기반 식별자로 관리한다. GitLab CI/CD에서는 Pipeline의 대상 커밋을 나타내는 변수를 사용할 수 있다.
+**SHA**(Secure Hash Algorithm, 에스에이치에이)는 데이터를 일정한 길이의 해시 값으로 표현하는 알고리즘 계열이다. Git은 커밋을 포함한 객체를 해시 기반 식별자로 관리한다. GitLab CI/CD에서는 Pipeline의 대상 커밋을 나타내는 변수를 사용할 수 있다.
 
 | 변수 | 의미 |
 | --- | --- |
@@ -845,7 +845,7 @@ exampleuser/example-app:a1b2c3d4
 
 ## 30. latest 태그와 이미지 digest의 차이
 
-**`latest`**는 Docker에서 태그를 생략했을 때 사용되는 기본 태그다. 이름의 의미와 달리 Registry가 커밋 시각이나 이미지 빌드 시각을 비교하여 최신 버전으로 자동 갱신하는 기능은 아니다.
+`latest`는 Docker에서 태그를 생략했을 때 사용되는 기본 태그다. 이름의 의미와 달리 Registry가 커밋 시각이나 이미지 빌드 시각을 비교하여 최신 버전으로 자동 갱신하는 기능은 아니다.
 
 이번 실습에서는 먼저 커밋 기반 태그로 이미지를 빌드하고 동일한 로컬 이미지에 latest라는 이름을 추가했다.
 
@@ -859,7 +859,7 @@ docker tag "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" "$IMAGE_NAME:latest"
 - 실행 직후에는 두 로컬 태그가 같은 이미지를 가리키지만 Registry에 업로드하려면 각각 Push해야 한다.
 - 두 Push가 서로 독립적이므로 한쪽만 성공하거나 다른 Pipeline이 태그를 갱신할 가능성도 있다.
 
-**Digest(다이제스트)**는 이미지의 Registry manifest 또는 image index 등 콘텐츠에 대응하는 해시 식별자다. 콘텐츠를 기준으로 대상을 특정하므로 가변 태그와 달리 같은 digest가 다른 콘텐츠를 가리키는 방식으로 갱신되지 않는다.
+**Digest**(다이제스트)는 이미지의 Registry manifest 또는 image index 등 콘텐츠에 대응하는 해시 식별자다. 콘텐츠를 기준으로 대상을 특정하므로 가변 태그와 달리 같은 digest가 다른 콘텐츠를 가리키는 방식으로 갱신되지 않는다.
 
 | 참조 방식 | 예시 | 특성 |
 | --- | --- | --- |
@@ -965,7 +965,7 @@ Job의 variables에 정의한 IMAGE_NAME은 해당 Job에서 사용하는 변수
 
 앞선 실습에서는 GitLab Runner가 연결한 Docker Engine에서 이미지를 빌드하고 Swarm manager에 서비스 생성 명령을 전달했다. 이후에는 여러 노드의 설정과 명령 실행까지 자동화하기 위해 Ansible 연동을 준비했다.
 
-**Ansible(앤서블)**은 대상 시스템의 설정, 소프트웨어 설치 및 작업 실행을 자동화하는 도구다. 일반적인 Linux 서버 관리에서는 SSH(Secure Shell, 보안 셸)를 통해 대상 노드에 연결한다.
+**Ansible**(앤서블)은 대상 시스템의 설정, 소프트웨어 설치 및 작업 실행을 자동화하는 도구다. 일반적인 Linux 서버 관리에서는 SSH(Secure Shell, 보안 셸)를 통해 대상 노드에 연결한다.
 
 | 구성 요소 | 이번 실습에서의 역할 |
 | --- | --- |
@@ -1199,7 +1199,7 @@ sudo -H -u gitlab-runner env ANSIBLE_CONFIG=/etc/ansible/ansible.cfg ANSIBLE_HOS
 
 다만 더 높은 우선순위의 Inventory 변수 등도 확인해야 하며, 접속 사용자 및 키가 정확하게 적용된다는 전제하에 실행한다.
 
-**`ansible.builtin.ping`**은 ICMP(Internet Control Message Protocol, 인터넷 제어 메시지 프로토콜) Echo Request를 보내는 일반 ping과 다르다. 원격 호스트에 로그인하고 사용할 수 있는 Python 환경에서 모듈을 실행한 뒤 성공 시 pong을 반환한다. 따라서 네트워크 연결 여부뿐 아니라 원격 인증과 모듈 실행 가능 여부를 함께 점검하는 데 유용하다.
+`ansible.builtin.ping`은 ICMP(Internet Control Message Protocol, 인터넷 제어 메시지 프로토콜) Echo Request를 보내는 일반 ping과 다르다. 원격 호스트에 로그인하고 사용할 수 있는 Python 환경에서 모듈을 실행한 뒤 성공 시 pong을 반환한다. 따라서 네트워크 연결 여부뿐 아니라 원격 인증과 모듈 실행 가능 여부를 함께 점검하는 데 유용하다.
 
 | 수업 종료 시점 | 검증 상태 |
 | --- | --- |

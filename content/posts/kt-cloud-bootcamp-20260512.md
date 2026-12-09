@@ -267,7 +267,7 @@ Client / CLI / Console ← API Response ← Service
 
 실제 URI와 지원 동작은 서비스의 API 계약을 확인해야 한다. 아래 흐름은 개념 설명이지 실제 API 호출 결과가 아니다.
 
-**인증(Authentication)**은 요청 주체의 신원을 확인하는 과정이고, **인가(Authorization)**는 해당 주체가 요청한 작업을 수행할 권한이 있는지 판단하는 과정이다. 예를 들어 클라우드 API는 서명이나 토큰 등으로 요청 주체를 확인한 뒤 권한 정책을 평가할 수 있다.
+**인증**(Authentication)은 요청 주체의 신원을 확인하는 과정이고, **인가**(Authorization)는 해당 주체가 요청한 작업을 수행할 권한이 있는지 판단하는 과정이다. 예를 들어 클라우드 API는 서명이나 토큰 등으로 요청 주체를 확인한 뒤 권한 정책을 평가할 수 있다.
 
 | HTTP 상태 코드 | 의미 | 확인할 항목 |
 | --- | --- | --- |
@@ -443,7 +443,7 @@ KVM은 Linux 커널의 가상화 기능을 활용하며 QEMU 등과 함께 VM을
 | Managed Node | 관리 대상 서버 |
 | Agentless | 대상 서버에 상시 Ansible 에이전트 불필요 |
 
-Linux에서는 일반적으로 SSH로 접속하며 많은 모듈이 Python 환경을 요구한다. **멱등성(Idempotency)**은 원하는 상태에 도달한 후 반복 실행 시 불필요한 변경이 생기지 않는 성질이다. 모든 명령과 Playbook이 자동으로 이를 보장하지는 않는다.
+Linux에서는 일반적으로 SSH로 접속하며 많은 모듈이 Python 환경을 요구한다. **멱등성**(Idempotency)은 원하는 상태에 도달한 후 반복 실행 시 불필요한 변경이 생기지 않는 성질이다. 모든 명령과 Playbook이 자동으로 이를 보장하지는 않는다.
 
 ### Kolla-Ansible과 OpenStack
 
