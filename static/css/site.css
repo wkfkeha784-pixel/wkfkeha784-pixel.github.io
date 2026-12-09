@@ -462,3 +462,10 @@ html[data-nav-sticky="true"] .article.post-article > details.toc > summary { scr
 .article .post-body .code-toolbar { background: var(--code); }
 .article .post-body .code-copy:not(:disabled):hover { border-color: var(--link); }
 .article .post-body ::selection { background: var(--active-bg); color: var(--text); }
+
+/* KA-UX-REVIEW-02A: neutralize Chroma's HTTP lexer error colors only. */
+.article.post-article .post-body pre code[data-lang="http"] span[style*="background-color:#82071e" i],
+.article.post-article .post-body pre code[data-lang="http"] span[style*="background-color: #82071e" i] {
+  background-color: transparent !important;
+  color: var(--text) !important;
+}
