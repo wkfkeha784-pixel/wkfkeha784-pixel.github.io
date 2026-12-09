@@ -477,3 +477,9 @@ html[data-nav-sticky="true"] .article.post-article > details.toc > summary { scr
   background-color: transparent !important;
   color: var(--text) !important;
 }
+
+/* KA-UX-REVIEW-04B: retain words in mobile comparison tables. */
+@media (max-width: 760px) {
+  .article.post-article .post-body .table-wrap > table:has(> thead > tr > th:nth-child(4)) :is(th,td) { overflow-wrap: break-word; }
+  .article.post-article .post-body .table-wrap > table:has(> thead > tr > th:nth-child(4)) :is(th,td) :is(a,code) { overflow-wrap: anywhere; }
+}
