@@ -321,6 +321,14 @@ body[data-theme=dark] .article.post-article .post-body .post-callout[data-kind=c
 .svg-viewer-title { flex-basis: 100%; font-weight: 650; overflow-wrap: anywhere; }
 .svg-viewer-toolbar a { color: var(--link); text-decoration: underline; }
 .svg-viewer button[aria-pressed="true"] { border-color: var(--link); font-weight: 650; text-decoration: underline; }
+/* KA-UX-REVIEW-03B-2: mobile preview hint and visible keyboard guidance. */
+.svg-image-tools button[hidden] { display: none; }
+.svg-image-tools .svg-image-hint { display: none; }
+@media (max-width: 760px) {
+  .article.post-article .post-body .svg-image-tools { justify-content: flex-start; margin-bottom: .25rem; }
+  .svg-image-tools button:not([hidden]) ~ .svg-image-hint { display: block; flex-basis: 100%; color: var(--muted); }
+}
+.svg-viewer-help { font-size: .875rem; line-height: 1.5; margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .svg-viewer-stage {
   min-width: 0;
   min-height: 0;
