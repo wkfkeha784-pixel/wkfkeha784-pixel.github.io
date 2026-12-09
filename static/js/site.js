@@ -186,6 +186,14 @@
 (() => {
   'use strict';
   let viewer, stage, picture, original, title, status, sizeButtons, trigger, controller, baseWidth;
+  const mobile = window.matchMedia('(max-width: 760px)');
+  const imageTools = [];
+  function placeTools(img, tools) {
+    if (tools.contains(document.activeElement)) return;
+    if (mobile.matches) {
+      if (img.previousElementSibling !== tools) img.before(tools);
+    } else if (img.nextElementSibling !== tools) img.after(tools);
+  }
   function button(text) {
     const el = document.createElement('button');
     el.type = 'button';
@@ -226,17 +234,22 @@
     status = document.createElement('p');
     status.className = 'svg-viewer-status';
     status.setAttribute('role', 'status');
+    const help = document.createElement('p');
+    help.className = 'svg-viewer-help';
+    help.id = 'svg-viewer-help';
+    help.textContent = 'Tab으로 그림 영역에 초점을 맞춘 뒤 방향키로 이동하세요. 터치 또는 휠로도 이동할 수 있습니다.';
     stage = document.createElement('div');
     stage.className = 'svg-viewer-stage';
     stage.tabIndex = 0;
     stage.setAttribute('role', 'region');
     stage.setAttribute('aria-label', '확대 그림: 방향키 또는 스크롤로 이동');
+    stage.setAttribute('aria-describedby', help.id);
     picture = document.createElement('img');
     picture.addEventListener('error', () => {
       if (viewer.open && picture.hasAttribute('src')) status.textContent = '그림을 불러오지 못했습니다. 원본 열기를 이용하세요.';
     });
     stage.append(picture);
-    viewer.append(toolbar, status, stage);
+    viewer.append(toolbar, status, help, stage);
     document.body.append(viewer);
     viewer.addEventListener('close', () => {
       controller?.abort();
@@ -271,7 +284,7 @@
       baseWidth = width;
       picture.style.maxWidth = 'none';
       for (const el of sizeButtons.values()) el.disabled = false;
-      zoom(100);
+      zoom(mobile.matches ? 150 : 100);
       status.textContent = picture.complete && !picture.naturalWidth ? '그림을 불러오지 못했습니다. 원본 열기를 이용하세요.' : '';
     } catch {
       if (controller === request && viewer.open) status.textContent = '원본 크기를 확인하지 못했습니다. 원본 열기를 이용하세요.';
@@ -296,9 +309,23 @@
       tools.append(open);
     }
     tools.append(link);
-    img.after(tools);
+    if (tools.querySelector('button')) {
+      const hint = document.createElement('span');
+      hint.className = 'svg-image-hint';
+      hint.textContent = '작은 글자는 확대 보기로 확인하세요.';
+      tools.append(hint);
+    }
+    placeTools(img, tools);
+    imageTools.push([img, tools]);
+    tools.addEventListener('focusout', event => {
+      if (event.relatedTarget && tools.contains(event.relatedTarget)) return;
+      setTimeout(() => placeTools(img, tools), 0);
+    });
     img.dataset.svgTools = 'true';
   }
+  mobile.addEventListener?.('change', () => {
+    for (const [img, tools] of imageTools) placeTools(img, tools);
+  });
 })();
 
 /* KA-STYLE-05B: reveal references for existing fragment navigation. */
