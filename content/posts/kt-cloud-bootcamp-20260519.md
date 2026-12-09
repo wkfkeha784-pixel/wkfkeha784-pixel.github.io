@@ -18,7 +18,7 @@ tags: ["KT Cloud Bootcamp", "Network", "VLAN", "GNS3", "Wireshark", "HSRP", "AWS
 
 ## 1. VLAN과 Broadcast Domain
 
-**VLAN (Virtual Local Area Network)**은 이더넷의 L2 브로드캐스트 도메인을 논리적으로 분리하는 기술이다. 여러 스위치에 걸쳐 동일 VLAN을 구성할 수 있으므로 반드시 한 물리 스위치 내부에만 존재하는 것은 아니다.
+**VLAN** (Virtual Local Area Network)은 이더넷의 L2 브로드캐스트 도메인을 논리적으로 분리하는 기술이다. 여러 스위치에 걸쳐 동일 VLAN을 구성할 수 있으므로 반드시 한 물리 스위치 내부에만 존재하는 것은 아니다.
 
 ![VLAN 10과 VLAN 20의 브로드캐스트 도메인 분리](../../images/kt-cloud-bootcamp-20260519/vlan-domains.svg)
 
@@ -222,7 +222,7 @@ ID 20은 해당 캡처 지점의 프레임이 VLAN 20에 소속되었음을 나�
 
 ## 7. 고가용성(HA)과 확장
 
-**Availability**는 정의한 측정 기간 중 서비스가 사용할 수 있는 상태였던 비율이다. **High Availability(HA)**는 예상되는 장애에도 서비스를 유지하거나 신속하게 복구하도록 설계하는 것이다.
+**Availability**는 정의한 측정 기간 중 서비스가 사용할 수 있는 상태였던 비율이다. **High Availability**(HA)는 예상되는 장애에도 서비스를 유지하거나 신속하게 복구하도록 설계하는 것이다.
 
 30일 동안 시간 기준 가용성을 적용한 단순 계산 예시:
 

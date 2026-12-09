@@ -35,7 +35,7 @@ Git에서 관리하는 대상은 코드와 설정의 변경 이력이다. Elasti
 
 ## 2. Fork와 원본 저장소의 관계
 
-**Fork(포크)**는 GitHub의 원본 저장소와 연결된 별도 원격 저장소를 생성하는 기능이다. 작업자는 자신의 Fork에서 변경을 준비하고 원본 저장소에 반영을 제안할 수 있다. 원본의 공개 범위와 조직 정책에 따라 Fork 생성 조건은 달라진다.
+**Fork**(포크)는 GitHub의 원본 저장소와 연결된 별도 원격 저장소를 생성하는 기능이다. 작업자는 자신의 Fork에서 변경을 준비하고 원본 저장소에 반영을 제안할 수 있다. 원본의 공개 범위와 조직 정책에 따라 Fork 생성 조건은 달라진다.
 
 | 구분 | 작업 범위 | 역할 |
 | --- | --- | --- |
@@ -206,7 +206,7 @@ GitHub는 저장소 설정에 따라 일반 merge commit 방식 외에도 squash
 
 ## 8. Elastic Stack과 중앙 로그 분석
 
-Git 협업 실습 이후 Elastic Stack 수업을 시작했다. **Elastic Stack(일래스틱 스택)**은 로그, 이벤트, 메트릭 등 데이터를 수집·처리하고 검색·분석하는 도구 묶음이다. ELK는 Elasticsearch, Logstash, Kibana의 첫 글자를 딴 표현이며 수업에서는 Beats도 함께 배웠다.
+Git 협업 실습 이후 Elastic Stack 수업을 시작했다. **Elastic Stack**(일래스틱 스택)은 로그, 이벤트, 메트릭 등 데이터를 수집·처리하고 검색·분석하는 도구 묶음이다. ELK는 Elasticsearch, Logstash, Kibana의 첫 글자를 딴 표현이며 수업에서는 Beats도 함께 배웠다.
 
 서버가 여러 대라면 각 로그 파일만 열어 같은 시간대의 장애를 추적하기 어렵다. 웹 서버의 HTTP 500 응답과 애플리케이션 오류가 언제 함께 발생했는지 비교하려면 중앙 수집과 시간 기준 검색, 시각화가 도움이 된다.
 
@@ -235,7 +235,7 @@ Elasticsearch가 Kibana로 모든 원본 로그를 계속 보내는 구조가 �
 
 Elasticsearch는 Apache Lucene(아파치 루씬)을 기반으로 하는 분산 검색·분석 엔진이다. 문서를 JSON 형태로 다루고 검색에 필요한 자료 구조를 만든다.
 
-**JSON(JavaScript Object Notation, 제이슨)**은 키와 값 등의 구조로 데이터를 표현하는 형식이다. 수업에서 본 문서 형태의 예시는 다음과 같다.
+**JSON**(JavaScript Object Notation, 제이슨)은 키와 값 등의 구조로 데이터를 표현하는 형식이다. 수업에서 본 문서 형태의 예시는 다음과 같다.
 
 ```json
 {
@@ -297,7 +297,7 @@ Primary Shard 두 개에 각각 Replica 하나를 구성하고 여러 노드에 
 
 ### HTTP API
 
-**REST API(Representational State Transfer Application Programming Interface, 레스트 에이피아이)**는 HTTP 요청을 통해 데이터와 서비스 기능을 다루는 인터페이스다. Elasticsearch의 REST API로 터미널에서도 서비스 정보나 검색 결과를 확인할 수 있다.
+**REST API**(Representational State Transfer Application Programming Interface, 레스트 에이피아이)는 HTTP 요청을 통해 데이터와 서비스 기능을 다루는 인터페이스다. Elasticsearch의 REST API로 터미널에서도 서비스 정보나 검색 결과를 확인할 수 있다.
 
 | 메서드 | 대표 용도 |
 | --- | --- |
@@ -705,7 +705,7 @@ Logstash의 `hosts`와 Kibana의 `ELASTICSEARCH_HOSTS`는 Pod의 일시적인 IP
 | 예시 CPU·메모리 값 | JVM·디스크·색인 및 검색 부하에 맞춘 자원 계획 |
 | 7.10.1 이미지 | 지원 상태, 보안 업데이트 및 버전 호환성 |
 
-**PV(PersistentVolume, 퍼시스턴트 볼륨)**는 Pod 수명과 분리된 저장소 리소스이고, **PVC(PersistentVolumeClaim, 퍼시스턴트 볼륨 클레임)**는 워크로드가 필요한 저장소를 요청하는 리소스다. Elasticsearch와 같이 상태를 유지해야 하는 서비스에서는 안정적인 Pod 식별자와 볼륨 연결을 제공하는 StatefulSet(스테이트풀셋)을 검토할 수 있다.
+**PV**(PersistentVolume, 퍼시스턴트 볼륨)는 Pod 수명과 분리된 저장소 리소스이고, **PVC**(PersistentVolumeClaim, 퍼시스턴트 볼륨 클레임)는 워크로드가 필요한 저장소를 요청하는 리소스다. Elasticsearch와 같이 상태를 유지해야 하는 서비스에서는 안정적인 Pod 식별자와 볼륨 연결을 제공하는 StatefulSet(스테이트풀셋)을 검토할 수 있다.
 
 현재 Elastic은 ECK(Elastic Cloud on Kubernetes)라는 Kubernetes Operator 기반 관리 방식도 제공한다. Operator는 애플리케이션의 운영 지식을 컨트롤러에 담아 리소스 관리를 자동화하는 방식이다. 당시 수업에서 ECK를 설치하거나 StatefulSet·PV/PVC로 전환한 것은 아니다.
 
@@ -1148,7 +1148,7 @@ Windows 브라우저에서 Kibana Home 화면에 접속한 뒤 Add data → Samp
 3. Kibana에서 인덱스를 참조할 설정과 미리 구성된 시각화·Dashboard를 사용할 수 있게 된다.
 4. 사용자가 화면을 열면 Kibana가 필요한 데이터를 Elasticsearch에 질의하고 결과를 시각화한다.
 
-**Index Pattern(인덱스 패턴)**은 당시 Kibana 7.10 계열에서 데이터 조회 대상을 지정하는 개념이다. 현재 문서에서는 Data View(데이터 뷰)라는 이름을 사용한다. Data View는 인덱스, 데이터 스트림 또는 별칭을 조회 대상으로 연결하며, 그 자체가 원본 문서를 복사해 보관하는 저장소는 아니다.
+**Index Pattern**(인덱스 패턴)은 당시 Kibana 7.10 계열에서 데이터 조회 대상을 지정하는 개념이다. 현재 문서에서는 Data View(데이터 뷰)라는 이름을 사용한다. Data View는 인덱스, 데이터 스트림 또는 별칭을 조회 대상으로 연결하며, 그 자체가 원본 문서를 복사해 보관하는 저장소는 아니다.
 
 샘플 문서와 Dashboard 설정은 구분해야 한다. 문서는 샘플 인덱스에 저장되고, Dashboard·Visualization(비주얼라이제이션, 시각화) 등의 정의는 앞서 설명한 Kibana Saved Objects로 관리된다. Saved Objects도 Elasticsearch에 저장되지만 사용자 데이터 인덱스와 목적이 다르다. 이날 내부 관리 인덱스를 직접 조사하거나 Saved Objects를 내보내지는 않았다.
 

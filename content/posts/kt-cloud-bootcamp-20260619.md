@@ -451,7 +451,7 @@ ansible master -m shell -a "cd /home/exampleuser/test1 && export IMAGE_NAME=${IM
 
 강사 구성은 Runner에서 이미지 참조를 확정한 뒤 그 값이 들어간 YAML을 생성하는 방식이다.
 
-**`envsubst`**는 GNU gettext에 포함된 텍스트 치환 도구이며 표준 입력의 환경변수 참조를 실제 값으로 바꾸어 표준 출력으로 내보낸다.
+`envsubst`는 GNU gettext에 포함된 텍스트 치환 도구이며 표준 입력의 환경변수 참조를 실제 값으로 바꾸어 표준 출력으로 내보낸다.
 
 원본의 핵심 명령은 다음과 같다. 계정과 이미지 이름만 가명으로 변경했다.
 
@@ -1171,7 +1171,7 @@ Harbor(하버)는 컨테이너 이미지와 OCI 아티팩트를 관리하는 Reg
 | Audit 및 Logs | 지원 범위 내 작업 이력 확인 |
 | HTTPS | 서버 신원 확인과 전송 보호를 위한 TLS 구성 |
 
-**RBAC(Role-Based Access Control, 역할 기반 접근 제어)**는 프로젝트의 구성원에게 필요한 작업 범위를 부여하는 방식이다. 공개 프로젝트와 비공개 프로젝트의 pull 정책도 다르므로 내부 서비스용이라는 이유만으로 접근 범위가 자동 제한된다고 가정하면 안 된다.
+**RBAC**(Role-Based Access Control, 역할 기반 접근 제어)는 프로젝트의 구성원에게 필요한 작업 범위를 부여하는 방식이다. 공개 프로젝트와 비공개 프로젝트의 pull 정책도 다르므로 내부 서비스용이라는 이유만으로 접근 범위가 자동 제한된다고 가정하면 안 된다.
 
 **CI와 배포 계정의 권한 분리**
 
@@ -1216,7 +1216,7 @@ Harbor(하버)는 컨테이너 이미지와 OCI 아티팩트를 관리하는 Reg
 
 서버 개인키 자체를 클라이언트에 전달할 필요는 없다.
 
-**mTLS(Mutual TLS, 상호 TLS)**는 이 과정에 클라이언트 인증서 기반 신원 확인도 추가한다. 클라이언트는 자신에게 발급된 별도 인증서와 개인키를 사용한다. 일반적인 Harbor 사용자 로그인 및 이미지 접근 토큰과 mTLS는 서로 다른 인증 계층이다.
+**mTLS**(Mutual TLS, 상호 TLS)는 이 과정에 클라이언트 인증서 기반 신원 확인도 추가한다. 클라이언트는 자신에게 발급된 별도 인증서와 개인키를 사용한다. 일반적인 Harbor 사용자 로그인 및 이미지 접근 토큰과 mTLS는 서로 다른 인증 계층이다.
 
 **별도의 운영 보안 조건**
 
@@ -1228,9 +1228,9 @@ TLS를 적용해도 프로젝트별 권한, 관리자 계정 보호, 이미지 �
 
 원본에서는 내부 CA를 만든 후 Harbor 서버의 개인키와 CSR을 생성하고 CA로 서명하는 흐름을 소개했다.
 
-**CSR(Certificate Signing Request, 인증서 서명 요청)**은 공개키와 신청 정보 등을 포함하며 서버 개인키에 대응하는 서명으로 요청의 무결성과 키 보유를 확인할 수 있게 한다. CSR 자체는 신뢰할 수 있는 발급 완료 인증서가 아니다.
+**CSR**(Certificate Signing Request, 인증서 서명 요청)은 공개키와 신청 정보 등을 포함하며 서버 개인키에 대응하는 서명으로 요청의 무결성과 키 보유를 확인할 수 있게 한다. CSR 자체는 신뢰할 수 있는 발급 완료 인증서가 아니다.
 
-**SAN(Subject Alternative Name, 주체 대체 이름)**은 인증서가 적용될 DNS 이름 또는 IP 주소 등을 나타내는 확장 필드다. 실제 Registry 접속 이름과 SAN이 맞아야 하며 CN(Common Name)만 지정한 인증서를 현대 클라이언트에서 사용할 수 있다고 가정하지 않는다.
+**SAN**(Subject Alternative Name, 주체 대체 이름)은 인증서가 적용될 DNS 이름 또는 IP 주소 등을 나타내는 확장 필드다. 실제 Registry 접속 이름과 SAN이 맞아야 하며 CN(Common Name)만 지정한 인증서를 현대 클라이언트에서 사용할 수 있다고 가정하지 않는다.
 
 **복습용 인증서 발급**
 
@@ -1404,7 +1404,7 @@ docker image push harbor.example.com/lab/example-app:1
 
 강사 자료에서는 Docker Compose와 별도로 Kubernetes 환경에 Harbor를 설치하는 방법도 설명했다.
 
-**Helm(헬름)**은 Chart로 정의된 Kubernetes 리소스를 설치하고 Release 단위로 관리하는 도구다.
+**Helm**(헬름)은 Chart로 정의된 Kubernetes 리소스를 설치하고 Release 단위로 관리하는 도구다.
 
 Harbor Chart는 노출 방식, 외부 접속 URL, 데이터 저장소 및 내부 구성 요소 등의 값을 설정할 수 있다. 실제 Chart 버전에 따라 values 구조와 지원되는 옵션이 달라질 수 있다.
 

@@ -18,7 +18,7 @@ tags: ["KT Cloud Bootcamp", "Network", "Wireshark", "GNS3", "AWS", "Virtualizati
 
 ## 1. IPv4와 IPv6 Header
 
-**Header(헤더)**는 데이터 전달에 필요한 제어 정보다. **Payload(페이로드)**는 해당 계층에서 운반하는 데이터다. IP Payload에는 TCP나 UDP 헤더와 그 상위 데이터가 들어갈 수 있다.
+**Header**(헤더)는 데이터 전달에 필요한 제어 정보다. **Payload**(페이로드)는 해당 계층에서 운반하는 데이터다. IP Payload에는 TCP나 UDP 헤더와 그 상위 데이터가 들어갈 수 있다.
 
 ```text
 IP Packet = IP Header + Payload
@@ -45,7 +45,7 @@ IP Packet = IP Header + Payload
 
 IPv4의 IHL(Internet Header Length)은 32bit 단위로 헤더 길이를 나타낸다. IHL이 5이면 20Byte다. IPv6의 기본 헤더는 40Byte이며, 추가 기능은 확장 헤더를 사용할 수 있다. 따라서 IPv6 패킷의 전체 헤더가 항상 40Byte라는 뜻은 아니다.
 
-**MTU (Maximum Transmission Unit, 엠티유)**는 링크에서 전달할 수 있는 네트워크 계층 패킷의 최대 크기다. 일반적인 Ethernet IP MTU는 1500Byte지만 환경에 따라 다르다. 경로에서 가장 작은 MTU가 Path MTU를 결정한다.
+**MTU** (Maximum Transmission Unit, 엠티유)는 링크에서 전달할 수 있는 네트워크 계층 패킷의 최대 크기다. 일반적인 Ethernet IP MTU는 1500Byte지만 환경에 따라 다르다. 경로에서 가장 작은 MTU가 Path MTU를 결정한다.
 
 | 상황 | 처리 |
 | --- | --- |
