@@ -64,7 +64,7 @@
     const target = highlight || pre;
     const raw = code.getAttribute('data-lang') || [...code.classList].find(c => c.startsWith('language-'))?.slice(9) || '';
     const lang = raw.trim().toLowerCase();
-    const label = languages.get(lang) || outputs.get(lang) || (lang ? '코드 · ' + lang : '텍스트');
+    const label = lang === 'http' ? 'HTTP' : languages.get(lang) || outputs.get(lang) || (lang ? '코드 · ' + lang : '텍스트');
     const reviewed = [target, pre, code].some(el => el.classList.contains('copy-code'));
     const excluded = pre.closest('[data-no-copy], .no-copy') || code.matches('[data-no-copy], .no-copy') || code.querySelector('.ln, .lnt');
     const wrap = document.createElement('div');
@@ -457,4 +457,77 @@
   window.addEventListener('load', () => {
     requestAnimationFrame(() => { repairInitialFragment(); allowRepair = false; });
   }, { once: true });
+})();
+
+/* KA-FINAL-03A-2: only measured overflowing post tables need a Tab stop. */
+(() => {
+  'use strict';
+  if (typeof ResizeObserver !== 'function' || typeof requestAnimationFrame !== 'function') return;
+  const entries = [];
+  for (const body of document.querySelectorAll('.article.post-article .post-body')) {
+    let number = 0, heading = '';
+    for (const el of body.querySelectorAll('h2, h3, h4, .table-wrap')) {
+      if (el.matches('h2, h3, h4')) {
+        if (!el.closest('.table-wrap')) heading = el.textContent.replace(/\s+/g, ' ').trim();
+        continue;
+      }
+      const table = el.querySelector(':scope > table');
+      if (!table) continue;
+      number++;
+      // Only the exact generic SSR/JS fallback is ours to manage.
+      if (el.getAttribute('tabindex') !== '0' || el.getAttribute('role') !== 'region' ||
+          el.getAttribute('aria-label') !== '표' || el.hasAttribute('aria-labelledby') ||
+          el.hasAttribute('aria-describedby')) continue;
+      entries.push({wrap:el, table, label:'표 ' + number + (heading ? ' · ' + heading : '')});
+    }
+  }
+  if (!entries.length) return;
+  let pending = false;
+  function measure() {
+    pending = false;
+    // Read geometry first, then write attributes; never change table markup.
+    const states = entries.map(({wrap}) => {
+      try {
+        if (!wrap.isConnected || !wrap.getClientRects().length || wrap.clientWidth <= 0 ||
+            getComputedStyle(wrap).visibility !== 'visible' ||
+            wrap.checkVisibility?.({checkVisibilityCSS:true}) === false) return null;
+        for (let parent = wrap.parentElement; parent; parent = parent.parentElement) {
+          if (parent.matches('details:not([open])') && !parent.querySelector(':scope > summary')?.contains(wrap)) return null;
+        }
+        return wrap.scrollWidth > wrap.clientWidth;
+      } catch { return null; }
+    });
+    entries.forEach(({wrap,label}, index) => {
+      if (!wrap.isConnected || wrap.contains(document.activeElement)) return;
+      const overflow = states[index];
+      const tab = overflow === false ? '-1' : '0';
+      const name = overflow === false ? null : overflow === true ? label : '표';
+      if (wrap.getAttribute('tabindex') !== tab) wrap.setAttribute('tabindex', tab);
+      if (name === null) {
+        wrap.removeAttribute('role');
+        wrap.removeAttribute('aria-label');
+      } else {
+        if (wrap.getAttribute('role') !== 'region') wrap.setAttribute('role', 'region');
+        if (wrap.getAttribute('aria-label') !== name) wrap.setAttribute('aria-label', name);
+      }
+    });
+  }
+  function schedule() {
+    if (!pending) { pending = true; requestAnimationFrame(measure); }
+  }
+  let observer;
+  try {
+    observer = new ResizeObserver(schedule);
+    for (const {wrap,table} of entries) { observer.observe(wrap); observer.observe(table); }
+  } catch { observer?.disconnect(); return; }
+  for (const {wrap} of entries) wrap.addEventListener('focusout', schedule);
+  window.addEventListener('resize', schedule, {passive:true});
+  window.addEventListener('pageshow', schedule);
+  window.addEventListener('load', schedule, {once:true});
+  document.addEventListener('toggle', schedule, true);
+  document.querySelector('#theme')?.addEventListener('click', schedule);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', schedule);
+  document.fonts?.ready.then(schedule, () => {});
+  document.fonts?.addEventListener?.('loadingdone', schedule);
+  schedule();
 })();

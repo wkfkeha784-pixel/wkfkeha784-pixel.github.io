@@ -1,5 +1,4 @@
 {{ define "main" }}<h1>{{ .Title }}</h1>
-{{ $pages := .RegularPages.ByDate.Reverse }}{{ $defaultSort := "published" }}
-{{ if and (eq .Kind "term") (in (slice "series" "weeks") .Data.Plural) }}{{ $learning := partialCached "archive-learning.html" . .RelPermalink }}{{ if $learning.enabled }}{{ $pages = $learning.pages }}{{ $defaultSort = "learning" }}{{ end }}{{ end }}
+{{ $order := partial "archive-page-order.html" . }}{{ $defaultSort := $order.defaultSort }}
 {{ partial "archive-controls.html" (dict "page" . "search" false "defaultSort" $defaultSort) }}
-<div id="archive-fallback">{{ $pager := .Paginate $pages }}{{ range $pager.Pages }}{{ partial "post-row.html" . }}{{ else }}<p class="empty">아직 발행한 글이 없습니다.</p>{{ end }}{{ partial "pager.html" $pager }}</div>{{ end }}
+<div id="archive-fallback">{{ $pager := .Paginator }}{{ range $pager.Pages }}{{ partial "post-row.html" . }}{{ else }}<p class="empty">아직 발행한 글이 없습니다.</p>{{ end }}{{ partial "pager.html" $pager }}</div>{{ end }}
