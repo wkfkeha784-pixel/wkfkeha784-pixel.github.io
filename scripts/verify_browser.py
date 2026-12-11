@@ -31,6 +31,15 @@ PROBE = r"""
   check(logo && logo.complete && logo.naturalWidth>0 && brand.textContent.trim()==='jaradom','brand logo and name');
   check(logo.getBoundingClientRect().width===28 && logo.getBoundingClientRect().height===28,'brand dimensions');
   check($('link[rel=icon]').href===logo.src,'favicon uses the same logo');
+  const details=$('#home-filter-details'), applied=$('#home-filter-count');
+  if(details){
+    check(details.tagName==='DETAILS' && details.querySelector('summary') && applied,'native home filter disclosure');
+    const initialActive=[...details.querySelectorAll('select')].filter(el=>el.id==='filter-sort'?el.value!==root.dataset.defaultSort:!!el.value).length;
+    check(details.open===(initialActive>0),'initial disclosure matches normalized filters');
+    check(applied.hidden===(initialActive===0) && applied.textContent===(initialActive?'적용 '+initialActive+'개':''),'initial disclosure count');
+    if(!details.open)details.querySelector('summary').click();
+    check(details.open,'open disclosure for existing geometry assertions');
+  }
   const grid=$('.archive-filters');
   check(getComputedStyle(grid).display==='grid','filter grid CSS not loaded');
   const labels=[...grid.querySelectorAll('label')];
@@ -53,6 +62,21 @@ PROBE = r"""
   search('no-result-probe-5e3f');check(rows().length===0 && result.textContent.includes('조건에 맞는'),'empty result');
   check(new URL(location.href).searchParams.get('q')==='no-result-probe-5e3f','shareable query');
   reset();check(!fallback.hidden,'static fallback restored');check($('#archive-error').hidden,'error not visible');
+  if(details){
+    const sort=$('#filter-sort'), summary=details.querySelector('summary'), originalURL=location.href;
+    sort.value='oldest';sort.dispatchEvent(new Event('change',{bubbles:true}));
+    check(!applied.hidden && applied.textContent==='적용 1개','nondefault sort count');
+    summary.click();check(!details.open && sort.value==='oldest','manual close preserves selection');
+    search('no-result-probe-5e3f');check(!details.open && applied.textContent==='적용 1개','render preserves manually closed disclosure');
+    reset();check(!details.open && applied.hidden && document.activeElement===q,'reset count and focus without opening');
+    const deep=new URL(originalURL);deep.searchParams.delete('q');deep.searchParams.set('sort','oldest');
+    history.replaceState(null,'',deep);window.dispatchEvent(new PopStateEvent('popstate'));
+    check(details.open && sort.value==='oldest' && applied.textContent==='적용 1개','popstate valid sort opens disclosure');
+    summary.click();deep.searchParams.set('sort','invalid-home-qa');history.replaceState(null,'',deep);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    check(!details.open && sort.value===root.dataset.defaultSort && applied.hidden,'invalid sort does not open disclosure');
+    summary.click();reset();check(details.open && applied.hidden,'reset preserves open disclosure');
+  }
   if(window.QA_FIXTURE){
     choose('#filter-category','기술');choose('#filter-series','QA Series A');choose('#filter-week','QA Series A 1주차');choose('#filter-type','daily');choose('#filter-tag','Network');
     check(rows().length===4,'combined category/series/week/type/tag');

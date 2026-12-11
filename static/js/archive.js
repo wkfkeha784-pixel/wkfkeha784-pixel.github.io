@@ -70,6 +70,14 @@
   const hasFilters=()=>!!q.value.trim()||Object.keys(FIELDS).some(k=>controls[k].value)||!!controls.type.value;
   const addOption=(el,value,label)=>{const option=document.createElement('option');option.value=value;option.textContent=label;el.append(option);};
   function optionValues(items,key) {return [...new Set(items.flatMap(p=>values(p,key)))].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));}
+  const homeDetails=document.querySelector('#home-filter-details'), homeCount=document.querySelector('#home-filter-count');
+  function syncHomeFilters(openActive=false){
+    if(!homeDetails||!homeCount)return;
+    const n=Object.entries(controls).filter(([k,el])=>k==='sort'?el.value!==defaultSort:!!el.value).length;
+    homeCount.textContent=n?'적용 '+n+'개':'';
+    homeCount.hidden=n===0;
+    if(openActive&&n>0)homeDetails.open=true;
+  }
   function readURL(){
     const params=new URLSearchParams(location.search);
     q.value=params.get('q')||'';
@@ -80,6 +88,7 @@
     const explicit=params.get('p');
     const n=explicit&&/^[1-9]\d*$/.test(explicit)?Number(explicit):null;
     state.p=Number.isSafeInteger(n)?n:(hasFilters()||controls.sort.value!==defaultSort||searchMode?1:pageFromPath(location.pathname,baseURL.pathname));
+    syncHomeFilters(true);
   }
   function readControls(){state.q=q.value;for(const [k,el] of Object.entries(controls))state[k]=el.value;}
   function writeURL(){
@@ -113,6 +122,7 @@
     for(const v of [...new Set(items.map(type))].sort((a,b)=>rank({record_type:a})-rank({record_type:b})||a.localeCompare(b)))addOption(controls.type,v,TYPES[v]||v);
     function render(update=false) {
       readControls();
+      syncHomeFilters();
       const found=filterPosts(items,state), total=Math.max(1,Math.ceil(found.length/SIZE));state.p=Math.min(state.p,total);
       const active=searchMode||hasFilters()||state.sort!==defaultSort||state.p!==staticPage;
       fallback.hidden=!!active;dynamic.hidden=!active;status.textContent=found.length+'개 글';results.replaceChildren();

@@ -1,3 +1,17 @@
-{{ define "main" }}<h1>글 목록</h1>
-{{ partial "archive-controls.html" (dict "page" . "search" false) }}
-<div id="archive-fallback">{{ $posts := where site.RegularPages "Section" "posts" }}{{ $pager := .Paginate $posts.ByDate.Reverse }}{{ range $pager.Pages }}{{ partial "post-row.html" . }}{{ else }}<p class="empty">아직 발행한 글이 없습니다.</p>{{ end }}{{ partial "pager.html" $pager }}</div>{{ end }}
+{{ define "main" }}{{ $posts := where site.RegularPages "Section" "posts" }}{{ $pager := .Paginate $posts.ByDate.Reverse }}{{ $compact := eq $pager.PageNumber 1 }}{{ if $compact }}
+<div class="home-intro">
+  <h1>클라우드 인프라와 시스템 운영</h1>
+  <p class="home-description">Linux, 네트워크, 클라우드 인프라를 공부하며 실습 과정과 문제 해결을 기록합니다. 가끔 영화, 게임, 소설 이야기도 씁니다.</p>
+  <div class="home-links">
+    {{ with site.GetPage "/posts/kt-cloud-bootcamp" }}{{ if where $posts "Path" .Path }}<a href="{{ .RelPermalink }}">부트캠프 전체 목차</a>{{ end }}{{ end }}
+    {{ with site.GetPage "/posts/kt-cloud-associate-01-introduction" }}{{ if where $posts "Path" .Path }}{{ range .GetTerms "series" }}{{ if eq (lower .LinkTitle) "kt cloud certified associate" }}<a href="{{ .RelPermalink }}">KT Cloud 자격증 학습</a>{{ end }}{{ end }}{{ end }}{{ end }}
+    <a href="https://cloud-infra-portfolio.vercel.app/">웹 포트폴리오</a>
+    <a href="https://github.com/wkfkeha784-pixel">GitHub</a>
+  </div>
+  {{ $featured := slice }}{{ range slice (dict "path" "/posts/kt-cloud-bootcamp-20260615" "label" "OpenStack 로드밸런서·DNS") (dict "path" "/posts/kt-cloud-bootcamp-20260619" "label" "Ansible·Docker 재배포") }}{{ $label := .label }}{{ with site.GetPage .path }}{{ if where $posts "Path" .Path }}{{ $featured = $featured | append (dict "url" .RelPermalink "label" $label) }}{{ end }}{{ end }}{{ end }}
+  {{ with $featured }}<div class="home-featured"><span>대표 학습기록</span>{{ range . }}<a href="{{ .url }}">{{ .label }}</a>{{ end }}</div>{{ end }}
+</div>
+<section class="home-archive" aria-labelledby="home-archive-title"><p id="home-archive-title">글 목록</p>
+{{ else }}<h1>글 목록</h1>{{ end }}
+{{ partial "archive-controls.html" (dict "page" . "search" false "compact" $compact) }}
+<div id="archive-fallback">{{ range $pager.Pages }}{{ partial "post-row.html" . }}{{ else }}<p class="empty">아직 발행한 글이 없습니다.</p>{{ end }}{{ partial "pager.html" $pager }}</div>{{ if $compact }}</section>{{ end }}{{ end }}
