@@ -5,6 +5,7 @@
 <form id="archive-form" class="archive-controls" hidden>
   <label class="visually-hidden" for="archive-query">글 검색</label>
   <input class="search" id="archive-query" name="q" type="search" placeholder="제목, 본문, 태그 검색" autocomplete="off">
+  {{ if .compact }}<details class="home-filter-details" id="home-filter-details"><summary>상세 필터·정렬 <span id="home-filter-count" hidden></span></summary>{{ end }}
   <div class="archive-filters">
   <label>카테고리<select id="filter-category" name="category"><option value="">전체</option></select></label>
   <label>시리즈<select id="filter-series" name="series"><option value="">전체</option></select></label>
@@ -13,6 +14,7 @@
   <label>기술 태그<select id="filter-tag" name="tag"><option value="">전체</option></select></label>
   <label>정렬<select id="filter-sort" name="sort">{{ if eq $defaultSort "learning" }}<option value="learning" selected>학습순</option>{{ end }}<option value="published"{{ if eq $defaultSort "published" }} selected{{ end }}>최신 발행순</option><option value="oldest">오래된 발행순</option><option value="study-asc">학습일 오름차순</option><option value="study-desc">학습일 내림차순</option></select></label>
   </div>
+  {{ if .compact }}</details>{{ end }}
   <div class="archive-toolbar"><p id="archive-count" class="search-status" role="status" aria-live="polite"></p><button id="archive-reset" type="button" class="plain archive-reset">초기화</button></div>
 </form>
 <p id="archive-error" class="search-status" role="status" hidden>검색을 불러오지 못했습니다. 새로고침하거나 아래 글 목록을 이용해 주세요.</p>
