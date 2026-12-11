@@ -1,17 +1,39 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ if not .IsHome }}{{ .Title }} | {{ end }}{{ site.Title }}</title>
+{{ $canonical := .Permalink }}
+{{ $pageNumber := 1 }}
+{{ if or .IsHome (in (slice "section" "term") .Kind) }}
+  {{ $order := partial "archive-page-order.html" . }}
+  {{ $pager := .Paginate $order.pages }}
+  {{ $pageNumber = $pager.PageNumber }}
+  {{ if gt $pageNumber 1 }}
+    {{/* Pager.URL already contains the configured base path. Add only the origin. */}}
+    {{ $origin := urls.Parse site.BaseURL }}
+    {{ $canonical = printf "%s://%s%s" $origin.Scheme $origin.Host $pager.URL }}
+  {{ end }}
+{{ end }}
+{{ $pageTitle := .Title }}
+{{ if .IsHome }}
+  {{ if eq $pageNumber 1 }}{{ $pageTitle = "클라우드 인프라와 시스템 운영" }}{{ else }}{{ $pageTitle = "글 목록" }}{{ end }}
+{{ else if and (eq .Kind "section") (eq .Section "posts") }}
+  {{ $pageTitle = "글 목록" }}
+{{ else if eq .Kind "taxonomy" }}
+  {{ $labels := dict "tags" "태그" "categories" "카테고리" "series" "시리즈" "weeks" "주차" }}
+  {{ $pageTitle = index $labels .Data.Plural | default .Title }}
+{{ end }}
+{{ if gt $pageNumber 1 }}{{ $pageTitle = printf "%s - %d페이지" $pageTitle $pageNumber }}{{ end }}
+{{ $shareTitle := printf "%s | %s" $pageTitle site.Title }}
+<title>{{ $shareTitle }}</title>
 <meta name="description" content="{{ .Description | default site.Params.description }}">
 {{ if ne hugo.Environment "production" }}<meta name="robots" content="noindex,nofollow">{{ end }}
-<link rel="canonical" href="{{ .Permalink }}">
-{{ $shareTitle := site.Title }}{{ if not .IsHome }}{{ $shareTitle = printf "%s | %s" .Title site.Title }}{{ end }}
+<link rel="canonical" href="{{ $canonical }}">
 {{ $shareDescription := .Description | default site.Params.description }}
 {{ $shareImage := "images/jaradom-og-v1.png" | absURL }}
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:title" content="{{ $shareTitle }}">
 <meta property="og:description" content="{{ $shareDescription }}">
 <meta property="og:type" content="{{ if and .IsPage (eq .Section "posts") }}article{{ else }}website{{ end }}">
-<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:url" content="{{ $canonical }}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="{{ $shareImage }}">
 <meta property="og:image:type" content="image/png">

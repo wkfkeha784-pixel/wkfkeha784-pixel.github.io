@@ -1,0 +1,14 @@
+{{- /* Same collection and sort for the first Paginate call and archive controls. */ -}}
+{{- $pages := .RegularPages.ByDate.Reverse -}}
+{{- $defaultSort := "published" -}}
+{{- if .IsHome -}}
+  {{- $posts := where site.RegularPages "Section" "posts" -}}
+  {{- $pages = $posts.ByDate.Reverse -}}
+{{- else if and (eq .Kind "term") (in (slice "series" "weeks") .Data.Plural) -}}
+  {{- $learning := partialCached "archive-learning.html" . .RelPermalink -}}
+  {{- if $learning.enabled -}}
+    {{- $pages = $learning.pages -}}
+    {{- $defaultSort = "learning" -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "pages" $pages "defaultSort" $defaultSort) -}}

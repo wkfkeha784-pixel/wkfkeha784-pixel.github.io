@@ -23,15 +23,50 @@ class Page(HTMLParser):
     def __init__(self, source):
         super().__init__(convert_charrefs=True)
         self.links, self.ids, self.meta = [], set(), {}
+        self.canonicals = []
+        self.titles, self._in_title = [], False
         self.feed(source)
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == 'link' and 'canonical' in a.get('rel', '').lower().split():
+            self.canonicals.append(a.get('href', ''))
+        if tag == 'title':
+            self.titles.append('')
+            self._in_title = True
         if tag == 'meta' and (a.get('property') or a.get('name')):
             self.meta[a.get('property') or a.get('name')] = a.get('content', '')
         if 'id' in a:
             self.ids.add(a['id'])
         for k in ('href', 'src', 'data-index'):
             if a.get(k): self.links.append(a[k])
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.titles[-1] += data
+    def handle_endtag(self, tag):
+        if tag == 'title':
+            self._in_title = False
+
+
+def require_seo(page, name, base):
+    # Redirect aliases remain excluded by the caller. 404 retains its original
+    # canonical policy, not pagination semantics.
+    require(len(page.canonicals) == 1 and bool(page.canonicals[0]), f'Expected exactly one canonical: {name}')
+    canonical = page.canonicals[0]
+    require(page.meta.get('og:url') == canonical, f'Canonical/og:url mismatch: {name}')
+    require(len(page.titles) == 1 and page.titles[0] == page.meta.get('og:title') == page.meta.get('twitter:title'),
+            f'Title/social title mismatch: {name}')
+    if name == '404.html':
+        return
+    origin, u = urlsplit(base), urlsplit(canonical)
+    expected = urlsplit(base + (name[:-10] if name.endswith('index.html') else name))
+    require((u.scheme, u.netloc) == (origin.scheme, origin.netloc) and not u.query and not u.fragment
+            and unquote(u.path) == unquote(expected.path) and u.path.isascii(),
+            f'Canonical must identify actual output: {name}: {canonical}')
+    pager = re.search(r'(?:^|/)page/([2-9]|[1-9][0-9]+)/index\.html$', name)
+    if pager:
+        require(page.titles[0].endswith(f" - {pager.group(1)}페이지 | jaradom"),
+                f'Paginated title missing number: {name}')
 
 
 def require(ok, message):
@@ -185,6 +220,7 @@ def validate_output(out, base):
         require(m.get('og:image') == urljoin(base, 'images/jaradom-og-v1.png') and m.get('twitter:image') == m['og:image'], f'Social image URL: {name}')
         require(m.get('og:image:width') == '1200' and m.get('og:image:height') == '630' and m.get('twitter:card') == 'summary_large_image', f'Social dimensions/card: {name}')
         require(m.get('og:url') in page.links, f'Social URL must match canonical: {name}')
+        require_seo(page, name, base)
         social_pages += 1
     for name in ('index.html', 'about/index.html', 'search/index.html'):
         require(pages[name].meta.get('og:site_name') == 'jaradom', f'Missing social metadata: {name}')

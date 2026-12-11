@@ -141,5 +141,89 @@ def run_browser(out, base, fixture=False):
                     err=re.search(r'data-archive-qa-error="([^"]*)"',proc.stdout)
                     raise AssertionError(f'Browser QA {width}: {err.group(1) if err else proc.stderr[-1200:] or proc.stdout[:400]}')
                 print(f'PASS: isolated browser {"fixture" if fixture else "actual-source"} {width}px, search, filters, sorting, reset, dark mode, tree navigation, computed CSS, cache-version isolation')
+            run_table_probe(browser, target, f'http://127.0.0.1:{server.server_port}/{prefix}/', tmp, original)
         finally:
             server.shutdown();server.server_close()
+
+
+# KA-FINAL-03A-2: additive isolated fixture; existing archive assertions unchanged.
+# This probe is DOM/geometry acceptance, not a claim of native keyboard input.
+TABLE_FIXTURE = """<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>.table-wrap{width:240px;max-width:100%;overflow-x:auto}
+.table-wrap table{border-collapse:collapse}#wide table,#hidden table{min-width:600px}
+#wide{width:100%;max-width:640px}#wide:focus-visible{outline:2px solid currentColor}</style>
+</head><body><article class="article post-article"><div class="post-body">
+<button id="before">Before</button><h2 id="section">표 검사</h2>
+<div class="table-wrap" id="narrow" tabindex="0" role="region" aria-label="표"><table><tbody><tr><td><a id="inside" href="#section">내부 링크</a></td></tr></tbody></table></div>
+<div class="table-wrap" id="wide" tabindex="0" role="region" aria-label="표"><table><tbody><tr><td><a id="wide-link" href="#section">Wide content</a></td></tr></tbody></table></div>
+<button id="after">After</button>
+<details id="fold"><summary>Hidden</summary><div class="table-wrap" id="hidden" tabindex="0" role="region" aria-label="표"><table><tbody><tr><td>Hidden content</td></tr></tbody></table></div></details>
+<div class="table-wrap" id="custom" tabindex="0" role="region" aria-label="Custom"><table><tbody><tr><td>Custom region</td></tr></tbody></table></div>
+<pre class="copy-code"><code data-lang="http">GET / HTTP/1.1
+</code></pre><pre class="copy-code"><code data-lang="bash">echo ok
+</code></pre>
+</div></article>
+"""
+TABLE_PROBE = r"""<script>
+window.addEventListener('load', () => {
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+ const $=s=>document.querySelector(s);
+ const deadline=performance.now()+5000;
+ function test(){
+  try{
+   const a=$('#narrow'),b=$('#wide'),h=$('#hidden'),c=$('#custom');
+   if((a.tabIndex!==-1 || b.getAttribute('aria-label')==='표') && performance.now()<deadline){
+    setTimeout(test,40);return;
+   }
+   check(a.clientWidth>0 && a.scrollWidth===a.clientWidth && a.tabIndex===-1 &&
+      !a.hasAttribute('role') && !a.hasAttribute('aria-label'),'narrow region');
+   check(b.scrollWidth>b.clientWidth && b.tabIndex===0 && b.getAttribute('role')==='region' &&
+      b.getAttribute('aria-label')==='표 2 · 표 검사','wide region');
+   check(!$('#fold').open && h.tabIndex===0 && h.getAttribute('aria-label')==='표','hidden fallback');
+   check(c.tabIndex===0 && c.getAttribute('aria-label')==='Custom','custom region unchanged');
+   check($('#inside').getAttribute('href')==='#section' && $('#inside').tabIndex===0,'inner link retained');
+   const http=$('code[data-lang=http]').closest('.code-wrap'),bash=$('code[data-lang=bash]').closest('.code-wrap');
+   check(http.querySelector('.code-language').textContent==='HTTP' && !http.querySelector('.code-copy') &&
+      $('code[data-lang=http]').textContent==='GET / HTTP/1.1\n','HTTP display-only');
+   check(bash.querySelector('.code-language').textContent==='Bash' && bash.querySelector('.code-copy'),'Bash copy control');
+   document.body.dataset.tableQa='PASS';
+  }catch(e){document.body.dataset.tableQa='FAIL';document.body.dataset.tableQaError=e.message;}
+ }
+ requestAnimationFrame(test);
+});
+</script>"""
+
+
+def table_fixture_html(original, probe=True):
+    from html.parser import HTMLParser
+    from html import escape
+    class SiteScript(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.matches = []
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            src = a.get('src') or ''
+            if tag == 'script' and re.search(r'/js/site\.[a-f0-9]{64}\.js$', urlsplit(src).path):
+                self.matches.append((src, a.get('integrity') or ''))
+    parser = SiteScript()
+    parser.feed(original)
+    if len(parser.matches) != 1 or not parser.matches[0][1].startswith('sha256-'):
+        raise AssertionError('Expected one fingerprinted site.js with integrity')
+    src, integrity = parser.matches[0]
+    tag = f'<script src="{escape(src, quote=True)}" integrity="{escape(integrity, quote=True)}" defer></script>'
+    # The fixture exists only in the isolated QA copy, not the generated site.
+    return TABLE_FIXTURE.replace('</head>', tag+'</head>') + (TABLE_PROBE if probe else '') + '</body></html>'
+
+def run_table_probe(browser, target, origin, tmp, original):
+    (target/'qa-table-focus.html').write_text(table_fixture_html(original), encoding='utf-8')
+    proc = subprocess.run([browser,'--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
+        '--disable-background-networking','--no-first-run','--no-default-browser-check',
+        f'--user-data-dir={tmp}/profile-table','--window-size=390,900','--force-device-scale-factor=1',
+        '--virtual-time-budget=12000','--dump-dom',origin+'qa-table-focus.html'],
+        capture_output=True,text=True,timeout=60)
+    if proc.returncode or 'data-table-qa="PASS"' not in proc.stdout:
+        err=re.search(r'data-table-qa-error="([^"]*)"',proc.stdout)
+        raise AssertionError(f'Table browser QA: {err.group(1) if err else proc.stderr[-1200:] or proc.stdout[-1000:]}')
+    print('PASS: isolated table focus/geometry, named overflow, generic hidden fallback, HTTP display-only')

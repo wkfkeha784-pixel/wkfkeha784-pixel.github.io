@@ -100,10 +100,12 @@ Private WAS에서 패키지 다운로드가 실패했다는 가상의 상황을 
 
 Linux 서버에서 읽기 전용으로 확인할 수 있는 명령어 예시는 다음과 같다.
 
-    ip addr
-    ip route
-    getent hosts example.com
-    curl -I --connect-timeout 5 https://example.com
+```bash
+ip addr
+ip route
+getent hosts example.com
+curl -I --connect-timeout 5 https://example.com
+```
 
 명령은 설명용이며 실행 결과를 수집한 실습 기록은 아니다. curl의 HTTP 상태, DNS 오류, 연결 시간 초과를 구분하면 장애 범위를 좁힐 수 있다. 네트워크 개방이나 라우팅 변경은 원인 확인 후 수행한다.
 

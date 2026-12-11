@@ -1,4 +1,4 @@
-{{ define "main" }}{{ $posts := where site.RegularPages "Section" "posts" }}{{ $pager := .Paginate $posts.ByDate.Reverse }}{{ $compact := eq $pager.PageNumber 1 }}{{ if $compact }}
+{{ define "main" }}{{ $posts := where site.RegularPages "Section" "posts" }}{{ $pager := .Paginator }}{{ $compact := eq $pager.PageNumber 1 }}{{ if $compact }}
 <div class="home-intro">
   <h1>클라우드 인프라와 시스템 운영</h1>
   <p class="home-description">Linux, 네트워크, 클라우드 인프라를 공부하며 실습 과정과 문제 해결을 기록합니다. 가끔 영화, 게임, 소설 이야기도 씁니다.</p>
