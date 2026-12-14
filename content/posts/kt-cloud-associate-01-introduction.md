@@ -42,7 +42,20 @@ kt cloud PLATFORM(KCP)을 공부하면서 이전에 배운 CloudStack·OpenStack
 | OpenStack | 컴퓨팅·네트워크·스토리지 서비스 기반의 인프라 구성 |
 | Kubernetes | 컨테이너 애플리케이션의 배치와 운영 자동화 |
 
-이름이 비슷한 서비스라도 공급자에 따라 네트워크 모델, 권한 체계, 한도와 제공 리전이 다르다. 출시 이력과 현재 제공 기능은 해당 플랫폼의 매뉴얼에서 확인한다.
+T-301 202612판에서는 kt cloud 플랫폼의 세대를 다음과 같이 구분한다.
+
+| 플랫폼 | 시작 연도(교재 기준) | 기반 및 구분 |
+| --- | --- | --- |
+| G1 | 2011년 | CloudStack 기반 Classic |
+| G2 | 2017년 | CloudStack 기반 Classic |
+| D1 | 2020년 | OpenStack 기반 Classic |
+| KCP | 2026년 | Kubernetes와 표준 OpenStack 기반 차세대 플랫폼 |
+
+D1과 KCP는 모두 OpenStack 기술을 활용하지만 같은 플랫폼은 아니다. KCP는 오픈소스 기술과 Cloud Native(클라우드 환경에 맞춘 애플리케이션·인프라 운영 방식)를 기반으로 한다. 교재의 구성도에서는 물리 서버 위의 Kubernetes와 OpenStack 자원 관리 기능, 이를 이용하는 클라우드 서비스를 구분한다.
+
+교재는 2026년 6월 공공 클라우드의 서울·경북 리전에 KCP를 우선 적용하고, 민간 클라우드는 2027년 상반기 개설 예정이라고 설명한다. 상품 분류표(36페이지)는 L4·L7 Load Balancer와 GPU Server를 제공 중으로, Direct Connect·Transit GW·DBaaS for PostgreSQL 등을 2027년 1분기 출시 예정으로 표시한다. 반면 2026년 9월 15일자 공공 조직 구조 매뉴얼에는 L7 Load Balancer와 GPU 서버가 당시 하반기 출시 예정으로 표시돼 있다.
+
+이름이 비슷한 서비스라도 플랫폼에 따라 네트워크 모델, 권한 체계, 한도와 제공 리전이 다르다. 위 출시 상태는 문서 시점별 설명이며, 실제 구성에서는 해당 플랫폼의 상품 문서와 제공 리전을 확인한다.
 
 ## 3. Region과 AZ
 
@@ -55,6 +68,10 @@ Region(리전)은 지리적 서비스 영역이고 AZ(Availability Zone, 가용 
 | HA(High Availability, 고가용성) | 장애 영역 분리, 정상 대상 분산 |
 | DR(Disaster Recovery, 재해복구) | 다른 지역의 복구 자원, 데이터 복제 및 전환 절차 |
 
+KCP의 공공 리전 구성을 예로 들면, 202612판 교재는 서울 리전의 목동·용산 두 주요 AZ를 활용한 Multi-AZ와 서울·경북(예천) 간 데이터 복제 및 서비스 전환을 통한 Multi-Region DR을 설명한다. kt cloud의 2026년 7월 공식 기술 블로그에서도 서울의 두 주요 AZ와 이를 보완하는 Satellite Zone(보조 영역)을 구분한다.
+
+2026년 10월 12일자 KCP 서브넷 매뉴얼은 서울 리전의 서브넷이 두 AZ에 걸쳐 구성되고, 경북 리전에서는 단일 AZ에 구성된다고 설명한다. AWS의 AZ별 서브넷 모델을 그대로 대입하지 않고 상품별 장애 영역과 실제 배치 조건을 확인해야 한다.
+
 자원을 두 곳에 배치하는 것만으로 장애 전환이나 데이터 복구가 완성되지 않는다. 복구 시간 목표(RTO)와 허용 가능한 데이터 손실 범위(RPO)를 정하고 복구 경로를 시험해야 한다.
 
 ## 4. AI Foundry와 RAG
@@ -65,10 +82,14 @@ RAG(Retrieval-Augmented Generation, 검색 증강 생성)는 질문과 관련된
 
 문서를 읽을 수 있는 형태로 추출하고 작은 조각으로 나눈 뒤 Embedding(임베딩)을 통해 숫자 벡터로 표현한다. 질문도 벡터화하면 의미가 유사한 문서 조각을 검색할 수 있다. 검색 결과를 LLM에 전달해 답변을 만들되, 검색 품질과 답변의 사실성은 별도로 검증한다.
 
-| 구성 | 역할 |
-| --- | --- |
-| RAG Suite | 문서 처리, 임베딩 및 텍스트 생성 API 활용 |
-| Vector DB | 벡터 저장 및 유사도 검색 |
+| 구성 | 역할 | T-301 교재의 서비스·과금 구분 |
+| --- | --- | --- |
+| RAG Suite | 문서 처리, 임베딩 및 텍스트 생성 API 활용 | SaaS/API, 사용량 기준(문서 처리 페이지 수, 임베딩·LLM 토큰 수) |
+| Vector DB | 벡터 저장 및 유사도 검색 | 관리형 PaaS, 할당 리소스 기준(vCPU·메모리·스토리지) |
+
+AI Foundry 구성 전체는 문서 처리, 검색, 모델 호출 등 RAG 구현에 필요한 백엔드 기능을 제공한다. 구성 전체를 플랫폼 수준에서 설명하는 것과 개별 상품의 제공 방식·과금 단위를 구분한다.
+
+공공 RAG Suite 상품 개요(2026년 10월 2일자)와 Vector DB 상품 개요(2026년 3월 12일자)는 DX-G 플랫폼의 이용 범위를 안내한다. 이는 교재의 세대·리전 그림에서 D1에 해당하는 천안 존이다. KCP 상품 분류표의 AI API 표기만으로 KCP의 모든 리전에서 RAG Suite와 Vector DB를 동일하게 사용할 수 있다고 판단하지 않는다. 구체적인 상품 제공 범위와 최신 요금은 각 상품의 문서를 확인한다.
 
 예를 들어 장애 대응 매뉴얼을 기반으로 내부 질의응답 서비스를 만들 때 문서의 접근 권한, 최신 버전, 출처 표시가 중요하다. 검색 결과에 접근할 권한이 없는 문서가 포함되지 않도록 설계해야 한다.
 
@@ -76,8 +97,11 @@ RAG(Retrieval-Augmented Generation, 검색 증강 생성)는 질문과 관련된
 
 - [NIST SP 800-145](https://csrc.nist.gov/pubs/sp/800/145/final)
 - [kt cloud PLATFORM 공공 매뉴얼](https://manual.cloud.kt.com/g/kcp)
+- [KCP 조직 구조](https://manual.cloud.kt.com/g/kcp/management-organization-structure)
+- [KCP 서브넷 관리](https://manual.cloud.kt.com/g/kcp/networking-subnet)
+- [kt cloud PLATFORM 공공 클라우드 소개(공식 기술 블로그, 2026년 7월)](https://tech.ktcloud.com/entry/2026-07-ktcloud-cloud-platform)
 - [RAG Suite 소개](https://manual.cloud.kt.com/g/ragsuite-intro)
 - [Vector DB 소개](https://manual.cloud.kt.com/g/vectordb-intro)
 - [kt cloud 교육 플랫폼](https://edu.cloud.kt.com/)
 
-학습일 2026.12.02, 공개 자료 확인일 2026.12.04.
+학습일 2026.12.02, 공개 자료 확인일 2026.12.04, 기술 보완 확인일 2026.12.14.
