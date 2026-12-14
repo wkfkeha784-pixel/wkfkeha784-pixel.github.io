@@ -218,12 +218,33 @@ def table_fixture_html(original, probe=True):
 
 def run_table_probe(browser, target, origin, tmp, original):
     (target/'qa-table-focus.html').write_text(table_fixture_html(original), encoding='utf-8')
-    proc = subprocess.run([browser,'--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
-        '--disable-background-networking','--no-first-run','--no-default-browser-check',
-        f'--user-data-dir={tmp}/profile-table','--window-size=390,900','--force-device-scale-factor=1',
-        '--virtual-time-budget=12000','--dump-dom',origin+'qa-table-focus.html'],
-        capture_output=True,text=True,timeout=60)
-    if proc.returncode or 'data-table-qa="PASS"' not in proc.stdout:
-        err=re.search(r'data-table-qa-error="([^"]*)"',proc.stdout)
-        raise AssertionError(f'Table browser QA: {err.group(1) if err else proc.stderr[-1200:] or proc.stdout[-1000:]}')
+    helper = Path(__file__).with_name('table_probe.cjs')
+    flags = ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
+             '--disable-background-networking', '--no-first-run', '--no-default-browser-check',
+             '--window-size=390,900', '--force-device-scale-factor=1',
+             '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0']
+    try:
+        with TemporaryDirectory(dir=tmp, prefix='table-') as profile:
+            with subprocess.Popen([browser, *flags, '--user-data-dir='+profile, 'about:blank'],
+                                  stdout=subprocess.DEVNULL) as chrome:
+                try:
+                    result = subprocess.run(
+                        ['node', str(helper), profile, origin+'qa-table-focus.html'],
+                        capture_output=True, text=True, encoding='utf-8', timeout=30)
+                    # Let Chrome finish flushing the profile even on a failed assertion.
+                    try:
+                        chrome.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        if not result.returncode:
+                            raise
+                    if result.returncode or result.stdout.strip() != 'PASS':
+                        raise AssertionError('Table browser QA: ' + (result.stderr.strip() or 'BROWSER_ERROR'))
+                    if chrome.returncode != 0:
+                        raise AssertionError(f'Table browser QA: BROWSER_ERROR Chrome exit {chrome.returncode}')
+                finally:
+                    if chrome.poll() is None:
+                        chrome.kill()
+                        chrome.wait()
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise AssertionError(f'Table browser QA: BROWSER_ERROR {exc}') from exc
     print('PASS: isolated table focus/geometry, named overflow, generic hidden fallback, HTTP display-only')
