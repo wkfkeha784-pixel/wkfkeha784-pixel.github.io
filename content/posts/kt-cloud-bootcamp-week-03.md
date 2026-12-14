@@ -48,4 +48,4 @@ tags: ["KT Cloud Bootcamp", "Linux", "AWS", "Storage", "Virtualization", "OpenSt
 - RAID·스토리지 클러스터, Ceph·GlusterFS 개념
 - RPM·DNF, tar·cron 및 Shell Script 자동화
 
-이번 주는 공유 저장소에서 시작해 가상 머신의 실행 위치와 네트워크를 다루고, 반복되는 운영 작업을 자동화하는 흐름으로 이어졌다. 일별 상세 기록은 원본 학습자료를 바탕으로 모두 연결했다.
+이번 주는 공유 저장소에서 시작해 가상 머신의 실행 위치와 네트워크를 다루고, 반복되는 운영 작업을 자동화하는 흐름으로 이어졌다.

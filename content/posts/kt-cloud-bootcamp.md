@@ -25,9 +25,9 @@ tags: ["KT Cloud Bootcamp"]
 | 05.18~05.22 | [ACL, VLAN, HSRP, Linux 계정·권한, AWS VPC·EC2](../kt-cloud-bootcamp-week-02/) |
 | 05.26~05.29 | [NFS, DNS, KVM, VM Migration, OpenStack 네트워크, OVS](../kt-cloud-bootcamp-week-03/) |
 | 06.01~06.05 | [Bash, Ansible, HAProxy, AWS 자동화, Docker 기초](../kt-cloud-bootcamp-week-04/) |
-| 06.08~06.12 | [Dockerfile, Compose, Swarm, OpenStack 구축 및 자원 관리](../kt-cloud-bootcamp-week-05/) |
+| 06.08~06.12 | [Dockerfile, Compose, Swarm, OpenStack 구축 시도 및 자원 관리](../kt-cloud-bootcamp-week-05/) |
 | 06.15~06.19 | [OpenStack LB/DNS, GitLab CI/CD, Swarm 배포, Registry](../kt-cloud-bootcamp-week-06/) |
-| 06.23~06.26 | [Git/GitHub 협업, Elasticsearch, Kibana](../kt-cloud-bootcamp-week-07/) |
+| 06.23~06.26 | [Git/GitHub 협업, Elasticsearch·Kibana, 한글 분석 및 검색 쿼리](../kt-cloud-bootcamp-week-07/) |
 | 06.29~07.03 | Elasticsearch 집계, Kibana, Logstash, Beats |
 
 ### 7~8월
@@ -55,7 +55,7 @@ tags: ["KT Cloud Bootcamp"]
 | 10.19~10.23 | Python 기초, 함수, 예외 처리, 객체지향 |
 | 10.26~10.28 | Python·Kubeflow·MLOps 보충학습 |
 
-10월 26~28일은 수업에 참석하지 못해 제공된 자료를 참고해 정리한 기록이다. 직접 실습한 내용과 예제에서 공부한 내용은 개별 글에서 구분한다. 날짜별 세부 기록이 없는 구간은 임의로 채우지 않는다.
+10월 26~28일은 수업에 참석하지 못해 제공된 자료로 보충학습했다.
 
 ## 프로젝트
 
@@ -98,4 +98,4 @@ OpenStack과 Kubernetes를 기반으로 수강신청 트래픽 폭주에 대응�
 
 ## 관련 기술 기록
 
-수업이나 프로젝트에서 다뤘던 기술 중 추가로 정리할 내용은 개별 글로 작성한다. 학습 기록과 실제 작업 결과를 구분하고, 관련 글이 발행되면 이 목차에서 연결할 예정이다.
+기술별 학습 내용은 위 주차별 수업 및 실습 기록에서 확인할 수 있다.

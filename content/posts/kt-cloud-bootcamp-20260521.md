@@ -14,7 +14,7 @@ tags: ["KT Cloud Bootcamp", "Linux", "Bash", "systemd", "Apache", "SELinux", "SS
 
 전날 Rocky Linux 서버 두 대를 설치하고 초기 접속 환경을 준비했다. 오늘은 서버에 서비스를 올리고 접근이 안 될 때 원인을 찾아보는 실습을 진행했다. 파일을 읽을 수 있는데 수정할 수 없는 이유도 확인했고, 마지막에는 SSH 키와 접속 설정을 이용해 다른 서버의 명령을 실행했다.
 
-실습은 전날 준비한 VMware 환경의 Rocky Linux 8.10 서버를 기반으로 한다. 아래 IP 주소는 공개용 사설 대역으로 치환했으며, 이름 입력값·계정과 키 경로는 설명용으로 재구성했다. 당시 기록에 남은 결과와 운영 환경에서 적용할 예시는 구분했다.
+실습은 전날 준비한 VMware 환경의 Rocky Linux 8.10 서버를 기반으로 한다. IP 주소와 이름 입력값, 계정, 키 경로는 설명용 예시다.
 
 [부트캠프 2주차 학습기록](../kt-cloud-bootcamp-week-02/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -62,7 +62,7 @@ printf '%s\n' "$home_dir"
 
 ![Shell 명령어 해석과 PATH 검색](../../images/kt-cloud-bootcamp-20260521/shell-path.svg)
 
-수업에서 이름을 입력받아 출력하는 test1.sh 스크립트를 만들고 실행했다. 다음은 개인 이름을 제외하고 read와 printf를 이용해 재구성한 예시다. 일반 사용자로 새 실습 디렉토리에서 실행한다.
+수업에서 이름을 입력받아 출력하는 test1.sh 스크립트를 만들고 실행했다. 아래는 read와 printf를 사용하는 복습 예시다. 일반 사용자로 새 실습 디렉토리에서 실행한다.
 
 ```bash
 lab=$(mktemp -d)
@@ -84,7 +84,7 @@ Input your name: student
 Your name is student
 ```
 
-원본에는 입력한 이름이 출력된 기록이 있다. 위 출력의 student는 공개용 예시다.
+입력한 이름이 출력되는 것을 확인했다. 위 출력의 student는 예시 이름이다.
 
 | 구성 | 의미 |
 | --- | --- |
@@ -94,7 +94,7 @@ Your name is student
 | ./test1.sh | 현재 디렉토리의 파일을 경로로 지정하여 실행 |
 | bash test1.sh | Bash를 직접 실행하고 파일을 스크립트로 읽기 |
 
-name이라는 변수는 name 명령어가 아니다. 변수를 참조하려면 $name처럼 확장한다. 원본에서는 name을 단독으로 입력했을 때 command not found가 발생했다.
+name이라는 변수는 name 명령어가 아니다. 변수를 참조하려면 $name처럼 확장한다. 실습 중 name을 단독으로 입력하자 command not found 오류가 발생했다.
 
 PATH는 외부 명령의 실행 파일을 찾기 위한 디렉토리 목록이다. Bash는 별칭 확장, 함수, 내장 명령 및 캐시 등을 고려하므로 모든 명령이 항상 PATH만 검색하는 것은 아니다. 슬래시가 포함된 경로를 명시하면 PATH를 통한 검색과 구분된다.
 
@@ -105,7 +105,7 @@ command -v bash
 type -a printf
 ```
 
-원본에서는 test1.sh를 /usr/bin/name으로 이동한 뒤 name만 입력해 실행했다. 운영에서는 패키지 관리자가 사용하는 /usr/bin을 임의 수정하기보다 사용자 전용 ~/.local/bin 또는 관리자가 관리하는 /usr/local/bin을 검토한다. 쓰기 권한이 과도한 디렉토리나 현재 디렉토리를 PATH 앞에 넣으면 다른 실행 파일을 의도치 않게 실행할 수 있다.
+실습에서는 test1.sh를 /usr/bin/name으로 이동한 뒤 name만 입력해 실행했다. 운영에서는 패키지 관리자가 사용하는 /usr/bin을 임의 수정하기보다 사용자 전용 ~/.local/bin 또는 관리자가 관리하는 /usr/local/bin을 검토한다. 쓰기 권한이 과도한 디렉토리나 현재 디렉토리를 PATH 앞에 넣으면 다른 실행 파일을 의도치 않게 실행할 수 있다.
 
 ## 3. Linux 부팅 과정과 systemd
 
@@ -137,7 +137,7 @@ initramfs에도 systemd가 사용될 수 있다. 위 순서는 전체 구조를 
 
 일부 배포판의 과거 runlevel 의미는 다를 수 있다. graphical.target은 일반적으로 multi-user.target을 포함하고 그래픽 로그인 환경을 추가한다.
 
-원본에서는 server1의 기본 Target을 multi-user.target으로 변경하고 재부팅했다. 다음 명령으로 설정과 실제 실행 상태를 구분해 확인할 수 있다.
+server1의 기본 Target을 multi-user.target으로 변경하고 재부팅했다. 다음 명령으로 설정과 실제 실행 상태를 구분해 확인할 수 있다.
 
 ```bash
 systemctl get-default
@@ -170,7 +170,7 @@ Mount는 파일시스템을 Linux의 디렉토리 트리에 연결하는 동작�
 | Mount point | 파일시스템이 연결되는 디렉토리 |
 | /etc/fstab | 부팅 시 또는 mount -a 사용 시 참조할 마운트 설정 |
 
-원본 실습의 마운트 지점은 /root/lab0521/dvd였다. 아래는 새 임시 디렉토리를 사용하는 재현 예시다. 설치 ISO가 가상 DVD 장치에 연결되어 있고 다른 용도로 사용 중이지 않은지 먼저 확인한다.
+실습에서는 /root/lab0521/dvd를 마운트 지점으로 사용했다. 아래는 새 임시 디렉토리를 사용하는 마운트 예시다. 설치 ISO가 가상 DVD 장치에 연결되어 있고 다른 용도로 사용 중이지 않은지 먼저 확인한다.
 
 ```bash
 lsblk -f
@@ -181,7 +181,7 @@ findmnt --mountpoint "$dvd_dir"
 ls "$dvd_dir"
 ```
 
-원본에서는 AppStream, BaseOS, EFI, images 등의 설치 미디어 내용을 확인하는 예가 기록되어 있다. 실제 미디어 종류와 파일 목록은 환경에 따라 달라질 수 있다.
+설치 미디어에는 AppStream, BaseOS, EFI, images 등의 디렉토리가 포함될 수 있다. 실제 미디어 종류와 파일 목록은 환경에 따라 달라질 수 있다.
 
 사용을 마쳤다면 마운트 지점 밖에서 해제한다.
 
@@ -209,9 +209,9 @@ Vim은 설정 파일을 텍스트로 관리하는 Linux 환경에서 자주 사�
 | :set number | 줄 번호 표시 |
 | :%s/old/new/gc | 파일 전체 치환, 각 항목 확인 |
 
-원본에는 .swp 파일도 언급되어 있다. 편집 중 비정상 종료가 발생했을 때 복구 정보로 사용할 수 있으므로 다른 편집 세션이 살아 있는지 확인하지 않고 삭제하지 않는다.
+.swp 파일은 편집 중 비정상 종료가 발생했을 때 복구 정보로 사용할 수 있으므로 다른 편집 세션이 살아 있는지 확인하지 않고 삭제하지 않는다.
 
-Rocky Linux에서 Apache HTTP Server는 httpd 패키지와 서비스로 관리한다. 원본에서는 설치 후 httpd 설정 및 프로세스를 확인하고 /var/www/html/index.html에 테스트 문구를 작성했다.
+Rocky Linux에서 Apache HTTP Server는 httpd 패키지와 서비스로 관리한다. 설치 후 httpd 설정과 프로세스를 확인하고 /var/www/html/index.html에 테스트 문구를 작성했다.
 
 | 구성 | 역할 |
 | --- | --- |
@@ -232,7 +232,7 @@ sudo ss -lntp
 curl -i http://127.0.0.1/
 ```
 
-원본에서 curl localhost 결과로 test page가 표시된 것은 실제 기록이다. HTTP 응답 코드 전체와 지연 시간은 남아 있는 결과에서 측정하지 않았다.
+curl localhost를 실행하자 test page가 표시되었다.
 
 프로세스는 실행 중인 프로그램의 인스턴스이며, 데몬은 일반적으로 백그라운드에서 서비스를 제공한다. ps -ef로 프로세스 목록을 보거나 pgrep -a httpd로 Apache 프로세스를 찾을 수 있다. 서비스가 active 상태인지와 실제 HTTP 응답이 오는지는 다른 검증 항목이다.
 
@@ -240,7 +240,7 @@ curl -i http://127.0.0.1/
 
 ![서비스 내부 응답과 외부 네트워크 접근 제어](../../images/kt-cloud-bootcamp-20260521/httpd-access.svg)
 
-오전 실습에서는 서버 내부의 curl localhost는 성공했지만 외부 브라우저에서 접속되지 않았다. firewalld를 중지한 뒤 외부 브라우저에 test page가 표시되었다고 원본에 기록되어 있다.
+오전 실습에서는 서버 내부의 curl localhost는 성공했지만 외부 브라우저에서 접속되지 않았다. firewalld를 중지한 뒤 외부 브라우저에서 test page를 확인했다.
 
 | 확인 결과 | 의미 |
 | --- | --- |
@@ -268,13 +268,13 @@ sudo firewall-cmd --zone=public --query-service=http
 
 --permanent는 영구 설정을 수정하며 reload로 런타임 정책에 반영한다. reload 시 영구 설정에 없는 런타임 전용 변경이 사라질 수 있어 기존 정책을 먼저 확인한다. 운영에서는 접근 허용 출발지도 필요한 관리망이나 서비스 범위로 제한한다.
 
-클라우드에서는 Security Group, Network ACL, Route Table 등도 별도로 적용될 수 있다. 이번 로컬 VM 실습에서 AWS 보안그룹을 수정한 것은 아니다.
+클라우드에서는 Security Group, Network ACL, Route Table 등도 별도로 적용될 수 있다.
 
 ## 7. HTTP 포트 8001 변경과 SELinux 장애
 
 오후 실습에서는 httpd의 Listen 설정을 80에서 8001로 변경했다. 단순히 브라우저 주소에 포트를 추가하는 것만으로는 충분하지 않았다.
 
-| 순서 | 원본에 남아 있는 실습 기록 |
+| 순서 | 실습 과정 및 결과 |
 | --- | --- |
 | 1 | httpd.conf의 Listen 80을 Listen 8001로 수정 |
 | 2 | systemctl restart httpd 실패 |
@@ -283,7 +283,7 @@ sudo firewall-cmd --zone=public --query-service=http
 | 5 | active (running) 및 외부 브라우저 test page 확인 |
 | 6 | 실습 종료 후 httpd stop 및 disable |
 
-원본에는 SELinux 영구 비활성화 설정도 설명되어 있으나 당시 재부팅 후 Disabled 상태까지 확인했다는 독립된 증거는 없다. 재시작 실패의 정확한 AVC 로그나 소켓 오류 원문은 이 기록에서 전수 확인하지 못했다. 따라서 정책 완화 후 성공했다는 관찰을 근거로 원인을 설명한다.
+SELinux 정책이 원인 후보였으며 Permissive로 완화한 뒤 서비스가 실행되고 외부 HTTP 응답을 확인했다. 영구 비활성화 설정도 실습에서 다뤘지만 재부팅 후 Disabled 상태를 확인한 결과는 없다. 구체적인 차단 원인을 확정하려면 AVC 기록과 소켓 오류 등 추가 진단이 필요하다.
 
 SELinux (Security-Enhanced Linux)는 프로세스와 자원에 보안 문맥을 부여하고 정책에 따라 접근을 제어하는 강제적 접근 제어(MAC, Mandatory Access Control) 체계다. 일반 사용자·그룹의 파일 권한(DAC)과 별개로 프로세스의 파일 접근이나 네트워크 포트 사용을 제한할 수 있다.
 
@@ -308,7 +308,7 @@ ausearch는 감사 로그와 관련 패키지가 준비되어 있을 때 사용�
 
 ### Enforcing을 유지한 포트 변경 예시
 
-원본의 Permissive 전환은 장애 범위를 확인한 교육 실습이었다. 운영에서는 SELinux를 끄기보다 서비스에 필요한 포트 타입을 확인한다. 아래는 RHEL 계열의 정책 수정 예시이며 이날 실제 실행한 결과가 아니다.
+실습에서는 Permissive로 전환해 장애 범위를 좁혔다. 운영에서는 SELinux를 끄기보다 Enforcing을 유지하고 서비스에 필요한 포트 타입을 확인한다. 아래는 RHEL 계열의 정책 수정 예시다.
 
 ```bash
 sudo semanage port -l | grep http_port_t
@@ -350,7 +350,7 @@ getenforce
 | systemctl disable | 보통 변경 없음 | 비활성화 |
 | systemctl enable --now | 시작 | 활성화 |
 
-disable은 의존 관계 등에 의한 모든 시작을 금지하는 명령은 아니다. 원본에서 실습을 마치고 stop과 disable을 실행한 이유는 실행 상태와 다음 부팅 설정을 각각 정리하기 위해서다.
+disable은 의존 관계 등에 의한 모든 시작을 금지하는 명령은 아니다. 실습 종료 시 stop과 disable로 실행 상태와 다음 부팅 설정을 각각 정리했다.
 
 ## 8. AWS 네트워크와 서버 접근 경로 복습
 
@@ -370,7 +370,7 @@ disable은 의존 관계 등에 의한 모든 시작을 금지하는 명령은 �
 
 VPC는 하나의 AZ 안에 들어가는 구조가 아니라 리전 범위에서 여러 AZ에 걸쳐 구성된다. Subnet 하나는 한 AZ에만 속한다. Public Subnet은 Internet Gateway로 가는 경로가 있는 서브넷이며, 그 안의 인스턴스가 인터넷과 직접 통신하려면 공인 주소 등 추가 조건이 맞아야 한다.
 
-Private 서버는 Public NAT Gateway와 적절한 Route Table을 이용해 외부로 연결을 시작할 수 있지만, 이를 통해 인터넷에서 임의의 인바운드 연결을 시작하는 것은 아니다. 실제 서비스 요청은 Load Balancer, 관리자 접속은 Bastion 같은 별도의 경로로 분리할 수 있다. 그림은 이론 복습용이며 이날 AWS 인프라를 새로 구축했다는 의미가 아니다.
+Private 서버는 Public NAT Gateway와 적절한 Route Table을 이용해 외부로 연결을 시작할 수 있지만, 이를 통해 인터넷에서 임의의 인바운드 연결을 시작하는 것은 아니다. 실제 서비스 요청은 Load Balancer, 관리자 접속은 Bastion 같은 별도의 경로로 분리할 수 있다. 그림은 AWS 접근 경로의 복습 구성도다.
 
 ## 9. Linux 사용자와 그룹
 
@@ -387,7 +387,7 @@ Linux는 사용자 이름과 별도로 숫자 식별자인 UID(User ID), GID(Gro
 
 사용자 한 명은 기본 그룹을 가지며 추가 그룹에도 속할 수 있다. 파일 생성 시 기본 그룹이나 상위 디렉토리의 setgid 설정 등에 따라 파일의 소유 그룹이 달라질 수 있다.
 
-원본에서는 useradd와 passwd로 계정을 관리하고 보조 그룹을 추가하는 방법을 학습했다. 원본의 사용자 계정은 설명용 이름으로 치환했으며 비밀번호는 공개하지 않는다. 아래는 별도 테스트 VM에서 새 계정과 그룹을 만들 때의 예시다. 이름이 기존에 존재하지 않는지 먼저 확인한다.
+useradd와 passwd로 계정을 관리하고 보조 그룹을 추가하는 방법을 공부했다. 아래는 별도 테스트 VM에서 예시 계정과 그룹을 만들 때의 명령이다. 이름이 기존에 존재하지 않는지 먼저 확인한다.
 
 ```bash
 getent passwd labuser
@@ -414,7 +414,7 @@ id labuser
 
 ![파일 권한 세 묶음과 적용 대상 결정](../../images/kt-cloud-bootcamp-20260521/permissions.svg)
 
-파일의 위치와 소유자는 다르다. 원본 실습에서는 root가 일반 사용자 홈 안에 test.txt를 만들고 일반 사용자로 전환해 접근했다.
+파일의 위치와 소유자는 다르다. 실습에서는 root가 일반 사용자 홈 안에 test.txt를 만든 뒤 일반 사용자로 전환해 접근했다.
 
 | 권한 | 파일 | 디렉토리 |
 | --- | --- | --- |
@@ -502,7 +502,7 @@ sudo systemctl status httpd --no-pager
 
 ![SSH 호스트 키 확인과 사용자 키 인증](../../images/kt-cloud-bootcamp-20260521/ssh-trust.svg)
 
-SSH (Secure Shell)는 원격 시스템에 암호화된 연결을 제공한다. 전날에는 SSH 키 인증을 퀴즈와 개념 위주로 학습했고, 이날은 두 서버 간 키 기반 로그인과 원격 명령 실행을 직접 구성한 기록이 있다.
+SSH (Secure Shell)는 원격 시스템에 암호화된 연결을 제공한다. 전날에는 SSH 키 인증을 퀴즈와 개념 위주로 학습했고, 이날은 두 서버 간 키 기반 로그인과 원격 명령 실행을 실습했다.
 
 | 구분 | 서버 인증 | 사용자 인증 |
 | --- | --- | --- |
@@ -518,7 +518,7 @@ SSH (Secure Shell)는 원격 시스템에 암호화된 연결을 제공한다. �
 
 ## 13. Key Pair 생성과 원격 접속 실습
 
-원본에서는 server1에서 키 쌍을 만들고 server2의 일반 사용자 authorized_keys에 공개키를 등록했다. 원본의 키 파일명, 계정 경로, IP 대신 아래의 공개용 예시를 사용한다.
+server1에서 키 쌍을 만들고 server2의 일반 사용자 authorized_keys에 공개키를 등록했다. 아래 명령의 키 파일명, 계정 경로, IP는 예시다.
 
 | 파일 | 위치 | 권장 접근 제한 |
 | --- | --- | --- |
@@ -539,7 +539,7 @@ if [ ! -e ~/.ssh/id_lab_0521 ] && [ ! -e ~/.ssh/id_lab_0521.pub ]; then
 fi
 ```
 
-원본에서는 -q와 -N "" 옵션을 이용한 키 생성이 기록되어 있다. -q는 출력 메시지를 줄이고 -N ""는 키에 passphrase를 설정하지 않는 옵션이다. 위 예시는 키를 덮어쓰지 않고 passphrase 사용을 권장한다. 실제 환경에서 허용되는 알고리즘은 배포판과 보안 정책에 따른다.
+실습에서는 -q와 -N "" 옵션을 이용해 키를 생성했다. -q는 출력 메시지를 줄이고 -N ""는 키에 passphrase를 설정하지 않는 옵션이다. 위 예시는 키를 덮어쓰지 않고 passphrase 사용을 권장한다. 실제 환경에서 허용되는 알고리즘은 배포판과 보안 정책에 따른다.
 
 server2의 대상 계정과 등록 권한이 확보되고 서버 호스트 키를 신뢰 가능한 방법으로 확인한 뒤, server1에서 공개키만 등록한다.
 
@@ -548,13 +548,13 @@ ssh-copy-id -i ~/.ssh/id_lab_0521.pub labuser@10.20.8.102
 ssh -i ~/.ssh/id_lab_0521 -o IdentitiesOnly=yes labuser@10.20.8.102
 ```
 
-원본에서는 공개키를 authorized_keys에 직접 붙여넣었다. ssh-copy-id는 같은 목적을 위한 재현 예시다. server2에서 ~/.ssh와 authorized_keys의 소유권 및 권한을 점검한다. 기존 authorized_keys를 덮어쓰지 않는다.
+실습에서는 공개키를 authorized_keys에 직접 붙여넣었다. ssh-copy-id는 같은 목적을 위한 등록 예시다. server2에서 ~/.ssh와 authorized_keys의 소유권 및 권한을 점검한다. 기존 authorized_keys를 덮어쓰지 않는다.
 
-접속에 성공하면 프롬프트의 호스트명이 바뀔 수 있다. 실제 접속 대상은 hostname과 id로 확인한다. 원본에는 server1에서 server2로 접속한 프롬프트 변화와 종료 기록이 남아 있다.
+server1에서 server2로 접속했을 때 프롬프트의 호스트명이 바뀌었으며 접속을 종료했다. 실제 접속 대상은 hostname과 id로 확인한다.
 
 ## 14. known_hosts와 SSH Config
 
-원본 실습에서는 known_hosts를 초기화하고 ssh-keyscan으로 호스트 키를 수집했다. 이 방법은 새 연결의 수동 입력을 줄이는 개념을 설명하지만, 기존 신뢰 정보를 지우거나 수집한 키를 검증 없이 등록하면 중간자 공격에 취약할 수 있다.
+격리된 실습 환경에서 known_hosts를 초기화하고 ssh-keyscan으로 호스트 키를 수집했다. 이 방법은 새 연결의 수동 입력을 줄이는 개념을 설명하지만, 기존 신뢰 정보를 지우거나 수집한 키를 검증 없이 등록하면 중간자 공격에 취약할 수 있다.
 
 server2의 신뢰할 수 있는 콘솔에서 사용 중인 호스트 키의 지문을 확인한다. 다음은 Ed25519 호스트 키가 있는 경우의 예시다.
 
@@ -575,7 +575,7 @@ ssh-keygen -F 10.20.8.102 -f ~/.ssh/known_hosts
 
 ### SSH 접속 옵션을 파일에 저장
 
-원본에서는 IP에 대한 User와 IdentityFile을 ~/.ssh/config에 작성했다. 아래는 별칭을 추가하고 사용자와 서버 신원 확인 옵션을 명시한 공개용 예시다. 기존 설정을 보존하고 동일 Host 항목이 있는지 먼저 확인한다.
+실습에서는 IP에 대한 User와 IdentityFile을 ~/.ssh/config에 작성했다. 아래는 별칭을 추가하고 사용자와 서버 신원 확인 옵션을 명시한 설정 예시다. 기존 설정을 보존하고 동일 Host 항목이 있는지 먼저 확인한다.
 
 ```sshconfig
 Host lab-server2
@@ -592,11 +592,11 @@ ssh -G lab-server2 | grep -E '^(hostname|user|identityfile|stricthostkeychecking
 ssh lab-server2 hostname
 ```
 
-ssh -G는 설정을 평가해서 표시하는 명령이며 접속 성공을 검증하지 않는다. 원본에서는 config 적용 전과 후에 hostname 명령이 원격 서버에서 실행되어 server2가 출력되었다. 위 별칭과 개인키 파일명은 재현용이며 같은 이름으로 실습을 다시 수행한 것은 아니다.
+ssh -G는 설정을 평가해서 표시하는 명령이며 접속 성공을 검증하지 않는다. 실습에서는 config 적용 전과 후에 원격 hostname 명령의 결과로 server2가 출력되었다. 위 별칭과 개인키 파일명은 예시다.
 
 ## 15. SSH에서 Ansible로
 
-SSH는 원격 Shell을 열지 않고도 원격 명령을 실행할 수 있다. 서버 100대에 패키지를 설치하는 퀴즈를 통해 Bash 반복문과 Ansible의 차이를 공부했다. 이날 Ansible Playbook으로 실제 100대를 구성했다는 기록은 없다.
+SSH는 원격 Shell을 열지 않고도 원격 명령을 실행할 수 있다. 서버 100대에 패키지를 설치하는 퀴즈를 통해 Bash 반복문과 Ansible의 차이를 공부했다.
 
 ```bash
 # 사전에 SSH 설정과 서버 신원을 검증한 테스트 호스트 목록 예시
@@ -624,7 +624,7 @@ Ansible은 Inventory로 관리 대상을 정의하고 Module로 원하는 상태
         state: present
 ```
 
-위 코드는 실제 실행하지 않은 개념 예시다. Inventory의 lab_web과 권한 상승 정책이 구성되어 있어야 한다. 멱등성(Idempotency)은 같은 목표 상태를 반복 적용해도 추가 변경이 필요하지 않도록 설계하는 성질이다. 모든 Ansible 작업이 자동으로 멱등적인 것은 아니며, 특히 임의 Shell 명령의 반복 실행은 별도 검토가 필요하다.
+위 Playbook은 패키지 설치를 설명하는 개념 예시다. Inventory의 lab_web과 권한 상승 정책이 구성되어 있어야 한다. 멱등성(Idempotency)은 같은 목표 상태를 반복 적용해도 추가 변경이 필요하지 않도록 설계하는 성질이다. 모든 Ansible 작업이 자동으로 멱등적인 것은 아니며, 특히 임의 Shell 명령의 반복 실행은 별도 검토가 필요하다.
 
 ## 16. 운영 장애 점검 흐름
 

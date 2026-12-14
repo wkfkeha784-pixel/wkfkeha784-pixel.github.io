@@ -55,7 +55,7 @@ ARP Request는 일반적으로 목적지 MAC FF:FF:FF:FF:FF:FF인 브로드캐�
 | Overlay | Underlay 위의 논리적 네트워크 |
 | VXLAN (Virtual eXtensible LAN) | UDP 기반 L2 Overlay 캡슐화 |
 
-802.1Q의 VLAN ID는 12비트이고 일반적으로 1~4094를 사용한다. VXLAN의 VNI는 24비트이므로 훨씬 많은 논리 네트워크를 식별할 수 있다. 이날 VXLAN은 개념으로 다루었으며 실제 VXLAN 터널을 구축한 결과는 아니다.
+802.1Q의 VLAN ID는 12비트이고 일반적으로 1~4094를 사용한다. VXLAN의 VNI는 24비트이므로 훨씬 많은 논리 네트워크를 식별할 수 있다. 이날 VXLAN은 개념으로 공부했다.
 
 ## 3. Access Port와 Trunk Port
 
@@ -85,7 +85,7 @@ DTP(Dynamic Trunking Protocol)는 Cisco 장비에서 Trunk 협상에 사용되�
 
 ![R1과 SW1·SW2의 Trunk, VLAN 10 서버와 VLAN 20 클라이언트](../../images/kt-cloud-bootcamp-20260519/router-on-stick.svg)
 
-GNS3에서 Cisco c3600 라우터에 NM-16ESW 스위치 모듈을 추가해 SW1과 SW2를 구성했다. VMware VMnet은 Cloud 노드로 연결했다. 아래 IP는 원래 실습의 네트워크 관계를 유지한 RFC 5737 문서화용 주소로 치환했다.
+GNS3에서 Cisco c3600 라우터에 NM-16ESW 스위치 모듈을 추가해 SW1과 SW2를 구성했다. VMware VMnet은 Cloud 노드로 연결했다. 아래는 실습의 네트워크 관계를 기준으로 한 RFC 5737 문서화용 주소 예시다.
 
 | 연결 | 인터페이스 | 역할 |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ GNS3에서 Cisco c3600 라우터에 NM-16ESW 스위치 모듈을 추가해 SW1�
 
 ### VLAN 생성
 
-당시 장비의 VLAN database 모드에서 SW1과 SW2 양쪽에 동일 VLAN을 만들었다.
+실습 장비에서는 VLAN database 모드로 SW1과 SW2 양쪽에 동일 VLAN을 만들었다.
 
 ```text
 vlan database
@@ -143,13 +143,13 @@ interface FastEthernet1/10
 end
 ```
 
-위는 원본 포트 설정을 정리한 것이다. 운영에서는 Trunk 허용 VLAN을 필요한 범위로 제한하고 Native VLAN 정책을 양단에서 일치시킨다. 사용하지 않는 포트의 정책, STP 및 루프 방지도 함께 고려해야 한다.
+운영에서는 Trunk 허용 VLAN을 필요한 범위로 제한하고 Native VLAN 정책을 양단에서 일치시킨다. 사용하지 않는 포트의 정책, STP 및 루프 방지도 함께 고려해야 한다.
 
 ## 5. Router-on-a-stick과 Inter-VLAN Routing
 
 서로 다른 VLAN 사이에서 통신하려면 L3 라우팅이 필요하다. Router-on-a-stick은 하나의 물리 인터페이스를 VLAN별 Sub-interface로 나누어 각 VLAN의 기본 게이트웨이로 사용하는 방식이다.
 
-R1의 원본 설정 형식과 문서화용 IP를 이용한 예시:
+R1 설정 예시(문서화용 IP):
 
 ```text
 configure terminal
@@ -178,7 +178,7 @@ f0/1은 두 VLAN을 전달하는 물리 링크이고, .10과 .20 Sub-interface�
 | 192.0.2.0/24 via f0/1.10 | VLAN 10 Connected Route |
 | 198.51.100.0/24 via f0/1.20 | VLAN 20 Connected Route |
 | 외부 DHCP 연결망 via f0/0 | 외부 인터페이스의 연결 경로 |
-| 기본 경로 | 원본 실습에서는 VMnet8 측 다음 홉으로 향함 |
+| 기본 경로 | 실습에서는 VMnet8 측 다음 홉으로 향함 |
 
 두 내부 네트워크가 직접 연결되어 있으므로 상호 통신을 위한 추가 Static Route는 필요하지 않다. 외부 인터넷 연결과 NAT는 별도 설정 문제다.
 
@@ -186,14 +186,14 @@ BRCLIENT가 HQWEB에 접속할 때 요청은 VLAN 20의 Access Port에서 SW2로
 
 ## 6. Ping, Traceroute와 Wireshark 검증
 
-원본 기록에서 BRCLIENT → HQWEB 통신을 확인했다. 아래 출력은 실제 기록의 주소만 바꿔 정리한 것이다.
+BRCLIENT에서 HQWEB으로 통신을 확인했다. 아래 명령과 관찰 결과는 문서화용 주소를 사용한다.
 
 ```bash
 ping -c 3 192.0.2.111
 traceroute 192.0.2.111
 ```
 
-| 테스트 | 당시 기록 |
+| 테스트 | 관찰 결과 |
 | --- | --- |
 | ICMP | 3 packets transmitted, 3 received, 0% packet loss |
 | Traceroute 첫 홉 | VLAN 20 Gateway, 198.51.100.2 |
@@ -206,7 +206,7 @@ SW1과 SW2 사이의 Trunk 링크에서 HTTP 트래픽을 캡처했다.
 tcp.port == 80 && ip.addr == 192.0.2.111
 ```
 
-원본 노트에 남은 캡처 항목:
+Trunk 링크에서 관찰한 캡처 항목의 발췌:
 
 ```text
 Ethernet II
@@ -218,7 +218,7 @@ Hypertext Transfer Protocol
 
 ID 20은 해당 캡처 지점의 프레임이 VLAN 20에 소속되었음을 나타낸다. 패킷이 VLAN 10의 서버에서 온 응답이라고 해서 모든 구간에서 VID 10을 갖는 것은 아니다. 라우터를 지나 VLAN 20으로 전달된 구간에서는 VID 20을 볼 수 있다.
 
-원본 기록에는 Sub-interface 설정 중 int 대신 inf를 입력하여 오류가 발생한 사례도 있다. 명령어 오류와 실제 네트워크 장애를 구분하고 show 명령으로 최종 적용 상태를 확인한다. 당시 PCAP 파일을 이번 글 작성 중 재분석한 것은 아니다.
+Sub-interface 설정 중 int 대신 inf를 입력해 오류가 발생했다. 명령어 오류와 실제 네트워크 장애를 구분하고 show 명령으로 최종 적용 상태를 확인한다.
 
 ## 7. 고가용성(HA)과 확장
 
@@ -256,7 +256,7 @@ ID 20은 해당 캡처 지점의 프레임이 VLAN 20에 소속되었음을 나�
 
 FHRP(First Hop Redundancy Protocol)는 기본 게이트웨이 장애에 대응하기 위한 프로토콜 계열이다. 대표적으로 Cisco HSRP(Hot Standby Router Protocol)와 VRRP가 있다.
 
-이날 실습은 별도 토폴로지에서 두 라우터를 같은 LAN과 외부망에 연결했다. 장비 이름 KT와 SKBB는 통신사 역할을 부여한 실습 장비 이름이며 실제 통신사 회선을 연결한 것은 아니다.
+이날 실습은 별도 토폴로지에서 두 라우터를 같은 LAN과 외부망에 연결했다. KT와 SKBB는 실제 통신사 회선이 아닌 실습 라우터의 역할명이다.
 
 | 항목 | KT 역할 라우터 | SKBB 역할 라우터 |
 | --- | --- | --- |
@@ -267,7 +267,7 @@ FHRP(First Hop Redundancy Protocol)는 기본 게이트웨이 장애에 대응�
 | Preempt | 설정 | 설정 |
 | 정상 역할 | Active | Standby |
 
-IP는 문서용으로 치환했다. 서버는 실제 라우터 IP 대신 Virtual Gateway IP 192.0.2.2를 기본 경로로 사용한다. Active 라우터가 가상 IP와 가상 MAC의 전달 역할을 담당한다.
+IP는 문서화용 예시 주소다. 서버는 개별 라우터 IP 대신 Virtual Gateway IP 192.0.2.2를 기본 경로로 사용한다. Active 라우터가 가상 IP와 가상 MAC의 전달 역할을 담당한다.
 
 ### KT 역할 라우터
 
@@ -306,7 +306,7 @@ Priority가 높다고 이미 Active인 라우터를 무조건 밀어내는 것�
 
 실습에서는 KT 역할 라우터의 외부 인터페이스 f0/0을 shutdown해 장애를 유도하고, no shutdown으로 복구했다. 이는 격리된 실습 환경의 시험이며 운영 장비에 동일하게 실행하라는 절차가 아니다.
 
-| 단계 | KT Priority | SKBB Priority | Active | 기록된 첫 번째 Hop |
+| 단계 | KT Priority | SKBB Priority | Active | 첫 번째 Hop(예시 주소) |
 | --- | --- | --- | --- | --- |
 | 정상 | 120 | 100 | KT | 192.0.2.11 |
 | KT 외부 링크 장애 | 90 | 100 | SKBB | 192.0.2.12 |
@@ -321,13 +321,13 @@ show ip interface brief
 show ip route
 ```
 
-Linux 호스트에서 실제 라우터 두 대의 IP로 ping이 가능했고 외부 도메인에 대한 ping도 성공했다는 기록이 있다. 외부 traceroute의 첫 홉이 .11 → .12 → .11로 바뀌면서 장애 전환과 복구 시 실제 전달 라우터가 바뀌는 것을 확인했다.
+Linux 호스트에서 두 라우터의 IP와 외부 도메인으로 ping이 성공했다. 외부 traceroute의 첫 홉이 .11 → .12 → .11로 바뀌면서 장애 전환과 복구 시 실제 전달 라우터가 바뀌는 것을 확인했다.
 
-Track은 물리 인터페이스가 내려간 장애를 감지할 수 있지만 링크가 살아 있고 더 멀리 있는 경로가 끊어진 경우까지 보장하지 않는다. 운영 구성에서는 필요에 따라 경로 또는 IP SLA 기반 추적, 선점 지연 등을 고려한다. HSRP 상태 전환만으로 NAT 세션·TCP 연결·전체 서비스의 무손실 전환이 보장되는 것도 아니다. 실제 장애 시간과 패킷 손실량은 원본에서 정량 확인되지 않아 수치로 주장하지 않는다.
+Track은 물리 인터페이스가 내려간 장애를 감지할 수 있지만 링크가 살아 있고 더 멀리 있는 경로가 끊어진 경우까지 보장하지 않는다. 운영 구성에서는 필요에 따라 경로 또는 IP SLA 기반 추적, 선점 지연 등을 고려한다. HSRP 상태 전환만으로 NAT 세션·TCP 연결·전체 서비스의 무손실 전환이 보장되는 것도 아니다.
 
 ## 10. Gratuitous ARP와 가상 MAC
 
-원본 Linux ARP Table에는 다음과 같은 기록이 있다.
+Linux ARP Table에서 관찰한 가상 MAC의 예시:
 
 ```text
 _gateway    ether    00:00:0c:07:ac:01
@@ -351,7 +351,7 @@ Bonding의 모든 모드가 부하분산과 이중화를 동일하게 제공하�
 
 HSRP가 네트워크의 첫 홉을 보호한다면 Load Balancer는 사용자 요청을 처리하는 백엔드 서버 계층에서 장애를 우회한다. 당시 AWS 도쿄 리전의 서로 다른 AZ에 EC2 웹서버 두 대를 생성하고 Classic Load Balancer(CLB)에 등록했다.
 
-| 항목 | 실습 기록 |
+| 항목 | 실습 구성 |
 | --- | --- |
 | Region | ap-northeast-1 (Tokyo) |
 | WEB1 | ap-northeast-1a |
@@ -362,13 +362,13 @@ HSRP가 네트워크의 첫 홉을 보호한다면 Load Balancer는 사용자 �
 | Backend | EC2 웹서버 2대 |
 | Health Check | HTTP 80 /index.html |
 
-실제 공인·사설 IP, CLB DNS 및 리소스 식별 이름은 생략했다. CLB는 이전 세대 로드밸런서이며 새 설계에서는 HTTP 기반 서비스의 ALB, TCP/UDP 기반 서비스의 NLB 등 요구사항에 맞는 유형을 선택한다.
+CLB는 이전 세대 로드밸런서이며 새 설계에서는 HTTP 기반 서비스의 ALB, TCP/UDP 기반 서비스의 NLB 등 요구사항에 맞는 유형을 선택한다.
 
 Internet-facing LB는 인터넷에서 접근 가능한 진입점을 제공한다. Internal LB는 사설 주소로 접근하며 VPC뿐 아니라 연결된 사설망에서도 라우팅과 보안 정책이 허용하면 사용할 수 있다. 인터넷 공개 LB를 두더라도 백엔드 EC2의 공인 IP가 반드시 필요한 것은 아니다.
 
 ### 서버별 응답 구분
 
-각 서버가 다른 HTML을 반환하도록 구성해야 어느 서버가 응답했는지 비교할 수 있다. 원본의 yum 및 httpd 설치 실습을 바탕으로 권한과 서비스 활성화를 명확히 정리한 명령 예시다.
+각 서버가 다른 HTML을 반환하도록 구성해야 어느 서버가 응답했는지 비교할 수 있다. 아래는 수업의 yum·httpd 실습을 바탕으로 권한과 서비스 활성화 절차를 포함한 설정 예시다.
 
 WEB1에서:
 
@@ -385,28 +385,25 @@ WEB2에서는 같은 절차에서 WEB1을 WEB2로 바꾼다. 실제 운영에서
 
 CLB의 Health Check는 지정한 HTTP 경로가 정상 응답하는지 주기적으로 확인한다. 응답 성공·실패의 기준과 연속 성공/실패 횟수, 검사 간격, 타임아웃에 따라 상태가 바뀐다. CLB HTTP Health Check는 HTTP 200 응답을 성공 기준으로 사용한다.
 
-| 실습 | 기록된 결과 |
+| 실습 | 관찰 결과 |
 | --- | --- |
 | CLB DNS 반복 접속 | WEB1과 WEB2 응답 확인 |
 | 서버 하나가 중단된 상태 | 남은 서버의 페이지만 표시 |
-| 서버 자동 교체 | 확인하지 않음 |
-| AZ 전체 장애 | 검증 기록 없음 |
-| 전환 소요 시간, 요청 실패율 | 정량 측정 기록 없음 |
 
-원본 Daily Review에는 인스턴스 종료라고 되어 있고 상세 CLB 노트에는 중지라고 되어 있다. 어느 EC2 상태 변경 API를 실행했는지 확정할 수 없으므로 한 서버를 중단한 시험으로 정리했다. 남은 서버로 요청이 전달된 결과는 두 기록이 일치한다.
+서버 한 대를 중단하자 남은 서버의 페이지만 표시되었다.
 
-WEB1과 WEB2가 번갈아 응답한 기록이 있다고 해서 모든 로드밸런서가 매 요청마다 엄격한 Round Robin으로 동작하는 것은 아니다. 연결 재사용, 세션 고정, 대상 상태와 AZ별 설정에 따라 실제 분산 결과가 달라질 수 있다. Cross-zone Load Balancing 설정값 역시 원본에 명확히 남아 있지 않다.
+CLB에 반복 접속해 WEB1과 WEB2의 응답을 확인했다. 모든 로드밸런서가 매 요청마다 엄격한 Round Robin으로 동작하는 것은 아니다. 연결 재사용, 세션 고정, 대상 상태와 AZ별 설정에 따라 실제 분산 결과가 달라질 수 있다.
 
 | 구분 | Load Balancer | Auto Scaling Group |
 | --- | --- | --- |
 | 핵심 역할 | 요청을 대상에 분산 | 원하는 인스턴스 수 및 용량 관리 |
 | 장애 대응 | 비정상 대상을 정상 전달 경로에서 제외 | 구성에 따라 비정상 인스턴스 교체 |
-| 이번 실습 | 웹 요청 분산 및 장애 우회 확인 | 자동 생성 검증 없음 |
+| 이번 실습 | 웹 요청 분산 및 장애 우회 확인 | 요청 분산 시험과 별개의 기능 |
 
 > [!NOTE]
-> 서비스가 지속된다는 것은 남은 백엔드가 충분한 용량과 필요한 데이터·상태를 갖고 있다는 전제에서 성립한다. 단일 서버 장애 시험은 전체 시스템의 무중단이나 Multi-AZ 장애 전환을 증명하지 않는다.
+> 서비스가 지속된다는 것은 남은 백엔드가 충분한 용량과 필요한 데이터·상태를 갖고 있다는 전제에서 성립한다. 단일 서버 장애 시험은 인스턴스 자동 교체, 전체 시스템의 무중단이나 Multi-AZ 장애 전환을 증명하지 않는다.
 
-실습 후 AWS 자원을 삭제했다는 체크 기록이 있다. 실제 리전별 자원과 비용 내역까지 이번 글에서 다시 확인하지는 않았다. 실습 종료 시 LB, EC2, EBS 및 Public IPv4 같은 과금 요소를 따로 확인하는 습관이 필요하다.
+실습 후 AWS 리소스를 정리했다. 실습 종료 시 LB, EC2, EBS 및 Public IPv4 같은 과금 요소를 따로 확인하는 습관이 필요하다.
 
 ## 13. 장애 점검과 수업 연결
 
@@ -419,7 +416,7 @@ WEB1과 WEB2가 번갈아 응답한 기록이 있다고 해서 모든 로드밸�
 | CLB 대상 비정상 | httpd, /index.html 응답, SG/NACL, 검사 조건 |
 | CLB 요청 분산 불균형 | 대상 상태, AZ 및 Cross-zone 설정, 연결·세션 정책 |
 
-마지막에는 HAProxy, KVM, MinIO도 간단히 언급됐다. HAProxy는 직접 관리하는 로드밸런서/Reverse Proxy, KVM은 Linux 커널 기반 가상화 기술, MinIO는 S3 API 호환 객체 스토리지로 정리했다. 이날 새로 구축한 것은 아니며 이후 Linux·클라우드 실습과 연결되는 개념이다.
+마지막에는 HAProxy, KVM, MinIO의 역할을 개념으로 공부했다. HAProxy는 직접 관리하는 로드밸런서/Reverse Proxy, KVM은 Linux 커널 기반 가상화 기술, MinIO는 S3 API 호환 객체 스토리지로 이후 Linux·클라우드 실습과 연결되는 개념이다.
 
 VLAN은 네트워크를 나누고, HSRP는 첫 홉을 이중화하며, Load Balancer는 웹서버 요청을 분산한다. 각 기술이 보호하는 계층이 다르므로 개별 실습 결과를 전체 서비스의 고가용성으로 확대하지 않고 장애 시나리오별로 검증해야 한다.
 

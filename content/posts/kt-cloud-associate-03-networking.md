@@ -13,13 +13,15 @@ study_date: "2026-12-02"
 tags: ["KT Cloud", "Network", "VPC", "Routing", "NAT", "Load Balancer"]
 ---
 
-AWS와 OpenStack에서 가상 네트워크를 다뤄본 경험을 바탕으로 KCP의 Networking 서비스를 복습했다. 이번에는 상품 이름보다 패킷이 어디로 이동하고 어떤 조건에서 차단되는지 기준으로 정리했다. 주소와 구성도는 설명용 예시이며 KCP 콘솔에서 구축·측정한 결과가 아니다.
+AWS와 OpenStack에서 가상 네트워크를 다뤄본 경험을 바탕으로 KCP에서 패킷이 이동하는 경로와 트래픽이 차단되는 조건을 공부했다. 주소, 구성도와 장애 대응은 설명용 예시다.
 
 **시리즈:** [01 - 클라우드 개념과 KCP](../kt-cloud-associate-01-introduction/) · [02 - 조직 관리와 IAM](../kt-cloud-associate-02-management/) · **03 - 네트워크 구성과 트래픽 흐름**
 
 ## 1. VPC와 서브넷
 
-VPC(Virtual Private Cloud, 가상 사설 클라우드)는 논리적으로 분리된 가상 네트워크다. Subnet(서브넷)은 그 주소 공간을 더 작은 범위로 나눈 것이다. CIDR(Classless Inter-Domain Routing)은 주소 뒤에 네트워크 접두 길이를 표시한다. IPv4의 전체 주소 개수는 2의 (32 - 접두 길이) 제곱이다.
+VPC(Virtual Private Cloud, 가상 사설 클라우드)는 논리적으로 분리된 가상 네트워크다. Subnet(서브넷)은 그 주소 공간을 더 작은 범위로 나눈 것이다.
+
+CIDR(Classless Inter-Domain Routing)은 주소 뒤에 네트워크 접두 길이를 표시한다. IPv4의 전체 주소 개수는 2의 (32 - 접두 길이) 제곱이다.
 
 | 사설 IPv4 대역 | 범위 |
 | --- | --- |
@@ -35,7 +37,7 @@ VPC(Virtual Private Cloud, 가상 사설 클라우드)는 논리적으로 분리
 
 ![라우팅 테이블의 목적지별 다음 경유지](../../images/kt-cloud-associate/routes.svg)
 
-Route Table(라우팅 테이블)은 패킷의 목적지에 맞는 다음 경유지를 정한다. 동일 VPC 주소 대역과 외부 인터넷 기본 경로를 구분해야 한다.
+Route Table(라우팅 테이블)은 패킷의 목적지에 맞는 다음 경유지를 정한다. 동일 VPC 주소 대역과 외부 인터넷 기본 경로를 구분해야 한다. 다음은 목적지별 경로의 예시다.
 
 | Destination | Next-hop | 의미 |
 | --- | --- | --- |
@@ -43,7 +45,7 @@ Route Table(라우팅 테이블)은 패킷의 목적지에 맞는 다음 경유�
 | 10.1.0.0/16 | Peering | 연결된 VPC 방향 |
 | 0.0.0.0/0 | Internet Gateway 또는 NAT Gateway | 별도 지정 경로가 없을 때 |
 
-위 표는 개념 설명용 예시다. 실제 경로와 게이트웨이는 서브넷의 용도에 맞춰 구성한다. Longest Prefix Match(최장 접두사 일치)는 목적지에 가장 구체적으로 일치하는 경로를 선택하는 원리다.
+실제 경로와 게이트웨이는 서브넷의 용도에 맞춰 구성한다. Longest Prefix Match(최장 접두사 일치)는 목적지에 가장 구체적으로 일치하는 경로를 선택하는 원리다.
 
 ## 3. Internet Gateway와 NAT Gateway
 
@@ -57,7 +59,7 @@ IGW(Internet Gateway, 인터넷 게이트웨이)는 VPC의 인터넷 연결 경�
 | 사설 WAS의 패키지 다운로드 | NAT GW, 외부 경로 및 보안 정책 |
 | 별도 VPC의 사설 주소 간 통신 | VPC Peering, 양쪽 라우팅 및 접근 정책 |
 
-NAT Gateway는 내부에서 시작한 인터넷 연결을 중계하는 데 적합하다. 외부에서 시작하는 신규 직접 접근을 허용하는 공개 주소 할당과는 역할이 다르다. KCP 공개 라우팅 매뉴얼은 IGW 연결 시 기본 인터넷 경로를 확인하고, NAT GW 생성 후 라우팅 테이블의 NAT 경로를 확인하도록 설명한다. 구체적인 생성 조건과 지원 범위는 플랫폼 문서를 따른다.
+NAT Gateway는 내부에서 시작한 인터넷 연결을 중계하며, 외부에서 직접 접속할 공개 주소를 부여하는 기능과는 역할이 다르다. KCP 공개 라우팅 매뉴얼에서는 IGW 연결 시 기본 인터넷 경로를, NAT GW 생성 후에는 라우팅 테이블의 NAT 경로를 확인하도록 안내한다. 생성 조건과 지원 범위는 플랫폼 문서에서 확인한다.
 
 ## 4. Floating IP와 네트워크 보안
 
@@ -73,7 +75,7 @@ VPC Peering(피어링)은 두 VPC 사이의 사설 통신 경로를 제공하는
 
 ![리스너와 대상 그룹, 정상 서버의 관계](../../images/kt-cloud-associate/load-balancer.svg)
 
-Load Balancer(로드밸런서)는 요청을 여러 서버에 분산한다. NLB(Network Load Balancer)는 주로 전송 계층의 연결 정보를, ALB(Application Load Balancer)는 애플리케이션 계층의 HTTP 정보를 활용한다. 이는 일반적 구분이며 KCP의 실제 L7 제공 상태와 지원 옵션을 확정한 것은 아니다.
+Load Balancer(로드밸런서)는 요청을 여러 서버에 분산한다. 일반적인 구분으로 NLB(Network Load Balancer)는 주로 전송 계층의 연결 정보를, ALB(Application Load Balancer)는 애플리케이션 계층의 HTTP 정보를 활용한다. KCP의 L7 제공 상태와 지원 옵션은 제품 문서에서 별도로 확인한다.
 
 | 구성 요소 | 역할 |
 | --- | --- |
@@ -107,7 +109,7 @@ getent hosts example.com
 curl -I --connect-timeout 5 https://example.com
 ```
 
-명령은 설명용이며 실행 결과를 수집한 실습 기록은 아니다. curl의 HTTP 상태, DNS 오류, 연결 시간 초과를 구분하면 장애 범위를 좁힐 수 있다. 네트워크 개방이나 라우팅 변경은 원인 확인 후 수행한다.
+curl의 HTTP 상태, DNS 오류, 연결 시간 초과를 구분하면 장애 범위를 좁힐 수 있다. 네트워크 개방이나 라우팅 변경은 원인 확인 후 수행한다.
 
 ## 참고 자료
 

@@ -13,7 +13,7 @@ study_date: "2026-12-02"
 tags: ["KT Cloud", "Cloud", "OpenStack", "Kubernetes", "RAG"]
 ---
 
-부트캠프에서 AWS와 OpenStack을 다룬 뒤 KT Cloud 자격 인증을 준비하면서 클라우드의 공통 개념과 공급자별 차이를 다시 정리했다. 이번 글은 이론 학습 기록이다. KCP에 실제 자원을 생성하거나 성능을 측정한 실습 결과는 아니다.
+부트캠프에서 AWS와 OpenStack을 다룬 뒤 KT Cloud 자격 인증을 준비하며 클라우드의 공통 개념과 공급자별 차이를 이론 중심으로 공부했다. 구성도는 개념 설명용이다.
 
 **시리즈:** **01 - 클라우드 개념과 KCP** · [02 - 조직 관리와 IAM](../kt-cloud-associate-02-management/) · [03 - 네트워크 구성과 트래픽 흐름](../kt-cloud-associate-03-networking/)
 
@@ -34,7 +34,7 @@ Public Cloud는 다수 고객을 대상으로 제공되는 환경, Private Cloud
 
 ## 2. KCP를 이해하는 기준
 
-kt cloud PLATFORM(KCP)은 학습한 KT Cloud 플랫폼이다. 기존 CloudStack 및 OpenStack 계열 환경을 공부했던 경험을 바탕으로, 가상 컴퓨팅·네트워크·스토리지와 컨테이너 운영을 각각 어떤 계층에서 관리하는지 비교했다.
+kt cloud PLATFORM(KCP)을 공부하면서 이전에 배운 CloudStack·OpenStack의 가상 컴퓨팅·네트워크·스토리지 관리와 Kubernetes의 컨테이너 운영을 비교했다.
 
 | 기술 | 해결하는 문제 |
 | --- | --- |
@@ -42,7 +42,7 @@ kt cloud PLATFORM(KCP)은 학습한 KT Cloud 플랫폼이다. 기존 CloudStack 
 | OpenStack | 컴퓨팅·네트워크·스토리지 서비스 기반의 인프라 구성 |
 | Kubernetes | 컨테이너 애플리케이션의 배치와 운영 자동화 |
 
-서비스 이름이 비슷하다고 공급자의 네트워크 모델, 권한 체계, 한도와 제공 리전까지 같지는 않다. 세부 출시 이력과 현재 제공 기능은 플랫폼별 매뉴얼에서 확인해야 한다.
+이름이 비슷한 서비스라도 공급자에 따라 네트워크 모델, 권한 체계, 한도와 제공 리전이 다르다. 출시 이력과 현재 제공 기능은 해당 플랫폼의 매뉴얼에서 확인한다.
 
 ## 3. Region과 AZ
 
@@ -80,4 +80,4 @@ RAG(Retrieval-Augmented Generation, 검색 증강 생성)는 질문과 관련된
 - [Vector DB 소개](https://manual.cloud.kt.com/g/vectordb-intro)
 - [kt cloud 교육 플랫폼](https://edu.cloud.kt.com/)
 
-학습일 2026.12.02, 공개 자료 확인일 2026.12.04. 구성도는 원리를 설명하기 위해 재구성한 예시다.
+학습일 2026.12.02, 공개 자료 확인일 2026.12.04.

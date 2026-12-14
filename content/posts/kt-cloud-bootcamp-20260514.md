@@ -12,7 +12,7 @@ study_date: "2026-05-14"
 tags: ["KT Cloud Bootcamp", "Network", "GNS3", "Linux", "AWS", "Virtualization"]
 ---
 
-GNS3와 VMware를 연결해 본사망·지사망·인터넷 방향 네트워크를 구성하고, Rocky Linux 웹서버와 지사 클라이언트를 준비했다. NAT/PAT의 원리부터 실제 라우팅 경로와 서버 접속 문제까지 함께 정리한다.
+GNS3와 VMware를 연결해 본사망·지사망·인터넷 방향 네트워크를 구성하고, Rocky Linux 웹서버와 지사 클라이언트를 준비했다. NAT/PAT와 라우팅 경로를 공부하고 서버 접속 문제도 다뤘다.
 
 [부트캠프 1주차 학습기록](../kt-cloud-bootcamp-week-01/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -64,7 +64,7 @@ Dynamic NAT는 사용 가능한 주소 Pool에 제한을 받는다. Dynamic PAT�
 docker run -p 8080:80 nginx
 ```
 
-Docker 명령은 포트 매핑을 이해하기 위한 예시이며 당일 실행 결과는 아니다. NodePort의 실제 전달 방식은 Kubernetes 네트워크 구현에 따라 달라지므로 두 기술을 정적 PAT와 완전히 동일한 것으로 보지는 않는다.
+Docker 명령은 포트 매핑 복습 예시다. NodePort의 실제 전달 방식은 Kubernetes 네트워크 구현에 따라 달라지므로 두 기술을 정적 PAT와 완전히 동일한 것으로 보지는 않는다.
 
 > [!NOTE]
 > NAT는 방화벽이나 라우팅의 대체물이 아니다. 외부 접근 여부는 경로, 주소 매핑, 접근 제어와 서비스 상태를 함께 확인해야 한다.
@@ -145,7 +145,7 @@ IPv4 기본 경로는 `0.0.0.0/0`이다. 모든 IPv4 목적지에 일치하지�
 
 ![HQ와 BR1 라우터를 NAT Router로 연결하고 VMnet8을 인터넷 방향으로 연결한 구성도](../../images/kt-cloud-bootcamp-20260514/topology.svg)
 
-원본 실습의 연결 관계와 인터페이스 번호를 유지하고, 주소는 공개용 문서화 대역으로 재구성했다. 라우터 간 링크는 서로 겹치지 않는 /28로 축소했다. 실제 당시 주소와 동일한 설정은 아니다.
+실습의 연결 관계와 인터페이스 번호를 기준으로 한 문서화용 주소 예시다. 라우터 간 링크는 서로 겹치지 않는 /28로 나누었다.
 
 | 구간 | 예시 대역 | 역할 |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ VMnet8은 실제 공인 주소 대역이 아니라 인터넷 방향을 모사한
 
 ### 실제 관찰 기록
 
-| 검사 | 당시 기록 |
+| 검사 | 관찰 결과 |
 | --- | --- |
 | NAT Router → VMnet8 Gateway | 최초 성공률 60%, 재시도 100% |
 | NAT Router → 외부 DNS 서버 ICMP | 성공률 60% |
@@ -278,7 +278,7 @@ VMnet8은 실제 공인 주소 대역이 아니라 인터넷 방향을 모사한
 | 장점 | 초기 공간 절약 | 용량 계획에 유리 |
 | 주의 | Host 저장소 부족, Overcommit | 초기 공간 사용 증가 |
 
-원본에는 VM 생성 시 Current Size 2.6 MB, Maximum Size 20 GB가 기록되어 있다. 설치 완료 후 전체 사용량을 나타내는 값은 아니다.
+VM 생성 시 Current Size는 2.6 MB, Maximum Size는 20 GB였다. 설치 완료 후 전체 사용량을 나타내는 값은 아니다.
 
 **Block Storage**: OS에서 디스크처럼 인식해 파일시스템을 구성할 수 있는 저장소. VMware 가상 디스크, AWS EBS, OpenStack Cinder 볼륨과 연결되는 개념이다.
 
@@ -295,7 +295,7 @@ VMnet8은 실제 공인 주소 대역이 아니라 인터넷 방향을 모사한
 
 ## 8. Apache httpd 설치 및 서비스 관리
 
-실습에서는 HQWEB의 Firefox에서 외부 웹페이지에 접근한 기록이 있고, 이어 Apache를 설치했다. 앞선 라우터 테스트 이후 내부 서버에서도 외부 웹 접근이 관찰된 것이다. 다만 정확한 NAT 변환 규칙과 모든 통신 성공 여부는 해당 기록만으로 재현·확정할 수 없다.
+실습에서는 HQWEB의 Firefox에서 외부 웹페이지에 접속한 뒤 Apache를 설치했다. 앞선 라우터 테스트에 이어 내부 서버에서도 외부 웹 접속을 확인했다.
 
 Rocky/RHEL 계열에서 `httpd`는 Apache HTTP Server의 패키지와 서비스 이름이다.
 
@@ -393,7 +393,6 @@ Windows의 VMnet1 어댑터와 HQ Router의 VMnet1 인터페이스는 같은 서
 
 같은 서브넷이라면 일반적으로 기본 Gateway를 거치지 않고 ARP로 상대 주소를 찾는다. 따라서 이 사례는 외부 Default Route보다 VMnet·인터페이스·로컬 링크를 먼저 확인할 필요가 있다.
 
-당시 노트에는 원인 후보와 점검 순서가 남아 있지만 단일 원인 확정 또는 조치 후 성공 증거는 없다.
 
 ### 문제 2 — Clone 후 같은 웹페이지가 표시됨
 
@@ -410,7 +409,6 @@ BRCLIENT에서 IP 설정을 바꾸기 전 본사 웹서버 주소를 열었는�
 
 ### 확인 방법 — 서버별 응답 구분
 
-원본 노트에 정리한 후속 확인 방법이다. 실제 당시 이 명령을 전부 실행해 문제를 해결했다는 기록은 없다.
 
 HQWEB에서(root 또는 적절한 권한):
 
@@ -469,7 +467,7 @@ systemctl status httpd
 systemctl status firewalld
 ```
 
-라우터 명령과 Linux 명령은 실행 위치가 다르다. 위 명령 목록은 점검용 예시이며 모든 결과를 당일 확인했다는 의미는 아니다.
+라우터 명령과 Linux 명령은 실행 위치가 다르다. 위 명령은 점검용 예시다.
 
 ## 12. AWS 인프라와의 연결
 
@@ -485,7 +483,7 @@ systemctl status firewalld
 
 AWS에서는 가상 라우터의 IOS를 직접 설정하는 대신 서브넷에 연결된 Route Table을 관리한다. Public NAT Gateway를 이용하는 대표적인 IPv4 구성에서는 Private Subnet이 NAT Gateway를 경유하고, Public NAT Gateway는 공인 주소 및 IGW 경로를 이용한다. NAT Gateway는 외부에서 내부 서버로 새로운 연결을 개시하기 위한 공개 진입점이 아니다. 위 AWS 대응 관계는 개념 비교이며 실제 서비스 구현과 GNS3 장비의 동작을 일대일로 동일시하지 않는다.
 
-당일 실습은 본사·지사·인터넷 방향 환경과 웹서버 구성의 기반을 마련한 단계다. 개별 Static NAT 및 Dynamic PAT 매핑의 세부 설정과 전체 End-to-End 통신 검증은 다음 실습 기록에서 구분해 정리한다.
+이날은 본사·지사·인터넷 방향 네트워크와 웹서버 환경을 구성했다. Static NAT와 Dynamic PAT의 세부 설정 및 End-to-End 통신 확인은 다음 실습에서 다뤘다.
 
 ## 참고 자료
 

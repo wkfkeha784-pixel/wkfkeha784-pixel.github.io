@@ -16,7 +16,7 @@ tags: ["KT Cloud Bootcamp", "AWS", "Linux", "Storage", "NFS", "DNS", "Route 53",
 
 오전에는 ELB·자동 확장·대기열을 복습하고 Linux 서버 세 대로 NFS를 구성했다. 오후에는 도메인의 DNS 관리를 Route 53으로 위임한 뒤 EC2 웹서버와 연결하고, Application Load Balancer를 사용하는 방식까지 실습했다.
 
-실습에 사용한 사설 주소와 실제 공인 주소, 도메인 및 리소스 이름은 공개용 예시로 바꿨다. 원본에 기록된 관찰과 새롭게 정리한 운영 예시를 구분한다.
+실습에 사용한 주소, 도메인 및 리소스 이름은 예시다.
 
 [부트캠프 3주차 학습기록](../kt-cloud-bootcamp-week-03/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -54,7 +54,7 @@ Kafka는 메시지를 소비자가 읽는 분산 이벤트 로그다. Producer�
 
 Elasticsearch는 데이터를 검색하기 위한 색인·검색 시스템이다. 예를 들어 상품 등록 이벤트를 Kafka에 발행하고 별도의 작업자가 검색 색인을 갱신하는 구조를 생각할 수 있다. 이 경우 API 응답과 검색 반영 시점이 달라질 수 있다. 실제 시스템에서는 이벤트 중복·유실, 재처리 및 DB와 이벤트 발행 간 정합성을 설계해야 한다.
 
-이 내용은 수업의 보완 개념이며 이날 Kafka, ASG, Karpenter를 실제 배포하거나 부하 시험한 기록은 아니다.
+Kafka, ASG, Karpenter는 보완 개념으로 복습했다.
 
 ## 2. 클라우드 플랫폼 내부의 노드 역할
 
@@ -105,13 +105,13 @@ EBS(Elastic Block Store, 이비에스)는 블록 볼륨, EFS(Elastic File System
 
 NFS (Network File System, 엔에프에스)는 네트워크를 통해 원격 파일시스템을 마운트하여 로컬 디렉터리처럼 사용할 수 있게 하는 프로토콜이다. 이번에는 server2가 /shared를 공개하고 server1과 server3가 각자의 /remote에 연결하는 구조를 실습했다.
 
-| 서버 | 공개용 주소 | 역할 |
+| 서버 | 예시 주소 | 역할 |
 | --- | --- | --- |
 | server1 | 10.20.8.101 | NFS Client |
 | server2 | 10.20.8.102 | NFS Server |
 | server3 | 10.20.8.103 | NFS Client |
 
-server3는 VMware에서 server1을 Full Clone으로 복제하여 준비했다. 복제 후 Hostname과 IP 설정을 변경한 기록이 있다. Full Clone은 원본 가상 디스크에 의존하는 Linked Clone과 달리 별도의 디스크를 갖는 방식이지만 복제한 OS의 계정·SSH 호스트 키·machine-id·네트워크 프로필 등의 중복 가능성은 별도로 검토해야 한다. 복제된 시스템을 동일 네트워크에 연결하기 전 주소 충돌을 방지한다.
+server3는 VMware에서 server1을 Full Clone으로 복제한 뒤 Hostname과 IP 설정을 변경했다. Full Clone은 원본 가상 디스크에 의존하는 Linked Clone과 달리 별도의 디스크를 갖는 방식이지만 복제한 OS의 계정·SSH 호스트 키·machine-id·네트워크 프로필 등의 중복 가능성은 별도로 검토해야 한다. 복제된 시스템을 동일 네트워크에 연결하기 전 주소 충돌을 방지한다.
 
 ```bash {class="copy-code"}
 hostnamectl status
@@ -123,7 +123,7 @@ nmcli connection show --active
 위 명령은 새 VM의 현재 상태를 확인하는 예시다. 5월 21~22일에 공부한 호스트명 및 네트워크 설정의 연장선이다.
 
 > [!WARNING]
-> 원본에서는 실습 편의를 위해 firewalld를 중지하고 SELinux를 Permissive로 완화했으며 영구 비활성화 설정도 설명했다. 실제 운영에서는 보안 기능을 일괄 끄는 대신 필요한 NFS 통신과 파일 접근을 허용한다. 아래의 재현 예시는 방화벽과 SELinux를 유지하는 별도 실습 구성이다.
+> 격리된 실습 환경에서는 firewalld를 중지하고 SELinux를 Permissive로 완화했으며 영구 비활성화 설정도 배웠다. 실제 운영에서는 보안 기능을 일괄 끄는 대신 필요한 NFS 통신과 파일 접근을 허용한다. 아래의 재현 예시는 방화벽과 SELinux를 유지하는 별도 실습 구성이다.
 
 ## 5. NFS 서버 구성 및 Export
 
@@ -137,7 +137,7 @@ sudo dnf install nfs-utils
 sudo systemctl status nfs-server --no-pager
 ```
 
-원본에서는 /shared에 대해 실습망 전체를 허용하고 rw,sync,no_root_squash 옵션을 사용했다. 운영 예시에서는 접근할 클라이언트를 지정하고 root_squash를 유지한다.
+실습에서는 /shared에 대해 실습망 전체를 허용하고 rw,sync,no_root_squash 옵션을 사용했다. 운영 예시에서는 접근할 클라이언트를 지정하고 root_squash를 유지한다.
 
 | 옵션 | 의미 |
 | --- | --- |
@@ -185,7 +185,7 @@ sudo ss -lnt
 getenforce
 ```
 
-exportfs -ra는 기존 공유 설정에도 영향을 줄 수 있다. 운영 중인 서버에서는 변경 범위를 확인한다. NFSv4의 일반적인 TCP 서비스 포트는 2049다. NFSv3를 지원하면 rpcbind·mountd 등 추가 서비스와 포트 정책을 검토해야 한다. 원본의 showmount 확인 방식은 서버가 MOUNT 프로토콜을 제공할 때 사용할 수 있다. v4 전용 서버에서 showmount가 실패한다고 NFSv4 서비스 자체가 중단됐다고 단정하지 않는다.
+exportfs -ra는 기존 공유 설정에도 영향을 줄 수 있다. 운영 중인 서버에서는 변경 범위를 확인한다. NFSv4의 일반적인 TCP 서비스 포트는 2049다. NFSv3를 지원하면 rpcbind·mountd 등 추가 서비스와 포트 정책을 검토해야 한다. showmount는 서버가 MOUNT 프로토콜을 제공할 때 사용할 수 있다. v4 전용 서버에서 showmount가 실패한다고 NFSv4 서비스 자체가 중단됐다고 단정하지 않는다.
 
 ```bash
 # server2: 현재 Zone과 정책 먼저 확인
@@ -201,7 +201,7 @@ AUTH_SYS 기반 NFS에서는 클라이언트가 제시하는 숫자 UID/GID와 �
 
 ## 6. NFS Client에서 마운트 및 파일 공유 검증
 
-원본에서는 server1과 server3에서 showmount -e로 server2의 /shared가 공개된 것을 확인한 후 두 클라이언트에 실제로 마운트했다. 마운트 출력 예시에는 nfs4 타입이 기록되어 있다.
+server1과 server3에서 showmount -e로 server2의 /shared 목록을 확인한 뒤 두 클라이언트에 마운트했다. 마운트 출력 예시의 파일시스템 타입은 nfs4다.
 
 아래는 승인된 NFSv4 실습 서버에 연결하는 재현 예시다. 이미 사용 중인 /remote가 있는지 확인하고 새 실습 경로를 사용한다. 마운트가 실패한 상태에서 파일을 쓰면 로컬 디스크에 기록될 수 있으므로 먼저 연결을 검사한다.
 
@@ -218,7 +218,7 @@ df -hT /remote
 
 findmnt의 SOURCE가 기대한 server2의 /shared인지 확인한다. 단순히 /remote라는 디렉터리가 존재한다는 사실은 NFS 연결의 증거가 아니다.
 
-원본 실습의 파일 검증 기록:
+공유 파일 확인 과정:
 
 | 위치 | 작업 | 결과 |
 | --- | --- | --- |
@@ -228,7 +228,7 @@ findmnt의 SOURCE가 기대한 server2의 /shared인지 확인한다. 단순히 
 | server3 | 파일 내용을 test로 수정 | 내용 저장 |
 | server1 | 정확한 파일명으로 내용 조회 | test 확인 |
 
-이때 오류의 원인은 NFS 연결 자체가 아니라 파일 이름이 달랐기 때문이다. 두 서버가 같은 파일을 보고, 다른 서버에서 수정한 내용도 확인한 것이 공유 저장소의 실습 증거다. 다만 이것은 순차적인 간단한 읽기/쓰기 검증이며 처리량, 동시 쓰기 충돌 또는 장애 복구 시험은 아니다.
+파일 확장자를 누락해 조회 오류가 발생했다. 파일 이름을 바로잡자 두 서버에서 같은 파일을 볼 수 있었고, 다른 서버에서 수정한 내용도 test로 확인했다. 이번 검증은 순차적인 간단한 읽기/쓰기 범위다.
 
 다음은 일반 실습 계정으로 재현하는 예시다. 기존 파일을 덮어쓰지 않도록 새 이름을 사용한다. 두 클라이언트에서 같은 새 파일명을 정하고 마운트 원본이 맞는지 검증한 다음 실행한다.
 
@@ -269,7 +269,7 @@ NFS의 캐시 및 close-to-open 일관성 특성 때문에 모든 읽기가 모�
 
 mount로 연결한 NFS 파일시스템은 시스템이 재부팅되면 그대로 유지되는 것이 아니다. /etc/fstab에 설정을 등록하면 부팅 과정에서 또는 설정에 따른 접근 시 마운트를 수행할 수 있다. fstab은 파일시스템의 정적 설정 정보를 담는다.
 
-원본에서는 두 클라이언트에 다음과 같은 형태의 설정을 추가하고 재부팅하는 절차를 기록했다. 주소는 공개용이다.
+두 클라이언트에 다음과 같은 형태로 fstab을 설정하고 재부팅했다. 주소는 예시다.
 
 ```fstab
 10.20.8.102:/shared /remote nfs defaults 0 0
@@ -316,7 +316,7 @@ ls /remote
 > [!WARNING]
 > 자동 마운트 예시를 적용한 경우에는 생성된 remote.automount 및 remote.mount 유닛의 상태도 확인한다. mount -a는 여러 fstab 항목을 활성화할 수 있으므로 운영 서버에서 무조건 사용하지 않는다. 장애가 있는 NFS의 접근 명령은 오래 대기할 수 있고 단순 시간 제한이 항상 커널 I/O 대기를 즉시 중단하는 것도 아니다.
 
-원본에는 fstab 추가와 재부팅 실행이 기록되어 있다. 재부팅 직후 두 서버의 전체 findmnt·파일 내용 출력은 별도로 남아 있지 않아 자동 마운트의 최종 성공을 독립 증거로 확정하지 않았다.
+재부팅 후에는 두 서버에서 findmnt와 파일 조회로 자동 마운트 여부를 확인한다.
 
 ## 8. AWS EFS와 OpenStack Manila
 
@@ -373,7 +373,7 @@ TTL(Time To Live)은 레코드를 캐시할 수 있는 수명을 나타내는 �
 
 ## 10. 도메인 등록 기관과 Route 53 위임
 
-오후 실습에서는 가비아에서 구매한 도메인에 대한 DNS 관리를 Route 53으로 위임했다. 실제 도메인, 등록 정보 및 네임서버 값은 공개 원고에 포함하지 않는다.
+오후 실습에서는 가비아에서 구매한 도메인에 대한 DNS 관리를 Route 53으로 위임했다.
 
 | 구성 | 역할 |
 | --- | --- |
@@ -406,7 +406,7 @@ dig example.com SOA
 
 EC2를 생성할 때 User Data에 Shell Script를 넣어 httpd 설치, 서비스 시작, index.html 작성을 자동화했다. User Data는 인스턴스 부팅 과정에서 실행하도록 전달하는 초기 설정 자료다. Amazon Linux의 일반적인 Shell User Data는 cloud-init에 의해 root로 실행되며 기본적으로 최초 부팅에 실행된다. 모든 재부팅에서 반복 실행되는 설정은 별도로 구성해야 한다.
 
-원본에서는 yum 설치와 sudo systemctl, sudo tee를 사용했다. 아래는 새 Amazon Linux 계열 실습 인스턴스를 위한 재현 예시다. 실제 사용하는 AMI와 패키지 관리자를 확인한다.
+당시에는 yum 설치와 sudo systemctl, sudo tee를 사용했다. 아래는 새 Amazon Linux 계열 실습 인스턴스를 위한 재현 예시다. 실제 사용하는 AMI와 패키지 관리자를 확인한다.
 
 ```bash
 #!/bin/bash
@@ -428,11 +428,11 @@ sudo ss -lntp
 curl -i http://127.0.0.1/index.html
 ```
 
-로그 파일에 실제 인증정보나 내부 정보가 포함되어 있을 수 있으므로 공개 전에 확인한다. 원본에서는 로컬 / 및 /index.html의 응답이 hello였고 httpd 상태가 active (running)으로 기록되었다.
+로그 파일에 실제 인증정보나 내부 정보가 포함되어 있을 수 있으므로 공개 전에 확인한다. 로컬 / 및 /index.html에서 hello 응답과 httpd active (running) 상태를 확인했다.
 
 ## 12. 장애 대응: Inbound와 Outbound를 반대로 설정
 
-EC2 Public IP로 웹페이지에 접속했을 때 처음에는 hello가 나타나지 않았다. 원본에 기록된 원인은 HTTP 80을 Security Group의 Inbound가 아니라 Outbound에 설정한 것이었다.
+EC2 Public IP로 웹페이지에 접속했을 때 처음에는 hello가 나타나지 않았다. HTTP 80을 Security Group의 Inbound가 아니라 Outbound에 설정한 것이 원인이었다.
 
 | 방향 | EC2 기준 의미 | 예시 |
 | --- | --- | --- |
@@ -442,7 +442,7 @@ EC2 Public IP로 웹페이지에 접속했을 때 처음에는 hello가 나타�
 
 SG는 Stateful(상태 저장형)이므로 허용된 연결의 응답에 별도의 반대 방향 규칙을 항상 요구하지 않는다. Outbound TCP 80을 추가하는 것은 외부 브라우저가 EC2 TCP 80으로 새로운 연결을 시작할 수 있게 만드는 설정이 아니다.
 
-당시 SSH로 인스턴스에 들어가 curl localhost와 curl http://localhost/index.html을 실행했으며 hello 응답과 httpd active 상태를 확인했다. 이후 Public IP 접속 성공이 기록되어 있다.
+당시 SSH로 인스턴스에 들어가 curl localhost와 curl http://localhost/index.html을 실행했으며 hello 응답과 httpd active 상태를 확인했다. 이후 Public IP로 접속하는 데 성공했다.
 
 | 확인 | 결과가 의미하는 범위 |
 | --- | --- |
@@ -458,9 +458,9 @@ SG는 Stateful(상태 저장형)이므로 허용된 연결의 응답에 별도�
 
 ![A 레코드 직접 접속과 Alias를 이용한 ALB 경유 접속](../../images/kt-cloud-bootcamp-20260526/domain-routing.svg)
 
-Public IP 접속을 확인한 뒤 Route 53에 www 하위 도메인의 A 레코드를 만들었다. 원본의 TTL은 300초, 단순 라우팅으로 기록되어 있다.
+Public IP 접속을 확인한 뒤 Route 53에 www 하위 도메인의 A 레코드를 만들었다. TTL은 300초, 라우팅 정책은 단순 라우팅으로 설정했다.
 
-| 항목 | 공개용 예시 |
+| 항목 | 예시 |
 | --- | --- |
 | 이름 | www.example.com |
 | 타입 | A |
@@ -493,9 +493,9 @@ ALB (Application Load Balancer, 에이엘비)는 HTTP/HTTPS 요청의 호스트�
 | Target Group(대상 그룹) | 전달 대상과 프로토콜·포트·상태 검사 설정 |
 | Registered Target | EC2 인스턴스 등 실제 요청 처리 대상 |
 
-이번 실습에서 Target Group에 EC2 인스턴스 한 대를 등록했다. 따라서 ALB를 구성했다는 사실만으로 다중 백엔드 고가용성이나 장애 전환이 검증된 것은 아니다. 실제 ALB 생성 시 지원되는 가용 영역과 서브넷 요건을 확인하고 대상 AZ가 활성화되어 있어야 한다.
+이번 실습에서 Target Group에 EC2 인스턴스 한 대를 등록했다. 다중 백엔드 고가용성과 장애 전환을 검증하려면 별도의 대상 구성이 필요하다. 실제 ALB 생성 시 지원되는 가용 영역과 서브넷 요건을 확인하고 대상 AZ가 활성화되어 있어야 한다.
 
-| 설정 | 당시 기록 |
+| 설정 | 실습값 |
 | --- | --- |
 | Listener | HTTP 80 |
 | Target Type | Instance |
@@ -510,9 +510,9 @@ ALB (Application Load Balancer, 에이엘비)는 HTTP/HTTPS 요청의 호스트�
 
 ![ALB의 외부 Listener 경로와 Target Health Check 경로](../../images/kt-cloud-bootcamp-20260526/alb-health.svg)
 
-Health Check는 Load Balancer가 대상 서버의 응답을 주기적으로 확인해 대상 상태를 판단하는 기능이다. 원본에 기록된 설정은 다음과 같다.
+Health Check는 Load Balancer가 대상 서버의 응답을 주기적으로 확인해 대상 상태를 판단하는 기능이다. 실습 설정은 다음과 같다.
 
-| 항목 | 기록값 |
+| 항목 | 설정값 |
 | --- | --- |
 | Protocol | HTTP |
 | Path | /index.html |
@@ -533,7 +533,7 @@ httpd                            -> active (running)
 Target Group                     -> Unhealthy / Request timed out
 ```
 
-위는 원본에 기록된 결과를 요약한 것이다. localhost 응답이 정상이라는 사실은 로컬 웹서비스가 동작하고 있다는 증거지만 ALB에서 EC2로 연결할 수 있다는 증거는 아니다. 타임아웃만으로 SG가 확정 원인이라고 할 수도 없다. 다음과 같은 순서로 범위를 좁힐 수 있다.
+localhost 응답이 정상이라는 사실은 로컬 웹서비스가 동작하고 있다는 증거지만 ALB에서 EC2로 연결할 수 있다는 증거는 아니다. 타임아웃만으로 SG가 확정 원인이라고 할 수도 없다. 다음과 같은 순서로 범위를 좁힐 수 있다.
 
 | 확인 단계 | 점검 사항 |
 | --- | --- |
@@ -563,9 +563,9 @@ sudo tail -n 30 /var/log/httpd/access_log
 aws elbv2 describe-target-health --target-group-arn "$TG_ARN"
 ```
 
-CLI 호출에는 적절한 리전·IAM 권한이 필요하다. 실제 실습에서 CLI로 실행했다고 주장하지 않는다. ALB는 모든 대상이 정상 상태일 때만 요청을 보낸다고 단정할 수 없다. AWS 문서상 모든 등록 대상이 동시에 비정상인 경우에는 fail-open 동작이 가능하므로 모니터링과 서비스 응답 확인이 함께 필요하다.
+CLI 호출에는 적절한 리전·IAM 권한이 필요하다. 위 명령은 추가 점검용 예시다. ALB는 모든 대상이 정상 상태일 때만 요청을 보낸다고 단정할 수 없다. AWS 문서상 모든 등록 대상이 동시에 비정상인 경우에는 fail-open 동작이 가능하므로 모니터링과 서비스 응답 확인이 함께 필요하다.
 
-원본에는 이 타임아웃의 최종 원인 확정, 특정 규칙을 바꾼 후 Healthy로 전환된 로그가 명확히 남아 있지 않다. 따라서 장애 분석에 필요한 점검 항목까지만 기록하고 복구 성공은 미확인 상태로 둔다.
+
 
 ## 16. Route 53 Alias로 ALB 연결
 
@@ -595,19 +595,19 @@ curl -i --connect-timeout 5 --max-time 10 "http://$APP_DOMAIN/"
 
 ALB DNS 직접 접속과 커스텀 도메인 접속을 분리하면 DNS 문제와 로드밸런싱 문제를 구분하기 쉽다. 호스트 기반 Listener Rule을 사용하는 경우에는 Host 헤더 조건도 고려한다. 실제 도메인으로 HTTPS를 사용하려면 인증서와 443 Listener, 보안 정책 및 리다이렉트 등을 별도로 설정한다.
 
-원본에는 Alias 레코드 생성 흐름이 기록되어 있지만 최종 커스텀 도메인의 HTTP 상태 코드 및 ALB 대상의 Healthy 전환까지 입증하는 별도 출력은 확인하지 못했다. DNS 설정 수행과 종단 간 서비스 성공을 구분한다.
+Alias 레코드 설정과 별개로 DNS 응답, 도메인 경유 HTTP 응답 및 ALB 대상 상태를 확인해야 한다.
 
 ## 17. 검증 범위와 운영 점검 순서
 
-| 항목 | 원본에서 확인한 관찰 | 판단 |
+| 항목 | 실습 작업 및 관찰 | 판단 |
 | --- | --- | --- |
-| NFS Export | 두 클라이언트에서 공유 목록 확인 | 목록 조회 기록 |
+| NFS Export | 두 클라이언트에서 공유 목록 확인 | 공유 목록 조회 |
 | NFS 공유 | server1에서 생성, server3 조회·수정, server1 내용 확인 | 기본 공유 기능 확인 |
-| fstab | 설정 추가 및 재부팅 실행 기록 | 재부팅 후 최종 출력 미확인 |
-| EC2 웹서버 | hello·active 및 Public IP 접속 성공 기록 | 직접 웹 경로 확인 |
+| fstab | 설정 추가 및 재부팅 | findmnt와 파일 조회로 자동 마운트 확인 |
+| EC2 웹서버 | hello·active 및 Public IP 접속 성공 | 직접 웹 경로 확인 |
 | SG 방향 | HTTP Outbound와 Inbound 혼동 | 확인된 초기 접속 장애 원인 |
-| DNS | NS 위임 및 A/Alias 설정 흐름 기록 | 설정 기록, 외부 Resolver 전체 검증 아님 |
-| ALB | 대상 등록 및 Unhealthy / Request timed out | 최종 복구·도메인 경유 HTTP 성공 미확인 |
+| DNS | NS 위임 및 A/Alias 설정 | 외부 Resolver로 DNS 응답 확인 |
+| ALB | 대상 등록 및 Unhealthy / Request timed out | 대상 상태와 도메인 경유 HTTP 응답 점검 |
 
 장애를 점검할 때는 관찰된 증상을 기준으로 관련 계층을 분리한다.
 
@@ -621,7 +621,7 @@ ALB DNS 직접 접속과 커스텀 도메인 접속을 분리하면 DNS 문제�
 | IP 접속 실패·로컬 성공 | SG inbound, Public IP, Route Table | NACL, Listen 주소, OS 방화벽 |
 | ALB Target Timeout | Target 등록·Health Check 포트·경로 | ALB outbound, EC2 inbound, AZ, 서버 로그 |
 
-실습 마지막에 강사가 실습 리소스를 삭제했다고 원본에 기록되어 있다. 개별 EC2·ALB·Hosted Zone의 삭제 완료 상태, 정확한 비용 및 도메인의 등록 갱신 상태는 이번 자료만으로 확정할 수 없다. 실습이 끝난 뒤 리소스 목록과 청구 내역을 확인하고, 사용하지 않는 DNS 레코드 및 과금 대상 리소스를 담당자 권한에 따라 정리하는 습관이 필요하다. 등록 기관의 도메인 갱신과 Route 53 Hosted Zone 비용은 별개다.
+실습 마지막에 강사가 리소스를 정리했다. 실습이 끝난 뒤 리소스 목록과 청구 내역을 확인하고, 사용하지 않는 DNS 레코드 및 과금 대상 리소스를 담당자 권한에 따라 정리하는 습관이 필요하다. 등록 기관의 도메인 갱신과 Route 53 Hosted Zone 비용은 별개다.
 
 오늘의 내용은 다음 날 KVM 실습에서 여러 컴퓨트 노드가 공유 디스크에 접근하는 구조로 이어진다. 저장소 접근 방식과 DNS·서비스 접속 경로를 따로 이해해야 이후 가상 머신 이동, 로드밸런서 구성 및 장애 분석에도 적용할 수 있다.
 

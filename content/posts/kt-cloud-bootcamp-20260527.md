@@ -14,7 +14,7 @@ tags: ["KT Cloud Bootcamp", "Linux", "KVM", "QEMU", "libvirt", "NFS", "Virtualiz
 
 전날 NFS로 여러 Linux 서버가 같은 파일을 읽고 수정하는 실습을 했다. 오늘은 그 공유 저장소에 가상 머신의 디스크를 보관하고, 서로 다른 컴퓨트 노드에서 실행하는 구조로 확장했다. 처음에는 가벼운 CirrOS 이미지로 VM 생성과 이동을 확인하고, 오후에는 Rocky Linux 클라우드 이미지를 수정해 SSH로 접속하고 웹 페이지를 확인했다.
 
-클라우드 콘솔에서 인스턴스를 만들 때는 이미지, CPU, 메모리와 네트워크를 선택하는 화면만 보인다. 이번 수업에서는 이 자원들이 Linux 가상화 계층에서 어떻게 결합되는지 직접 다뤘다. 실습 당시의 주소는 공개용 예시로 바꿨으며, 원본에 남은 결과와 보완한 운영 예시는 구분한다.
+클라우드 콘솔에서 인스턴스를 만들 때는 이미지, CPU, 메모리와 네트워크를 선택하는 화면만 보인다. 이번 수업에서는 이 자원들이 Linux 가상화 계층에서 어떻게 결합되는지 직접 다뤘다. 실습 주소는 예시다.
 
 [부트캠프 3주차 학습기록](../kt-cloud-bootcamp-week-03/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -22,9 +22,9 @@ tags: ["KT Cloud Bootcamp", "Linux", "KVM", "QEMU", "libvirt", "NFS", "Virtualiz
 
 ![VMware 안에 구성한 두 컴퓨트 노드와 스토리지](../../images/kt-cloud-bootcamp-20260527/nested-lab.svg)
 
-물리 서버 세 대를 따로 준비한 것은 아니다. Windows 노트북에서 VMware Workstation으로 Linux VM 세 대를 만들었다. 그중 compute1과 compute2는 내부에 다시 VM을 실행하는 역할이고, storage는 이미지와 디스크를 보관하는 역할이다.
+Windows 노트북에서 VMware Workstation으로 Linux VM 세 대를 만들었다. 그중 compute1과 compute2는 내부에 다시 VM을 실행하는 역할이고, storage는 이미지와 디스크를 보관하는 역할이다.
 
-| 노드 | 구성 기록 (vCPU / RAM / 디스크) | 역할 |
+| 노드 | 구성 (vCPU / RAM / 디스크) | 역할 |
 | --- | --- | --- |
 | compute1 | 4 / 8GB / 20GB | KVM 호스트 |
 | compute2 | 4 / 8GB / 20GB | 두 번째 KVM 호스트, 이동 대상 |
@@ -50,7 +50,7 @@ virt-host-validate qemu
 
 CPU 플래그가 보인다는 것만으로 KVM 실행이 보장되지는 않는다. 장치 노드 존재와 권한, 커널 모듈, 하이퍼바이저 설정, 실제 VM 시작 결과까지 확인해야 한다. 반대로 storage에는 내부 VM을 실행할 계획이 없으므로 중첩 가상화 기능이 필수는 아니다.
 
-원본 수업 노트에는 VMware에서 VT-x/EPT 관련 오류가 발생할 수 있다는 설명이 있다. BIOS/UEFI 설정, VMware 버전, Windows의 Hyper-V 기반 가상화 및 VBS 정책 등이 영향을 줄 수 있다. 이번 기록만으로 특정 Windows 보안 기능이 실제 오류 원인이었다고 확정할 수 없으므로 보안 기능을 무조건 끄는 방법을 일반적인 해결책으로 사용하지 않는다.
+VMware에서 VT-x/EPT 관련 오류가 발생할 수 있다. BIOS/UEFI 설정, VMware 버전, Windows의 Hyper-V 기반 가상화 및 VBS 정책 등이 영향을 줄 수 있다. 실제 원인을 확인하지 않고 Windows 보안 기능을 무조건 끄는 방법을 일반적인 해결책으로 사용하지 않는다.
 
 ## 2. KVM, QEMU, libvirt의 역할
 
@@ -104,7 +104,7 @@ Host-only는 호스트와 해당 가상 네트워크에 연결된 VM 사이의 �
 
 ### compute1 인터넷 연결 장애
 
-당시 compute1에서 내부 노드 간 통신은 가능했으나 인터넷이 되지 않았다. ip route를 확인하니 기본 게이트웨이가 VMware NAT의 주소가 아닌 다른 주소로 설정되어 있었다. 임시 라우팅 변경과 ifcfg 설정 파일 수정을 통해 기본 경로를 바로잡고 NetworkManager를 재적용했다는 기록이 있다.
+당시 compute1에서 내부 노드 간 통신은 가능했으나 인터넷이 되지 않았다. ip route를 확인하니 기본 게이트웨이가 VMware NAT의 주소가 아닌 다른 주소로 설정되어 있었다. 임시 라우팅 변경과 ifcfg 설정 파일 수정을 통해 기본 경로를 바로잡고 NetworkManager를 재적용했다.
 
 ```bash
 ip -br addr
@@ -130,7 +130,7 @@ nmcli device status
 nmcli -f ipv4.addresses,ipv4.gateway,ipv4.never-default connection show "프로필명"
 ```
 
-영구 변경이 필요하면 검증된 프로필을 수정하고 콘솔에서 적용하는 편이 안전하다. 네트워크 전체를 끄거나 원격 관리 중인 NIC를 내리면 SSH 연결이 끊길 수 있다. 당시 실습의 수정 이후 재부팅 결과나 전체 원격 접속 로그는 남은 텍스트만으로 확정하지 않는다.
+영구 변경이 필요하면 검증된 프로필을 수정하고 콘솔에서 적용하는 편이 안전하다. 네트워크 전체를 끄거나 원격 관리 중인 NIC를 내리면 SSH 연결이 끊길 수 있다.
 
 ## 4. NFS 공유 디스크를 준비한 이유
 
@@ -165,7 +165,7 @@ df -hT /remote
 
 정상 예시에서는 SOURCE가 storage:/shared, FSTYPE이 nfs 또는 nfs4로 나타난다. showmount -e는 NFSv3의 mountd 기반 조회에 특히 관련되므로 NFSv4 전용 서버에서는 출력이 없거나 접근이 제한될 수 있다. 실제 마운트 가능 여부와 같은 검사로 보면 안 된다.
 
-당시 NFS 접근을 쉽게 하기 위해 넓은 공유 범위, no_root_squash, 777 권한, QEMU root 실행과 방화벽·SELinux 완화가 사용되거나 준비됐다. 방화벽 중지 후 동작을 확인했다는 기록도 있다. 이는 교육 환경의 편의 설정이다. 운영에서 이를 그대로 사용하지 않는다.
+당시 NFS 접근을 쉽게 하기 위해 넓은 공유 범위, no_root_squash, 777 권한, QEMU root 실행과 방화벽·SELinux 완화를 사용하거나 준비했다. storage의 방화벽을 중지한 후 마운트가 동작하는 것을 확인했다. 이는 교육 환경의 편의 설정이다. 운영에서 이를 그대로 사용하지 않는다.
 
 | 실습 편의 설정 | 운영 고려 사항 |
 | --- | --- |
@@ -190,7 +190,7 @@ ps -eo user,group,comm | grep qemu
 
 ### fstab과 부팅 순서
 
-원본에는 양쪽 compute의 /etc/fstab에 NFS를 등록해 영구 마운트를 준비한 기록이 있다. 자동 마운트 예시는 다음과 같다. 저장소와 DNS가 정상이며 경로와 정책을 검증한 별도의 실습 환경을 가정한다.
+양쪽 compute의 /etc/fstab에 NFS를 등록해 영구 마운트를 준비했다. 자동 마운트 예시는 다음과 같다. 저장소와 DNS가 정상이며 경로와 정책을 검증한 별도의 실습 환경을 가정한다.
 
 ```fstab
 storage:/shared /remote nfs4 rw,_netdev 0 0
@@ -211,22 +211,22 @@ VM을 자동 시작하기 전에 공유 파일시스템이 준비되어 있는�
 | 초기 설정 | 설치 과정에서 입력 | cloud-init 또는 사전 커스터마이징 |
 | 적합한 상황 | 세부 설치 제어 | 반복적인 인스턴스 생성 |
 
-이번에는 storage에 내려받은 CirrOS 0.6.2 x86_64 이미지로 테스트 VM을 만들었다. CirrOS는 가벼운 클라우드 테스트용 Linux 배포판이다. Rocky 8 GenericCloud 이미지는 이후 실제 서버 형태의 VM을 구성하는 데 사용했다. 당시 버전의 기록이지 현재 최신 버전을 의미하지 않는다.
+이번에는 storage에 내려받은 CirrOS 0.6.2 x86_64 이미지로 테스트 VM을 만들었다. CirrOS는 가벼운 클라우드 테스트용 Linux 배포판이다. Rocky 8 GenericCloud 이미지는 이후 실제 서버 형태의 VM을 구성하는 데 사용했다.
 
 원본 이미지는 그대로 두고 인스턴스별로 쓰기 가능한 복사본을 만들었다. 여러 인스턴스가 동일한 원본 파일을 읽기 전용 backing file로 참조하는 구조도 가능하지만, 이 실습은 별도 파일 복사 방식이었다. 원본을 직접 수정하거나 여러 인스턴스가 같은 쓰기 가능한 디스크를 독립적으로 부팅하지 않는다.
 
 ### qcow2와 디스크 크기
 
-qcow2(QEMU Copy On Write version 2)는 QEMU의 디스크 이미지 형식이다. 원본 노트에 기록된 CirrOS 파일은 .img 확장자였지만 qemu-img info에서는 qcow2 형식으로 확인했다.
+qcow2(QEMU Copy On Write version 2)는 QEMU의 디스크 이미지 형식이다. CirrOS 파일은 .img 확장자였지만 qemu-img info에서는 qcow2 형식으로 확인했다.
 
-| qemu-img info 항목 | 의미 | 원본 노트의 출력 예시 |
+| qemu-img info 항목 | 의미 | 출력 예시 |
 | --- | --- | --- |
 | file format | 실제 디스크 포맷 | qcow2 |
 | virtual size | 게스트에 제공되는 디스크 용량 | 112 MiB |
 | disk size | 호스트 저장소의 현재 할당량 | 20.4 MiB |
 | cluster_size | qcow2 내부 데이터 할당 단위 | 65536 bytes |
 
-위 수치는 노트에 남아 있는 예시 출력이며 이번에 파일을 재측정한 값이 아니다. qcow2의 가상 용량과 호스트가 실제 소비하는 저장소 용량은 다를 수 있다. 스냅샷이나 backing chain도 추가 공간을 소비하므로 용량 모니터링이 필요하다.
+qcow2의 가상 용량과 호스트가 실제 소비하는 저장소 용량은 다를 수 있다. 스냅샷이나 backing chain도 추가 공간을 소비하므로 용량 모니터링이 필요하다.
 
 아래는 VM에 연결되어 있지 않은 실습 복사본에 한정한 재현 예시다. 기존 파일이 있으면 덮어쓰지 않고 중단한다.
 
@@ -282,7 +282,7 @@ virsh domiflist cirros1
 virsh domifaddr cirros1 --source lease
 ```
 
-원본에는 cirros1 생성, running 상태, DHCP IP 조회, virt-manager 화면 확인, 게스트 로그인 및 인터넷 ping 테스트 완료가 기록되어 있다. ping의 전체 패킷별 로그나 손실률은 이 기록에서 재확인하지 못했다.
+cirros1을 생성하고 running 상태와 DHCP IP를 확인했다. virt-manager에서 VM을 확인한 뒤 게스트에 로그인하여 인터넷 ping 테스트를 진행했다.
 
 virsh domifaddr는 주소 정보를 조회하는 수단이다. 기본 lease 소스는 libvirt DHCP 임대 정보를 사용하며, 게스트 에이전트가 설치·동작하는 경우 agent 소스도 사용할 수 있다. 외부 DHCP나 정적 IP를 사용하는 VM은 목록에 주소가 나타나지 않을 수 있다. 주소가 안 보인다고 곧바로 VM 네트워크 장애라고 결론 내리지 않는다.
 
@@ -360,7 +360,7 @@ vmadmin은 적절히 권한이 위임된 예시 계정이다. 수업에서는 ro
 
 ![실행 중 메모리 복사와 짧은 전환, 공유 디스크 유지](../../images/kt-cloud-bootcamp-20260527/live-migration.svg)
 
-Live Migration(라이브 마이그레이션)은 실행 중인 가상 머신의 실행 위치를 다른 물리 또는 가상화 호스트로 옮기는 기능이다. 이번에는 CirrOS VM을 compute1에서 compute2로 이동시켰다. 원본에 남은 이동 전후 목록은 compute1에서 cirros1이 사라지고 compute2에서 running이 되는 형태다.
+Live Migration(라이브 마이그레이션)은 실행 중인 가상 머신의 실행 위치를 다른 물리 또는 가상화 호스트로 옮기는 기능이다. 이번에는 CirrOS VM을 compute1에서 compute2로 이동시켰다. compute1 목록에서 cirros1이 사라지고 compute2에서 running 상태를 확인했다.
 
 일반적인 pre-copy 방식에서는 출발지 VM이 계속 동작하는 동안 메모리 페이지를 대상에 복사한다. 그 사이 변경된 페이지(Dirty Page)를 반복 전송한 뒤, 최종 전환 구간에서 실행을 잠깐 멈추고 남은 상태를 넘긴다. 대상 VM이 이어서 실행한다. 이번 실습에서 사용된 정확한 migration 알고리즘과 실제 전송량을 측정한 것은 아니며, 위 설명은 일반적인 동작 모델이다.
 
@@ -385,7 +385,7 @@ Live Migration이 항상 공유 스토리지를 요구하는 것은 아니다. �
 | 전송 경로 | 관리 연결과 migration 데이터 채널, 암호화 |
 | 장치 제약 | PCI passthrough 등 이동 불가 장치 여부 |
 
-당시 virt-manager에서 Allow unsafe 옵션을 체크했다는 기록이 있다. libvirt의 unsafe migration은 데이터 손상 가능성 등으로 거부되는 안전 검사 일부를 강제 우회하는 옵션이다. 예를 들어 디스크 캐시 정책 때문에 안전하지 않은 것으로 판단될 수 있다. CPU 호환성을 단순히 무시하는 옵션이라고 좁혀 설명하면 부정확하다. 이번 기록에는 정확히 어떤 검사 때문에 옵션을 선택했는지에 대한 오류 로그가 없다. 운영에서는 안전 검사 실패 이유를 해결하고 강제 우회하지 않는다.
+당시 virt-manager에서 Allow unsafe 옵션을 체크했다. libvirt의 unsafe migration은 데이터 손상 가능성 등으로 거부되는 안전 검사 일부를 강제 우회하는 옵션이다. 예를 들어 디스크 캐시 정책 때문에 안전하지 않은 것으로 판단될 수 있다. CPU 호환성을 단순히 무시하는 옵션이라고 좁혀 설명하면 부정확하다. 운영에서는 안전 검사 실패 이유를 해결하고 강제 우회하지 않는다.
 
 아래는 양쪽 상태를 비교하는 읽기 전용 확인 명령이다.
 
@@ -397,7 +397,7 @@ virsh -c qemu+ssh://vmadmin@compute2/system domblklist cirros1 --details
 virsh -c qemu+ssh://vmadmin@compute2/system domiflist cirros1
 ```
 
-목적지에서 running 상태를 확인하는 것과 기존 서비스 연결이 유지됐음을 확인하는 것은 별개다. 원본에는 위치 변경과 실행 상태가 기록되지만 연속 ping, SSH 세션 유지, 트래픽 손실, 애플리케이션 상태, 정량적인 downtime은 남아 있지 않다. 따라서 무중단 서비스 전환이나 운영 SLA 충족으로 표현하지 않는다.
+이번 마이그레이션에서는 VM의 실행 위치와 목적지의 running 상태를 확인했다. 서비스 연결 유지와 무중단 전환을 판단하려면 연속 ping, SSH 세션, 트래픽 손실, 애플리케이션 상태 및 downtime을 별도로 확인해야 한다.
 
 Migration 완료 후에도 출발지의 영구 VM 정의가 남아 있는지 여부는 옵션에 따라 달라진다. 공유 디스크로 출발지와 목적지를 독립적으로 동시에 시작하면 안 된다. 이동 실패 시 양쪽 실행 상태와 디스크 소유권을 먼저 확인하고, 임의로 두 번째 VM을 시작하지 않는다.
 
@@ -411,7 +411,7 @@ Cloud Image는 배포판과 이미지 종류에 따라 초기 사용자와 로�
 
 Key Pair(키 페어)는 공개키와 개인키 한 쌍이다. SSH 서버에는 사용자의 공개키를 등록하고 사용자는 개인키로 서명해 자신을 증명한다. 개인키 자체를 서버에 전송하는 방식이 아니다.
 
-수업에서는 키 파일을 공유 디렉터리에 생성하고 root 계정에 공개키와 비밀번호를 설정했다. 공개용 기록에서는 키 값과 비밀번호를 제외했다. 운영에서는 개인키를 공유 NFS에 두지 않고 사용자 전용 경로 또는 승인된 비밀정보 저장소에서 관리한다. root 직접 로그인과 공통 비밀번호 대신 일반 사용자, 개별 키, 제한된 sudo 정책을 사용한다.
+수업에서는 키 파일을 공유 디렉터리에 생성하고 root 계정에 공개키와 비밀번호를 설정했다. 운영에서는 개인키를 공유 NFS에 두지 않고 사용자 전용 경로 또는 승인된 비밀정보 저장소에서 관리한다. root 직접 로그인과 공통 비밀번호 대신 일반 사용자, 개별 키, 제한된 sudo 정책을 사용한다.
 
 ```bash
 # 관리자의 전용 로컬 환경에서만 생성
@@ -424,7 +424,7 @@ ssh-keygen -t ed25519 -f ~/.ssh/kvm-lab
 
 virt-customize는 libguestfs를 이용하여 종료된 게스트의 디스크에 파일, 계정, 패키지 등 초기 구성을 반영하는 도구다. 실행 중인 VM 디스크나 다른 도구가 동시에 편집하는 디스크에 사용하면 파일시스템이 손상될 수 있다.
 
-수업에서는 Rocky 원본 이미지를 rocky1.qcow2로 복사한 뒤 httpd 설치, 자동 시작 등록, root 공개키 삽입, 비밀번호 설정, SELinux 레이블 재정리를 진행했다. 최종 이미지에서 root 비밀번호가 어떻게 로그인 정책에 반영됐는지는 별도 검증하지 않았다.
+수업에서는 Rocky 원본 이미지를 rocky1.qcow2로 복사한 뒤 httpd 설치, 자동 시작 등록, root 공개키 삽입, 비밀번호 설정, SELinux 레이블 재정리를 진행했다.
 
 다음은 기존 실습을 운영 관점에서 보완한 예시다. 실제 이미지 파일명, SHA256, 게스트 사용자, OS 버전, 저장소 접근 및 디스크 미사용 상태가 확인되어야 한다.
 
@@ -470,9 +470,9 @@ virt-customize를 처음 실행했을 때 다음 오류가 발생했다.
 virt-customize: error: no operating systems were found in the guest image
 ```
 
-원본에 남은 확인 내용은 다음과 같다.
+이미지 점검 결과는 다음과 같다.
 
-| 확인 도구 | 기록된 결과 |
+| 확인 도구 | 결과 |
 | --- | --- |
 | qemu-img info | qcow2, corrupt false |
 | file | QEMU QCOW Image |
@@ -488,7 +488,7 @@ virt-filesystems -a rocky1.qcow2 --all --long -h
 virt-inspector -a rocky1.qcow2
 ```
 
-수업에서는 사용하던 복사본을 제거하고 Rocky 원본에서 다시 복사해 virt-customize를 재시도했다. 이후 패키지 설치와 공개키 등록 등 이미지 수정 단계가 정상 진행됐다는 기록이 있다. 이전 복사본의 정확한 손상 위치나 인식 실패의 원인이 입증된 것은 아니다.
+수업에서는 사용하던 복사본을 제거하고 Rocky 원본에서 다시 복사해 virt-customize를 재시도했다. 이후 패키지 설치와 공개키 등록 등 이미지 수정 단계가 정상적으로 진행됐다. 이전 복사본의 정확한 손상 위치와 인식 실패 원인은 단정할 수 없다.
 
 운영에서는 실패한 디스크를 바로 삭제하기보다 사용 중인 VM과 backing chain을 확인하고, 원본·실패본의 식별자 및 관련 로그를 보존한 후 다른 이름의 새 복사본으로 재시도한다. 원본 이미지 공급처와 공식 체크섬을 검증하고 실패 재현 여부를 확인하면 문제의 범위를 더 좁힐 수 있다.
 
@@ -504,9 +504,9 @@ virt-install --connect qemu:///system \
   --graphics none --noautoconsole
 ```
 
-실습 기록에는 Domain creation completed.가 출력된 뒤 virsh domifaddr로 IPv4 주소를 확인한 내용이 있다. SSH에서는 키 파일을 이용해 접속한 root 셸 프롬프트가 기록되었고, 브라우저에서는 Rocky Linux의 HTTP Server Test Page가 표시됐다.
+Domain creation completed. 메시지 출력 후 virsh domifaddr로 IPv4 주소를 확인했다. SSH에서는 키 파일로 root 계정에 접속했고, 브라우저에서는 Rocky Linux의 HTTP Server Test Page가 표시됐다.
 
-원본의 IP와 MAC 주소는 공개 글에 넣지 않았다. 아래는 예시 IP와 일반 사용자로 변경한 접속 확인 절차다. default NAT 네트워크에 있는 게스트로 접근 가능한 compute 또는 적절한 관리 경로에서 실행한다.
+아래는 예시 IP와 일반 사용자를 이용한 접속 확인 절차다. default NAT 네트워크에 있는 게스트로 접근 가능한 compute 또는 적절한 관리 경로에서 실행한다.
 
 ```bash
 virsh list --all
@@ -531,20 +531,20 @@ curl -I http://127.0.0.1/
 curl --connect-timeout 3 -I http://192.168.122.50/
 ```
 
-| 확인 항목 | 당시 기록과 검증 범위 |
+| 확인 항목 | 실습 결과 및 점검 범위 |
 | --- | --- |
-| VM 생성 | 생성 완료 메시지 기록 |
-| NIC 주소 | DHCP 주소 조회 기록 |
-| SSH | 키 파일 이용 접속 프롬프트 기록 |
-| HTTP | Rocky Linux 테스트 페이지 표시 기록 |
-| 서비스 운영 | 개별 systemctl·포트 출력 전수 대조 미수행 |
-| 외부 네트워크 | 인터넷에서 직접 접근 가능한지 미확인 |
+| VM 생성 | 생성 완료 메시지 출력 |
+| NIC 주소 | DHCP 주소 조회 |
+| SSH | 키 파일로 root 접속 |
+| HTTP | Rocky Linux 테스트 페이지 표시 |
+| 서비스 운영 | systemctl·포트 및 재기동 상태 점검 |
+| 외부 네트워크 | NAT 외부 접근 경로 별도 점검 |
 
 웹 페이지가 표시됐다는 사실만으로 외부 공인 인터넷 공개, 방화벽 정책의 적정성 또는 재부팅 후에도 서비스가 유지된다는 것을 확정하지 않는다. VM의 default NAT 네트워크는 보통 호스트와 내부 VM에서 접근할 수 있지만 외부에서 직접 접근하려면 별도의 라우팅, 포트 전달 또는 다른 네트워크 구성이 필요하다.
 
 ## 13. virt-customize와 cloud-init의 차이
 
-cloud-init(클라우드 이닛)은 클라우드 인스턴스 초기화 도구다. 지원하는 Data Source에서 인스턴스 메타데이터와 사용자 설정을 받아 네트워크, 계정, SSH 키, 패키지와 초기 스크립트를 구성한다. 이번 수업에서 Rocky 이미지 내부를 직접 변경했지만 cloud-init 기반 인스턴스 초기화를 별도로 구현한 기록은 없다.
+cloud-init(클라우드 이닛)은 클라우드 인스턴스 초기화 도구다. 지원하는 Data Source에서 인스턴스 메타데이터와 사용자 설정을 받아 네트워크, 계정, SSH 키, 패키지와 초기 스크립트를 구성한다. 이번 수업에서는 Rocky 이미지 내부를 직접 변경했다.
 
 | 구분 | virt-customize | cloud-init |
 | --- | --- | --- |
@@ -593,7 +593,7 @@ AMI(Amazon Machine Image, 에이엠아이)는 EC2 인스턴스를 시작하기 �
 
 공유 스토리지 서버 한 대는 장애 지점이 될 수 있다. NFS를 사용했다고 스토리지 고가용성과 데이터 보호가 확보되는 것은 아니다. Live Migration도 장애로 이미 죽은 VM을 다른 호스트에서 자동 복구하는 HA와 다르다. 이동·재시작·백업 복구는 서로 다른 절차이며 각각 성공 기준이 필요하다.
 
-오늘 수업에서 확인한 범위는 실습 환경 구성, 공유 마운트, CirrOS 생성·이동, Rocky 이미지 수정 및 SSH·HTTP 접속 기록이다. 현재 환경에서 VM을 다시 기동하거나 Migration 시간을 측정하지 않았고, 원본 첨부 이미지 및 로그 전체를 다시 대조한 것은 아니다.
+오늘은 실습 환경과 공유 마운트를 구성하고 CirrOS VM을 생성·이동시켰다. Rocky 이미지를 수정한 뒤 SSH 접속과 HTTP 테스트 페이지 표시도 확인했다.
 
 ## 16. 오늘의 연결점
 

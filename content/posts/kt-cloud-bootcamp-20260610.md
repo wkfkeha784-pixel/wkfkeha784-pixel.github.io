@@ -14,7 +14,7 @@ tags: ["KT Cloud Bootcamp", "Linux", "Docker Swarm", "Overlay", "NFS", "Deployme
 
 전날에는 여러 컨테이너를 Compose로 구성하고 Swarm 클러스터에서 Service와 Routing Mesh의 동작을 확인했다. 이날은 서비스를 어느 노드에 배치할지 제어하고, 여러 노드에서 동일한 파일을 읽도록 공유 스토리지를 구성했다. 마지막에는 실행 중인 서비스의 이미지를 교체한 뒤 이전 설정으로 되돌리는 실습을 진행했다. 별도 특강에서는 클라우드 자원 사용량과 비용을 함께 관리하는 FinOps를 공부했다.
 
-당시 학습 기록에 남은 결과와 복습용 예제를 구분한다. 실제 내부 주소·계정·이미지 저장소 식별자·인증정보는 공개 예시로 치환하거나 제외했다. 아래 명령은 격리된 교육 환경을 전제로 한다. 참고 자료는 2026년 12월 복습 과정에서 확인했으며 현재 문서의 기능이 당시 설치 버전에서 모두 지원되었다는 뜻은 아니다.
+실습 주소·계정·이미지 저장소 식별자와 인증 관련 값은 예시다. 아래 명령은 격리된 교육 환경을 전제로 한다. 참고 자료는 2026년 12월에 확인했으며 설치 버전별 지원 기능을 구분해 적용한다.
 
 [부트캠프 5주차 학습기록](../kt-cloud-bootcamp-week-05/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -71,7 +71,7 @@ vim 설치, alias, 행번호 설정은 명령 실행 환경을 편리하게 만�
 
 ## 3. 네트워크·웹 서버·SSH 검증
 
-원본에는 잘못 설정된 기본 Gateway를 수정하는 문제가 있었다. 외부 IP 또는 도메인에 접근할 수 없을 때는 주소, 경로, DNS, 방화벽 및 실제 애플리케이션 연결을 구분해 확인해야 한다.
+실습 중 잘못 설정된 기본 Gateway를 수정했다. 외부 IP 또는 도메인에 접근할 수 없을 때는 주소, 경로, DNS, 방화벽 및 실제 애플리케이션 연결을 구분해 확인해야 한다.
 
 | 증상 | 우선 확인 |
 | --- | --- |
@@ -88,7 +88,7 @@ getent hosts example.com
 ss -lnt
 ```
 
-원본의 네트워크 설정은 ifcfg 파일과 NetworkManager를 사용했다. 이는 당시 배포판과 구성에 따른 방식이다. 새 배포판에서는 NetworkManager connection profile 등 다른 관리 방식이 사용될 수 있으므로 실제 설정의 소유자를 먼저 확인한다. 원격 세션에서 네트워크 재시작을 하면 현재 연결까지 끊길 수 있다. 관리 콘솔과 되돌릴 설정을 마련한 다음 변경한다.
+실습에서는 ifcfg 파일과 NetworkManager를 사용해 네트워크를 설정했다. 이는 당시 배포판과 구성에 따른 방식이다. 새 배포판에서는 NetworkManager connection profile 등 다른 관리 방식이 사용될 수 있으므로 실제 설정의 소유자를 먼저 확인한다. 원격 세션에서 네트워크 재시작을 하면 현재 연결까지 끊길 수 있다. 관리 콘솔과 되돌릴 설정을 마련한 다음 변경한다.
 
 웹 서버는 패키지 설치, 프로세스 실행, 부팅 시 자동 시작, 포트 수신, 외부 응답을 각각 확인한다. SSH에서 root 직접 로그인을 제한하는 설정도 복습했다. 기존 비root 관리 계정의 로그인 및 sudo 접근이 정상인지 확인하고, sshd 설정 검사와 별도 세션 접속을 거친 후 기존 세션을 종료한다.
 
@@ -117,7 +117,7 @@ docker service ls
 
 위 명령은 Manager에서 실행한다. Worker에서 docker ps를 실행하면 그 호스트의 컨테이너를 확인할 수 있다. 클러스터의 전체 Service를 조회하려면 Manager의 관리 권한이 필요하다.
 
-Join Token은 노드 등록을 제어하는 비밀값이다. Worker용과 Manager용 토큰의 권한이 다르며, 원본 출력에 포함된 토큰과 노드 ID는 공개 기록에서 제외했다.
+Join Token은 노드 등록을 제어하는 비밀값이다. Worker용과 Manager용 토큰의 권한이 다르며 토큰을 외부에 노출하지 않는다.
 
 ## 5. Replicated와 Global Service
 
@@ -130,7 +130,7 @@ Swarm의 Service에는 여러 실행 방식이 있다. 이날 복습한 두 가�
 
 Global이라고 해서 모든 노드에서 반드시 실행되는 것은 아니다. 노드 상태, Availability, 배치 조건, 자원 요구사항 등의 영향을 받는다. Replicated도 복제 수와 실제 호스트 수가 같다고 항상 하나씩 배치되는 것은 아니다.
 
-이전 서비스의 현재 Task 수와 목표 수를 비교한 다음 Scale 명령을 실행하는 방법을 공부했다. 원본에는 다음 명령이 기록되어 있다.
+이전 서비스의 현재 Task 수와 목표 수를 비교한 다음 Scale 명령을 실행하는 방법을 공부했다. 실습 명령은 다음과 같다.
 
 ```bash
 docker service scale web=3
@@ -195,7 +195,7 @@ ingress는 외부 요청을 받는 Service의 전달을 담당하고, 사용자 
 
 ## 8. 사용자 정의 Overlay와 Attachable
 
-원본에는 Manager에서 web 네트워크를 생성한 결과가 기록되어 있다.
+Manager에서 web Overlay 네트워크를 생성했다.
 
 ```bash
 docker network create --driver=overlay --attachable web
@@ -223,7 +223,7 @@ docker network inspect web
 
 ## 9. Node Label과 배치 제약
 
-수업에서는 Worker1과 Worker2가 서울 DC, Worker3가 제주 DC에 속한다고 가정했다. 실제로 서로 떨어진 두 데이터센터를 구축한 것이 아니라 노드의 메타데이터를 이용한 배치 실습이다.
+수업에서는 Worker1과 Worker2를 서울 DC, Worker3를 제주 DC로 가정하고 노드 메타데이터로 배치를 제어하는 실습을 진행했다.
 
 | 노드 | 실습 라벨 | 배치 가정 |
 | --- | --- | --- |
@@ -231,7 +231,7 @@ docker network inspect web
 | worker2 | zone=seoul | 서울 |
 | worker3 | zone=jeju | 제주 |
 
-원본에서 사용한 라벨 추가 명령이다. 실제 클러스터에서 실행하면 해당 노드의 배치 정책에 영향을 줄 수 있으므로 다른 Service가 같은 라벨을 사용하는지 확인한 뒤 변경한다.
+실습에서 사용한 라벨 추가 명령이다. 실제 클러스터에서 실행하면 해당 노드의 배치 정책에 영향을 줄 수 있으므로 다른 Service가 같은 라벨을 사용하는지 확인한 뒤 변경한다.
 
 ```bash
 docker node update --label-add zone=seoul worker1
@@ -262,7 +262,7 @@ docker service create --name httpd \
   httpd
 ```
 
-원본에서 확인한 상태는 다음과 같다.
+실습에서 확인한 Task 배치는 다음과 같다.
 
 | Task | 배치 노드 | 상태 |
 | --- | --- | --- |
@@ -306,7 +306,7 @@ NFS(Network File System, 네트워크 파일 시스템)는 서버에서 제공�
 
 ## 12. NFS 서버와 클라이언트 역할
 
-원본은 Manager에서 NFS 서버 패키지를 준비하고 Worker 세 대에 클라이언트 패키지를 설치하는 흐름이다. Ubuntu에서 서버 패키지는 일반적으로 nfs-kernel-server, 클라이언트 도구는 nfs-common이다. 당시 기록에는 nfs-server라는 이름도 등장하므로 실제 설치 배포판과 패키지명을 확인한다.
+Manager에서 NFS 서버 패키지를 준비하고 Worker 세 대에 클라이언트 패키지를 설치했다. Ubuntu에서 서버 패키지는 일반적으로 nfs-kernel-server, 클라이언트 도구는 nfs-common이다. 당시 수업에서는 nfs-server라는 이름도 사용했으므로 실제 설치 배포판과 패키지명을 확인한다.
 
 | 노드 | 역할 | 사용 경로 |
 | --- | --- | --- |
@@ -315,7 +315,7 @@ NFS(Network File System, 네트워크 파일 시스템)는 서버에서 제공�
 | worker2 | NFS Client, nginx Task | 컨테이너 웹 루트 |
 | worker3 | NFS Client, nginx Task | 컨테이너 웹 루트 |
 
-서버의 /etc/exports는 어떤 경로를 어떤 클라이언트에게 제공할지 정한다. 원본에는 /shared, 실습망 CIDR 및 rw,sync,no_root_squash 옵션이 기록되어 있다.
+서버의 /etc/exports는 어떤 경로를 어떤 클라이언트에게 제공할지 정한다. 실습에서는 /shared, 실습망 CIDR 및 rw,sync,no_root_squash 옵션을 사용했다.
 
 | 옵션 | 의미 및 주의점 |
 | --- | --- |
@@ -331,7 +331,7 @@ NFS(Network File System, 네트워크 파일 시스템)는 서버에서 제공�
 
 ## 13. NFS 공유 목록 확인
 
-원본에는 Worker 각각에서 NFS 서버의 공유 목록을 조회하여 /shared가 표시되었다는 기록이 있다. 아래 IP는 문서용 주소이며 실제 실습망 주소와 다르다.
+각 Worker에서 NFS 서버의 공유 목록을 조회해 /shared가 표시되는 것을 확인했다. 아래 IP는 문서용 예시다.
 
 ```bash
 showmount -e 192.0.2.50
@@ -358,7 +358,7 @@ systemctl status nfs-server --no-pager
 
 ## 14. NFS Mount 옵션의 쉼표 오류
 
-처음에는 docker service create의 --mount 옵션을 한 줄에 작성하여 NFS Volume을 연결하려 했다. 원본에서 핵심 오류 메시지는 다음과 같다.
+처음에는 docker service create의 --mount 옵션을 한 줄에 작성하여 NFS Volume을 연결하려 했다. 이때 발생한 핵심 오류 메시지는 다음과 같다.
 
 ```text
 invalid field 'rw' must be a key=value pair
@@ -376,7 +376,7 @@ nfsvers=4
 
 rw가 o 옵션 안의 값이 아니라 별도 필드로 처리되어 key=value 검증에서 실패했다.
 
-Docker 공식 문서에는 쉼표를 포함한 전체 volume-opt 필드를 내부 큰따옴표로 감싸는 NFSv4 예제가 있다. 아래는 인용 규칙의 구조를 설명하는 축약 예시다. 당일 직접 이 방식으로 수정하여 성공했다고 기록하는 것은 아니다.
+Docker 공식 문서에는 쉼표를 포함한 전체 volume-opt 필드를 내부 큰따옴표로 감싸는 NFSv4 예제가 있다. 아래는 인용 규칙의 구조를 설명하는 축약 예시다.
 
 ```text
 --mount '...,"volume-opt=o=addr=192.0.2.50,rw,nfsvers=4"'
@@ -399,7 +399,7 @@ Docker Stack은 관련 Service, Network 및 Volume 등의 설정을 묶어 Swarm
 | 설정 해석 | Compose Specification | Stack에서 지원하는 Compose v3 계열 |
 | 이미지 빌드 | build 지원 가능 | 미리 빌드한 이미지 사용 |
 
-현재 Docker 문서에서는 Stack 명령에 기존 Compose v3 형식의 호환성을 요구한다. 아래 예시는 원본의 실제 설정에 호환 형식 표시를 보완하고 주소만 문서용으로 바꾼 것이다. 설치된 Docker CLI와 Engine에서 지원하는 구문을 확인한다.
+현재 Docker 문서에서는 Stack 명령에 기존 Compose v3 형식의 호환성을 요구한다. 아래는 당시 설정을 바탕으로 호환 형식과 문서용 주소를 적용한 예시다. 설치된 Docker CLI와 Engine에서 지원하는 구문을 확인한다.
 
 ```yaml
 version: "3.8"
@@ -425,7 +425,7 @@ volumes:
       device: ":/shared"
 ```
 
-이 구성은 원본에서 읽기·쓰기로 공유한 실습 형태다. 운영에서는 이미지 버전 고정, 읽기 전용 마운트, NFS Export 제한, 필요한 계정 권한 등을 추가 검토한다.
+실습에서는 공유 경로를 읽기·쓰기로 사용했다. 운영에서는 이미지 버전 고정, 읽기 전용 마운트, NFS Export 제한, 필요한 계정 권한 등을 추가 검토한다.
 
 | 항목 | 역할 |
 | --- | --- |
@@ -439,7 +439,7 @@ local Driver를 사용하지만 실제 데이터는 원격 NFS 서버의 파일�
 
 ## 16. Stack 배포와 Task 배치 결과
 
-원본에서는 test.yml 파일을 만든 다음 Manager에서 다음 명령을 실행했다.
+test.yml 파일을 만든 다음 Manager에서 다음 명령을 실행했다.
 
 ```bash
 docker stack deploy -c test.yml myweb
@@ -447,7 +447,7 @@ docker stack deploy -c test.yml myweb
 
 이 명령은 새 Stack을 만들거나 기존 Stack을 갱신할 수 있다. 배포 전에 Stack 이름과 파일 내용, 기존 Service 포트, 이미지 접근, NFS 설정을 확인한다. 지원되는 환경에서는 docker stack config로 설정 모델을 점검할 수 있으나 실제 Mount 성공을 보장하지는 않는다.
 
-원본에서 확인한 서비스 목록은 다음과 같다.
+실습에서 확인한 서비스 목록은 다음과 같다.
 
 | Service | 복제 수 | 공개 포트 |
 | --- | --- | --- |
@@ -468,7 +468,7 @@ docker service ps myweb_nginx --no-trunc
 | myweb_nginx.2 | worker3 | Running |
 | myweb_nginx.3 | worker1 | Running |
 
-원본에서는 각 Worker에 Task 하나가 배치되었다. 이 결과는 해당 시점의 관찰값이며 배치 제약만으로 노드당 하나의 Task를 보장하는 설정은 아니다.
+각 Worker에 Task 하나가 배치됐다. 이는 해당 시점의 관찰값이며 배치 제약만으로 노드당 하나의 Task를 보장하는 설정은 아니다.
 
 ## 17. NFS 데이터 경로와 실제 응답
 
@@ -493,7 +493,7 @@ nginx reads /usr/share/nginx/html/index.html
 | myweb_nginx_nfs_vol | 기본 Stack 이름 규칙에 따른 실제 볼륨 이름 |
 | 192.0.2.50:/shared | 예시 NFS 서버의 Export |
 
-원본에는 네 노드의 8003 포트에 curl로 접속했을 때 같은 응답이 나타났다는 기록이 있다.
+네 노드의 8003 포트에 curl로 접속했을 때 같은 응답이 나타나는 것을 확인했다.
 
 ```text
 NFS nginx test from master shared directory
@@ -512,7 +512,7 @@ Changed from NFS shared storage
 > [!RESULT]
 > 당시 확인한 것은 NFS-backed nginx Service의 세 Task 배치, 네 노드 공개 포트의 응답, 공유 파일 변경 이후 동일한 내용의 응답이다. Routing Mesh를 통한 요청 전달과 공유 저장소의 동작을 확인했다. 각 HTTP 요청을 어느 Task가 처리했는지 식별한 로그와 Task별 직접 파일 검증은 남아 있지 않으므로 모든 Task가 각각 검증되었다고 단정하지 않는다.
 
-추가 검증에서는 각 Worker의 컨테이너에서 Mount 설정과 파일 체크섬을 비교하고, Task별 응답에 호스트 식별자를 부여하거나 직접 내부 접근 경로를 확인할 수 있다. 원본의 네 노드 접속 결과만으로 부하 분산 비율과 모든 Task의 개별 동작을 증명할 수 없기 때문이다.
+Task별 동작과 부하 분산을 확인하려면 각 Worker의 컨테이너에서 Mount 설정과 파일 체크섬을 비교하고, Task별 응답에 호스트 식별자를 부여하거나 직접 내부 접근 경로를 확인할 수 있다.
 
 ## 18. 공유 스토리지의 장애 범위
 
@@ -529,11 +529,11 @@ NFS를 사용하면 여러 노드가 같은 데이터를 접근할 수 있다. �
 이번 실습에서는 Manager가 NFS 서버를 겸했다. 따라서 관리 영역과 저장소가 하나의 호스트에 의존하는 구조였다. 공유 파일을 변경해 즉시 배포하는 것이 편리할 수 있지만 여러 파일의 갱신 중 부분 상태가 노출될 수 있다. 쓰기 동시성 및 원자적 배포 방식도 고려한다.
 
 > [!WARNING]
-> NFS는 공유 스토리지이지 자체적으로 백업이나 고가용성을 보장하는 기술이 아니다. NFS 서버 이중화, 스냅샷·일관된 백업, 복원 시험과 데이터 변경 정책을 별도로 검토해야 한다. 이날 실제 Worker 장애·NFS 서버 장애·복구 시간 시험은 기록되어 있지 않다.
+> NFS는 공유 스토리지이지 자체적으로 백업이나 고가용성을 보장하는 기술이 아니다. NFS 서버 이중화, 스냅샷·일관된 백업, 복원 시험과 데이터 변경 정책을 별도로 검토해야 한다.
 
 ## 19. 서비스 이미지 변경과 포트 오류
 
-다음 실습은 같은 Service를 Blue 이미지에서 Green 이미지로 바꾸고 다시 Blue로 되돌리는 과정이었다. 기존 실습 이미지의 계정과 Repository 이름은 공개용 예시로 변경했다.
+다음 실습에서는 같은 Service를 Blue 이미지에서 Green 이미지로 바꾸고 다시 Blue로 되돌렸다. 이미지 이름은 예시다.
 
 초기에는 강의 자료의 8888:8000 포트 매핑을 사용했지만 브라우저에 ERR_CONNECTION_REFUSED가 표시되었다. Worker의 docker ps에서 해당 이미지의 PORTS에 80/tcp가 보였다.
 
@@ -542,7 +542,7 @@ NFS를 사용하면 여러 노드가 같은 데이터를 접근할 수 있다. �
 | 초기 | 8888 | 8000 |
 | 수정 | 8888 | 80 |
 
-80/tcp 표시 자체는 이미지의 EXPOSE 등 포트 선언을 보여주는 단서이며 실제 listen 상태를 증명하는 것은 아니다. 원본에서는 대상 포트를 80으로 수정하고 다시 Service를 생성했을 때 BLUE PAGE가 표시되었다. 따라서 이번 장애는 포트 대상의 불일치와 부합한다. 당시 프로세스 소켓 출력 및 패킷 캡처 전체는 남아 있지 않다.
+80/tcp 표시 자체는 이미지의 EXPOSE 등 포트 선언을 보여주는 단서이며 실제 listen 상태를 증명하는 것은 아니다. 대상 포트를 80으로 수정하고 Service를 다시 생성하자 BLUE PAGE가 표시됐다. 이번 장애는 포트 대상의 불일치와 부합한다.
 
 복습할 때는 Manager의 Service 설정과 Worker의 컨테이너 상태를 분리해 조회한다.
 
@@ -567,7 +567,7 @@ docker service create --name testweb \
   registry.example.com/team/web:blue
 ```
 
-원본에는 testweb이 3/3이고 세 Worker에 Task가 배치되었으며 브라우저에서 BLUE PAGE를 확인했다는 기록이 있다. 이후 동일한 Service의 이미지를 Green으로 갱신했다.
+testweb이 3/3이고 세 Worker에 Task가 배치된 상태에서 브라우저로 BLUE PAGE를 확인했다. 이후 동일한 Service의 이미지를 Green으로 갱신했다.
 
 ```bash
 docker service update \
@@ -575,7 +575,7 @@ docker service update \
   testweb
 ```
 
-원본에 남은 수렴 메시지:
+업데이트 수렴 메시지:
 
 ```text
 overall progress: 3 out of 3 tasks
@@ -588,7 +588,7 @@ verify: Service testweb converged
 
 ## 21. Green에서 Blue로 Rollback
 
-이후 원본에서는 다음 명령을 실행했다.
+이후 다음 명령으로 이전 서비스 설정을 복원했다.
 
 ```bash
 docker service rollback testweb
@@ -709,7 +709,7 @@ Right-Sizing(라이트사이징)은 워크로드의 실제 수요에 적합한 �
 
 ## 27. Kubernetes 자원 관리와 자동 확장
 
-Swarm에서 Replica 수를 조정한 경험을 Kubernetes 비용 최적화의 개념과 연결했다. 이날 Kubernetes 클러스터에 다음 기능을 실제 설치하거나 검증한 것은 아니다.
+FinOps 특강에서는 Swarm에서 Replica 수를 조정한 경험을 Kubernetes 비용 최적화 개념과 연결했다.
 
 | 항목 | 주요 역할 |
 | --- | --- |

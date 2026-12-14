@@ -14,7 +14,7 @@ tags: ["KT Cloud Bootcamp", "Ansible", "IaC", "Git", "CI/CD", "Linux", "Apache",
 
 어제는 관리 노드에서 두 compute 서버로 SSH 접속하고 Ansible의 첫 Playbook을 실행했다. 오늘은 패키지와 서비스를 관리하는 것에서 시작해 파일 내용 변경, Git 저장소 배포, 설정 변경에 따른 서비스 재시작으로 자동화 범위를 넓혔다. 후반에는 Ubuntu 서버 두 대를 추가해 서로 다른 Linux 배포판을 같은 Playbook으로 관리했다.
 
-당시 실습 기록과 이후 복습을 위해 보완한 코드 예시는 구분한다. 실습 IP, 개인 저장소 주소, 인증 정보는 공개용으로 변경하거나 제외했다. 기술 용어의 한국어 발음은 근사 표기다.
+실습 IP, 저장소 주소와 코드의 계정·인증 관련 값은 예시다. 복습용 코드는 별도로 표시한다. 기술 용어의 한국어 발음은 근사 표기다.
 
 [부트캠프 4주차 학습기록](../kt-cloud-bootcamp-week-04/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -51,7 +51,7 @@ Terraform(테라폼)은 Provider(프로바이더)를 통해 자원 API와 통신
 
 Terraform 구성에서 자원 블록을 제거하면 해당 관리 자원의 제거가 계획될 수 있다. 실제 삭제 여부는 State, lifecycle 설정, 이동·제거 선언, Provider의 동작과 변경 계획에 따라 판단한다. 파일을 지우는 행위가 그 즉시 클라우드 자원을 삭제하는 것은 아니다.
 
-Ansible(앤서블)도 선언적인 모듈을 제공하고 클라우드 자원을 프로비저닝할 수 있다. Terraform과 Ansible의 경계를 절대적으로 구분하지 않는다. 예를 들어 Terraform이 VM과 네트워크를 만들고 Ansible이 OS 패키지·웹서버를 준비하는 조합이 가능하다. CloudFormation과 OpenStack Heat 역시 각 플랫폼의 자원 관리 도구로 설명되었다. 이날 Terraform apply나 실제 Jenkins Pipeline 구축을 완료한 기록은 아니다.
+Ansible(앤서블)도 선언적인 모듈을 제공하고 클라우드 자원을 프로비저닝할 수 있다. Terraform과 Ansible의 경계를 절대적으로 구분하지 않는다. 예를 들어 Terraform이 VM과 네트워크를 만들고 Ansible이 OS 패키지·웹서버를 준비하는 조합이 가능하다. CloudFormation과 OpenStack Heat 역시 각 플랫폼의 자원 관리 도구다. Terraform과 Jenkins Pipeline은 IaC 및 CI/CD 개념 학습에서 다뤘다.
 
 ## 3. Ansible 구성요소와 문서 확인
 
@@ -78,7 +78,7 @@ ansible-doc ansible.builtin.git
 
 ![SSH 접속 사용자와 become 권한 상승](../../images/kt-cloud-bootcamp-20260602/ssh-become.svg)
 
-원본에서는 root로 Playbook을 실행했을 때 대상 서버에 root로 접속하려다 Permission denied가 발생했다. 일반 실습 사용자로 다시 실행하여 SSH 접속 및 권한 상승을 수행했다. 이는 YAML 문법과 별개의 연결 오류다.
+root로 Playbook을 실행했을 때 대상 서버에 root로 접속하려다 Permission denied가 발생했다. 일반 실습 사용자로 다시 실행하여 SSH 접속 및 권한 상승을 수행했다. 이는 YAML 문법과 별개의 연결 오류다.
 
 ```text
 Permission denied (publickey,gssapi-keyex,gssapi-with-mic,password)
@@ -110,7 +110,7 @@ ansible -i inventory.ini rocky -m ansible.builtin.command \
 
 ![웹서버 구성 작업의 순서](../../images/kt-cloud-bootcamp-20260602/web-playbook.svg)
 
-수업에서는 first.yml에 httpd, vim, git 설치를 작성하고 service, copy 모듈을 추가했다. 아래는 Rocky 전용 그룹과 안전한 자체 HTML을 사용하는 재구성 예시다. 실제 웹서버 교체가 필요한 경우 승인된 실습 서버에서만 실행한다.
+수업에서는 first.yml에 httpd, vim, git 설치를 작성하고 service, copy 모듈을 추가했다. 아래는 Rocky 전용 그룹과 직접 작성한 HTML을 사용하는 복습 예시다. 실제 웹서버 교체가 필요한 경우 승인된 실습 서버에서만 실행한다.
 
 ```yaml
 ---
@@ -148,7 +148,7 @@ ansible -i inventory.ini rocky -m ansible.builtin.command \
 
 gather_facts: false는 자동 시스템 정보 수집을 생략한다. 대상 OS가 이미 고정되고 해당 정보가 필요 없는 경우 유용할 수 있다. 모듈 자체가 실행 중 필요한 정보를 조회할 수도 있으므로 모든 원격 정보 수집이 사라진다는 의미는 아니다.
 
-원본에서는 curl로 외부 웹페이지 HTML을 내려받아 배포했다. 실제 웹서비스를 복제한 것이 아니고 외부 페이지의 HTML을 저장한 실습이다. 외부 리소스, JavaScript, 쿠키, API, 저작권과 사용 조건이 별도로 적용된다. 공개 재현 예제는 직접 작성한 HTML을 사용한다.
+curl로 외부 웹페이지 HTML을 내려받아 배포했다. 외부 사이트 전체를 복제한 것이 아니라 HTML 응답 본문을 파일로 저장한 실습이다. 외부 리소스, JavaScript, 쿠키, API, 저작권과 사용 조건이 별도로 적용된다. 재현 예제에서는 직접 작성한 HTML을 사용한다.
 
 ```bash
 ansible-playbook -i inventory.ini first.yml --syntax-check
@@ -162,7 +162,7 @@ ansible-playbook -i inventory.ini first.yml --check --diff
 
 ![최초 변경과 재실행 시 변경 없음](../../images/kt-cloud-bootcamp-20260602/idempotent-runs.svg)
 
-Idempotency(아이덤포턴시, 멱등성)는 같은 목표 상태와 조건에서 반복 적용해도 불필요한 변경을 추가로 발생시키지 않는 성질이다. 원본에는 다음 두 단계의 실행 요약이 기록되어 있다.
+Idempotency(아이덤포턴시, 멱등성)는 같은 목표 상태와 조건에서 반복 적용해도 불필요한 변경을 추가로 발생시키지 않는 성질이다. 실습의 실행 요약은 다음과 같다.
 
 | 실행 | compute1·2 각각 | 해석 |
 | --- | --- | --- |
@@ -170,11 +170,11 @@ Idempotency(아이덤포턴시, 멱등성)는 같은 목표 상태와 조건에�
 | firewalld 작업 포함 재실행 | ok=4 changed=0 | 네 작업 성공, 추가 변경 보고 없음 |
 | 파일 모듈 확장 | ok=9 changed=5 | 새 작업과 명령 실행으로 변경 보고 |
 
-세 경우 모두 원본에는 unreachable=0, failed=0이 기록됐다. 두 번째 결과는 그때의 서버 상태에 대해 해당 네 작업이 이미 만족되었음을 보여준다. 이후 추가한 모든 작업이나 모든 모듈이 멱등성을 가진다는 증거는 아니다.
+세 실행 모두 unreachable=0, failed=0이었다. 두 번째 결과는 그때의 서버 상태에 대해 해당 네 작업이 이미 만족되었음을 보여준다. 이후 추가한 모든 작업이나 모든 모듈이 멱등성을 가진다는 증거는 아니다.
 
 changed는 모듈이 변경을 보고한 횟수이며, 실제로 수정된 파일 수나 서비스 수와 동일하지 않다. 명령형 모듈은 상태 변화 없이 명령을 실행한 것만으로 changed를 보고할 수 있다.
 
-원본은 교육 편의상 firewalld 중지와 SELinux enforcement 해제를 사용했다. 운영에서는 방화벽을 유지하고 필요한 HTTP 포트와 출발지 범위만 허용하며, SELinux 정책과 파일 컨텍스트를 적용한다. 해당 보안 설정 해제 명령은 재현 예제에서 제외했다.
+교육 환경에서는 firewalld를 중지하고 SELinux enforcement를 해제했다. 운영에서는 방화벽을 유지하고 필요한 HTTP 포트와 출발지 범위만 허용하며, SELinux 정책과 파일 컨텍스트를 적용한다.
 
 ## 7. 파일 관리 모듈의 선택
 
@@ -189,7 +189,7 @@ changed는 모듈이 변경을 보고한 횟수이며, 실제로 수정된 파�
 | blockinfile | 마커로 구분한 블록 | 마커 충돌과 위치 고려 |
 
 > [!WARNING]
-> 원본에서는 a.txt를 state: touch로 생성하고 모든 사용자에게 읽기·쓰기·실행 권한을 부여했다. 일반 웹 파일에 모두 쓰기 권한을 주는 것은 위험하다. mode는 문자열로 인용하고 최소 권한으로 설정한다.
+> 실습에서는 a.txt를 state: touch로 생성하고 모든 사용자에게 읽기·쓰기·실행 권한을 부여했다. 일반 웹 파일에 모두 쓰기 권한을 주는 것은 위험하다. mode는 문자열로 인용하고 최소 권한으로 설정한다.
 
 ```yaml
 - name: Ensure lab text exists
@@ -207,7 +207,7 @@ state: file은 기존 파일 속성을 관리하지만 없는 파일을 생성�
 
 ## 8. lineinfile과 반복 처리
 
-원본에서는 first line을 추가하고 with_items로 second line, third line, forth line을 반복 삽입했다. forth는 원본의 실제 문자열이며 fourth가 순서상 올바른 영어 표현이다.
+first line을 추가하고 with_items로 second line, third line, forth line을 반복 삽입했다. 실습에서는 forth로 입력했지만 순서상 올바른 영어 표현은 fourth다.
 
 ```yaml
 - name: Ensure required lines
@@ -265,7 +265,7 @@ folded: >-
 
 literal의 실제 문자열은 alpha와 beta 사이에 개행이 있고 folded는 공백이 있다. 설정 블록처럼 행 구조가 중요한 경우 literal을 사용한다.
 
-원본에서 두 compute에 a.txt를 조회해 다음과 같은 내용이 확인됐다. 이때는 수업에서 사용한 기본 마커와 철자를 유지한다.
+두 compute의 a.txt를 조회해 다음 내용을 확인했다. 수업에서 사용한 기본 마커와 철자를 그대로 표시한다.
 
 ```text
 first line
@@ -289,7 +289,7 @@ forth line
 | 권장 용도 | 단순 실행 및 조회 | 셸 기능이 실제 필요할 때 |
 | 변경 판단 | 명시적인 조건 필요할 수 있음 | 명시적인 조건 필요할 수 있음 |
 
-원본에서 cat으로 파일 내용을 읽은 결과에도 CHANGED가 표시되었다. 읽기 작업에 changed_when: false를 사용하는 것은 조회의 의미를 명확히 보고하는 보완이다.
+cat으로 파일 내용을 읽은 결과에도 CHANGED가 표시됐다. 읽기 작업에 changed_when: false를 사용하는 것은 조회의 의미를 명확히 보고하는 보완이다.
 
 ```yaml
 - name: Inspect lab text
@@ -315,7 +315,7 @@ register(레지스터)는 작업 결과를 변수에 저장한다. changed_when�
 
 Git(깃)은 분산 버전 관리 시스템이며 GitHub(깃허브)는 Git 저장소 호스팅과 협업 서비스다. clone은 저장소를 복제하는 과정이고 checkout은 선택한 리비전의 파일을 작업 디렉터리에 준비하는 과정이다.
 
-원본에서 compute 서버의 /var/www/html/shop에 Git 저장소를 배포했다. 첫 웹 확인에서는 SHOP PAGE : VERSION2가, 원격 변경 후 Playbook을 다시 실행했을 때는 SHOP PAGE : VERSION0602가 표시됐다. git task는 두 compute에서 changed였고 당시 전체 recap은 각각 ok=10 changed=4 unreachable=0 failed=0이었다.
+compute 서버의 /var/www/html/shop에 Git 저장소를 배포했다. 첫 웹 확인에서는 SHOP PAGE : VERSION2가, 원격 변경 후 Playbook을 다시 실행했을 때는 SHOP PAGE : VERSION0602가 표시됐다. git task는 두 compute에서 changed였고 당시 전체 recap은 각각 ok=10 changed=4 unreachable=0 failed=0이었다.
 
 이날 사람이 Playbook을 실행한 것이며 GitHub push가 자동으로 배포를 시작하는 Pipeline까지 구성한 것은 아니다.
 
@@ -342,7 +342,7 @@ shop_repo와 shop_revision은 사전에 승인된 실제 저장소 URL 및 커�
 update: true는 무조건 최신 브랜치 HEAD를 서비스에 적용한다는 뜻이 아니다. version 설정에 따라 특정 리비전을 유지할 수 있다. 운영 배포는 승인된 커밋 또는 검증된 Artifact를 지정하여 재현성과 롤백 기준을 확보하는 것이 좋다.
 
 > [!WARNING]
-> 원본에서는 저장소 전체를 웹 루트에 clone했다. 이 경우 .git 디렉터리나 비공개 설정이 외부에 노출될 위험이 있다. 새 운영 예시는 소스를 웹 루트 바깥에 checkout하고 공개 대상 파일만 선별하여 배포한다.
+> 실습에서는 저장소 전체를 웹 루트에 clone했다. 이 경우 .git 디렉터리나 비공개 설정이 외부에 노출될 위험이 있다. 운영 예시는 소스를 웹 루트 바깥에 checkout하고 공개 대상 파일만 선별하여 배포한다.
 
 ## 12. Git 변경에서 실제 서비스 배포까지
 
@@ -378,9 +378,9 @@ Docker 컨테이너가 같은 이미지로 실행된다고 해서 외부 환경 
 
 Apache httpd(아파치 에이치티티피디)는 HTTP 웹서버다. Listen 지시문은 서버가 어떤 주소·포트에서 연결을 수신할지를 정의한다. 수업에서는 80번에서 8888번으로 변경했다.
 
-원본 패턴은 ^Listen\s+[0-9]+였다. Python 정규표현식에서 ^는 시작, \s+는 하나 이상의 공백 문자, [0-9]+는 숫자 한 개 이상을 뜻한다. 원본 패턴은 단순 포트 설정을 찾을 수 있지만 줄 끝이 고정되지 않았고 들여쓰기·주소 지정 형태·복수 Listen 설정을 충분히 고려하지 않는다.
+실습 패턴은 ^Listen\s+[0-9]+였다. Python 정규표현식에서 ^는 시작, \s+는 하나 이상의 공백 문자, [0-9]+는 숫자 한 개 이상을 뜻한다. 이 패턴은 단순 포트 설정을 찾을 수 있지만 줄 끝이 고정되지 않았고 들여쓰기·주소 지정 형태·복수 Listen 설정을 충분히 고려하지 않는다.
 
-| 줄 | 원본 패턴 | 좁힌 예시 패턴 |
+| 줄 | 실습 패턴 | 좁힌 예시 패턴 |
 | --- | --- | --- |
 | Listen 80 | 일치 | 일치 |
 | Listen 8888 | 일치 | 일치 |
@@ -398,7 +398,7 @@ httpd -t
 
 grep -E는 POSIX 확장 정규표현식을 사용하며 Ansible regexp의 Python 정규표현식과 문법이 완전히 같지 않다. 위 조회는 다른 Include 파일의 Listen까지 확인하는 검사는 아니다. 실제 구성 파일 전체와 include 관계를 확인한다.
 
-원본은 gawk, /etc/passwd 필드 분리 및 정규표현식의 문자 클래스·수량자·선택·그룹을 연습했다.
+gawk, /etc/passwd 필드 분리 및 정규표현식의 문자 클래스·수량자·선택·그룹을 연습했다.
 
 ```bash
 printf '%s\n' 'labuser:x:1001:1001:Lab User:/home/labuser:/bin/bash' |
@@ -411,7 +411,7 @@ printf '%s\n' 'labuser:x:1001:1001:Lab User:/home/labuser:/bin/bash' |
 
 ![후보 파일 생성, 검증 성공 시 반영, 실패 시 기존 파일 유지](../../images/kt-cloud-bootcamp-20260602/validate-flow.svg)
 
-원본에서는 lineinfile의 validate를 사용해 임시 파일에 Listen 8888 문구가 들어 있는지를 grep으로 검사했다. %s는 Ansible이 준비한 임시 파일의 경로로 치환된다.
+lineinfile의 validate를 사용해 임시 파일에 Listen 8888 문구가 들어 있는지를 grep으로 검사했다. %s는 Ansible이 준비한 임시 파일의 경로로 치환된다.
 
 ```yaml
 validate: "grep 'Listen 8888' %s"
@@ -464,7 +464,7 @@ Handler는 보통 play 내 정해진 구간 이후 실행된다. 즉시 실행�
 
 ## 16. 포트 변경 결과와 운영 검증
 
-원본에는 두 compute에서 Listen 변경과 RUNNING HANDLER [restart httpd]가 각각 changed로 출력됐고, 전체 recap은 각각 ok=12 changed=4 unreachable=0 failed=0이었다. compute1의 서비스망 8888 포트에서 앞서 배포한 웹페이지가 나타난 기록도 있다.
+두 compute에서 Listen 변경과 RUNNING HANDLER [restart httpd]가 각각 changed로 출력됐고, 전체 recap은 각각 ok=12 changed=4 unreachable=0 failed=0이었다. compute1의 서비스망 8888 포트에서 앞서 배포한 웹페이지도 확인했다.
 
 ![구성 검증과 실제 서비스 연결을 분리](../../images/kt-cloud-bootcamp-20260602/port-verification.svg)
 
@@ -478,13 +478,13 @@ curl --fail --show-error --max-time 5 http://127.0.0.1:8888/
 실제 사용자 경로의 HTTP 응답도 별도로 확인해야 한다. 관리망에서만 접속하거나 loopback에서 확인한 결과는 서비스망의 접근 허용을 증명하지 못한다. 포트 변경 전 기존 연결의 영향, 포트 충돌, 방화벽 zone과 SELinux 정책을 검토한다.
 
 > [!NOTE]
-> 다음 작업에서 포트 변경이 없으면 Handler가 실행되지 않을 것으로 기대할 수 있지만, 원본에 그 재실행 결과가 별도로 남아 있지 않다. 앞서 ok=4 changed=0으로 확인된 일반 구성관리 재실행과 이 Handler 재실행 기대값을 혼동하지 않는다.
+> 다음 실행에서 포트 변경이 없으면 해당 변경 작업으로 Handler가 통지되지 않을 것으로 기대할 수 있다. 앞서 ok=4 changed=0으로 확인한 일반 구성관리 재실행과는 별도의 검증이다.
 
 ## 17. Rocky와 Ubuntu 혼합 환경
 
 ![두 종류의 Linux 배포판과 공통 관리 노드](../../images/kt-cloud-bootcamp-20260602/mixed-os.svg)
 
-후반부에는 compute3·compute4에 Ubuntu 24.04를 추가했다. mgmt에서 네 compute 모두 Ansible ping pong과 become 후 whoami root 응답을 확인한 기록이 있다.
+후반부에는 compute3·compute4에 Ubuntu 24.04를 추가했다. mgmt에서 네 compute 모두 Ansible ping pong과 become 후 whoami root 응답을 확인했다.
 
 | 호스트 | 배포판 | 패키지 관리자 |
 | --- | --- | --- |
@@ -493,7 +493,7 @@ curl --fail --show-error --max-time 5 http://127.0.0.1:8888/
 | compute3 | Ubuntu 24.04 | apt |
 | compute4 | Ubuntu 24.04 | apt |
 
-원본의 설치 준비에는 SSH 서비스 활성화, 계정·공개키 등록, 방화벽·sudo·runlevel 조정이 있다. 운영에서는 기본 보안 정책을 무력화하지 않고 관리망에서의 필요한 접근만 허용한다. 기존 키를 불필요하게 복사하거나 노출하지 않는다. Ubuntu와 Rocky의 Python 및 모듈 의존성은 사용하는 Ansible 버전의 지원 범위를 확인한다.
+실습 환경을 준비하면서 SSH 서비스 활성화, 계정·공개키 등록, 방화벽·sudo·runlevel 조정을 진행했다. 운영에서는 기본 보안 정책을 무력화하지 않고 관리망에서의 필요한 접근만 허용한다. 기존 키를 불필요하게 복사하거나 노출하지 않는다. Ubuntu와 Rocky의 Python 및 모듈 의존성은 사용하는 Ansible 버전의 지원 범위를 확인한다.
 
 ```ini
 [rocky]
@@ -530,7 +530,7 @@ Facts(팩츠)는 대상 시스템에서 수집한 배포판·버전·네트워�
           {{ ansible_facts['distribution_version'] }}
 ```
 
-원본에서는 ansible_pkg_mgr, ansible_distribution, ansible_distribution_version과 같은 최상위 변수로 조회했다. 보완 예시는 ansible_facts 딕셔너리를 직접 사용한다. 최상위 Fact 변수 주입 여부는 Ansible 설정과 버전에 영향을 받는다.
+실습에서는 ansible_pkg_mgr, ansible_distribution, ansible_distribution_version과 같은 최상위 변수로 조회했다. 보완 예시는 ansible_facts 딕셔너리를 직접 사용한다. 최상위 Fact 변수 주입 여부는 Ansible 설정과 버전에 영향을 받는다.
 
 ```bash
 ansible -i inventory.ini compute -m ansible.builtin.setup \
@@ -543,9 +543,9 @@ Facts 전체를 공개 로그에 남기면 실제 주소·호스트명·장비 �
 
 ![호스트별 Facts 평가와 설치 작업 분기](../../images/kt-cloud-bootcamp-20260602/facts-when.svg)
 
-when(웬)은 각 호스트에 대해 작업 실행 여부를 결정하는 조건식이다. 원본에서는 action: "{{ ansible_pkg_mgr }} name=httpd state=latest" 형태로 동적 모듈을 선택하고 Rocky와 Ubuntu 조건을 나눴다.
+when(웬)은 각 호스트에 대해 작업 실행 여부를 결정하는 조건식이다. 실습에서는 action: "{{ ansible_pkg_mgr }} name=httpd state=latest" 형태로 동적 모듈을 선택하고 Rocky와 Ubuntu 조건을 나눴다.
 
-새 예시에서는 각 모듈을 명시적으로 작성하고 state: present를 사용한다. 최신 버전 설치보다 이미 승인된 상태를 보장하려는 목적에 맞춘 것이다.
+보완 예시에서는 각 모듈을 명시적으로 작성하고 state: present를 사용한다. 최신 버전 설치보다 이미 승인된 상태를 보장하려는 목적에 맞춘 것이다.
 
 ```yaml
 ---
@@ -574,20 +574,20 @@ when(웬)은 각 호스트에 대해 작업 실행 여부를 결정하는 조건
 
 이 Playbook은 패키지 존재를 확인하는 범위이며 서비스 시작·외부 접근 여부를 검증하지 않는다. apt 저장소 메타데이터 갱신 필요성 및 설치에 따른 자동 시작 여부는 배포판 정책을 확인한다. package 모듈을 이용하면 일반적인 패키지 관리자 차이를 추상화할 수 있지만 httpd와 nginx처럼 이름과 목표가 다르면 변수나 분기 설계가 필요하다.
 
-원본의 3rd.yml에서 root 원격 인증 오류가 발생한 뒤 일반 사용자로 전환하여 재실행했다. 최종 Rocky 두 서버는 기존 httpd 상태를 만족했고 Ubuntu 두 서버는 nginx 설치 변경을 보고했다.
+3rd.yml에서 root 원격 인증 오류가 발생한 뒤 일반 사용자로 전환하여 재실행했다. 최종 Rocky 두 서버는 기존 httpd 상태를 만족했고 Ubuntu 두 서버는 nginx 설치 변경을 보고했다.
 
-| 호스트 | Rocky 작업 | Ubuntu 작업 | 원본 recap |
+| 호스트 | Rocky 작업 | Ubuntu 작업 | 실행 recap |
 | --- | --- | --- | --- |
 | compute1 | ok | skipped | ok=2 changed=0 skipped=1 |
 | compute2 | ok | skipped | ok=2 changed=0 skipped=1 |
 | compute3 | skipped | changed | ok=2 changed=1 skipped=1 |
 | compute4 | skipped | changed | ok=2 changed=1 skipped=1 |
 
-모두 failed=0이라는 기록이 있다. gather_facts와 해당 OS의 패키지 작업이 ok에 포함되고 다른 OS 작업은 skipped로 표시된다. skipped는 조건이 거짓일 때 정상적으로 나타날 수 있다. 지원하지 않는 OS에서 모든 설치 작업이 건너뛰어지는 문제를 방지하기 위해 보완 예제에는 assert를 추가했다.
+모두 failed=0이었다. gather_facts와 해당 OS의 패키지 작업이 ok에 포함되고 다른 OS 작업은 skipped로 표시된다. skipped는 조건이 거짓일 때 정상적으로 나타날 수 있다. 지원하지 않는 OS에서 모든 설치 작업이 건너뛰어지는 문제를 방지하기 위해 보완 예제에는 assert를 추가했다.
 
 ## 20. 결과 검증과 다음 학습
 
-| 영역 | 원본에서 확인된 범위 |
+| 영역 | 실습 결과 |
 | --- | --- |
 | 첫 웹 구성 | 두 서버 ok=3 changed=3 |
 | 기존 구성 재실행 | 두 서버 ok=4 changed=0 |
@@ -596,9 +596,9 @@ when(웬)은 각 호스트에 대해 작업 실행 여부를 결정하는 조건
 | Handler | 양쪽 restart 변경 보고, compute1:8888 웹 확인 |
 | 이기종 환경 | 네 서버 pong, become 후 root 응답, Facts 출력 |
 | OS 분기 | Rocky ok·Ubuntu changed, 각 skipped=1 |
-| 별도 확인 필요 | Handler 재실행, 전 노드 HTTP 응답, 운영 방화벽·SELinux 정책, 실제 전원 상태 |
+| 후속 점검 | Handler 재실행, 전 노드 HTTP 응답, 운영 방화벽·SELinux 정책, 전원 상태 |
 
-새 예시의 syntax-check, check mode 및 실제 원격 적용은 각각 별개다. 원본의 관리자 권한·보안 정책 완화와 종료 명령은 현재 운영 지시가 아니다. 실습 중 마지막 서버 종료 과정도 기록되어 있으나 연결 단절과 실제 전원 상태를 구분한다.
+보완 예시의 syntax-check, check mode 및 실제 원격 적용은 각각 별개다. 운영에서는 보안 정책 완화와 서버 종료 전에 권한 및 영향 범위를 확인한다. 실습 마지막에는 서버 종료 과정을 다뤘으며, 연결 단절과 실제 전원 상태는 구분한다.
 
 다음 학습에서는 Inventory 변수, group_vars, vars_files, OS별 작업 분리, HAProxy 설정 템플릿 및 AWS 자원 자동화를 공부한다. 여러 서버에서 같은 명령을 실행하는 것을 넘어 대상의 상태와 환경 차이를 제어하고 배포를 검증하는 것이 이번 수업의 핵심이었다.
 
