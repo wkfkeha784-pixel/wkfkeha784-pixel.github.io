@@ -14,7 +14,7 @@ tags: ["KT Cloud Bootcamp", "Ansible", "Nginx", "HAProxy", "Jinja2", "AWS", "VPC
 
 앞선 학습에서는 Ansible로 파일과 서비스를 관리하고, Handler와 Facts를 이용해 서버별 작업을 분기했다. 이번에는 서버마다 다른 값과 설정을 Playbook에서 분리하고, 작업 파일 자체를 선택하는 구조로 개선했다. 이어서 nginx 웹서버 세 대와 HAProxy 한 대를 구성한 뒤 AWS API로 네트워크 자원을 생성했다.
 
-당시 기록에 나타난 실행 결과와 이후 복습을 위해 보완한 예제는 구분한다. 실제 실습 IP, 계정명, 자원 ID, 인증정보는 공개하지 않는다. 아래 주소·이름·코드는 공개용 예시이며 기술 용어의 한국어 발음은 근사 표기다.
+주소·이름·코드의 실습 값은 예시다. 복습용 코드는 별도로 표시한다. 기술 용어의 한국어 발음은 근사 표기다.
 
 [부트캠프 4주차 학습기록](../kt-cloud-bootcamp-week-04/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -102,7 +102,7 @@ node_label: seoul-primary
 
 `group_vars`와 `host_vars`는 Ansible의 기본 변수 플러그인이 읽는 정해진 디렉터리명이다. 파일 이름은 대상 그룹 또는 호스트 별칭과 맞춘다. Inventory와 Playbook 위치에 따라 변수 검색 경로가 달라질 수 있으므로 디렉터리를 함께 버전 관리한다.
 
-수업에서는 `test2.yml`에서 `admin_file`을 파일명에 대입했다. 서울 그룹 두 대에 seoulfile.txt, 제주 그룹 두 대에 jejufile.txt가 존재하는 것을 확인한 기록이 있다. 아래는 원본의 root 홈 파일 생성 대신 전용 실습 디렉터리를 사용한 복습 예제다.
+수업에서는 `test2.yml`에서 `admin_file`을 파일명에 대입했다. 서울 그룹 두 대에 seoulfile.txt, 제주 그룹 두 대에 jejufile.txt가 존재하는 것을 확인했다. 아래 복습 예제에서는 실습 당시 사용한 root 홈 대신 전용 실습 디렉터리를 사용한다.
 
 ```yaml
 - name: Manage group-specific study files
@@ -227,7 +227,7 @@ ansible all -i hosts.lst -m ansible.builtin.setup -a 'filter=ansible_distributio
 
 위 코드는 설치 구조를 설명하는 보완 예시다. 실제 수업 Playbook은 OS마다 설치 및 서비스 작업을 여러 개로 나누었다. apt 목록 갱신과 패키지 설치는 다른 동작이다. 운영 서버에서 단순 설치가 목적이라면 전체 패키지를 무조건 upgrade하지 않는다.
 
-실제 수업의 최초 nginx 실행 결과는 다음과 같이 기록되어 있다.
+첫 nginx 실행 결과는 다음과 같다.
 
 | 호스트 종류 | ok | changed | failed | skipped |
 | --- | ---: | ---: | ---: | ---: |
@@ -270,7 +270,7 @@ printf '%s\n' 'LAB' | sudo tee /var/www/html/index.html
 
 `get_url`은 HTTP/HTTPS 등으로 파일을 받아 대상 호스트에 저장하는 모듈이다. 보통 Ansible 제어 노드가 아니라 관리 대상 서버에서 네트워크 요청을 수행한다. 관리 노드에서 접속되는 주소가 모든 대상에서도 접속된다고 가정하면 안 된다.
 
-원본에서는 외부 웹페이지를 받아 nginx의 index.html에 저장했고 화면에 외부 페이지 내용이 나타난 사례가 기록되어 있다. 이는 웹페이지 응답 본문을 파일로 배포한 것이며 외부 사이트 전체를 복제한 것이 아니다. 이미지·CSS·JS가 절대 또는 상대 경로를 사용하면 별도 요청이 필요할 수 있다.
+외부 웹페이지 HTML을 받아 nginx의 index.html에 저장하고 브라우저에서 페이지 내용이 나타나는 것을 확인했다. 이는 웹페이지 응답 본문을 파일로 배포한 것이며 외부 사이트 전체를 복제한 것이 아니다. 이미지·CSS·JS가 절대 또는 상대 경로를 사용하면 별도 요청이 필요할 수 있다.
 
 아래는 승인된 HTTPS 배포 파일과 SHA-256 값을 사전에 제공받는 구조의 예시다. artifact_url, artifact_sha256은 실제 배포 담당자가 제공해야 하며 아래 태스크만 실행해 외부 파일을 임의로 받아서는 안 된다.
 
@@ -301,7 +301,7 @@ printf '%s\n' 'LAB' | sudo tee /var/www/html/index.html
 
 ![지원 OS 검증 후 작업 파일 선택](../../images/kt-cloud-bootcamp-20260604/include-dispatch.svg)
 
-`when`은 호스트별로 task 실행 조건을 평가한다. OS별로 5개 작업이 있고 서로 다른 OS가 각각 200대라면 잘못된 분기 쪽에서 각 1,000개씩 skip이 기록될 수 있다. skip은 실패가 아니지만 반복 조건이 늘어나면 로그에서 중요한 실패를 찾기 어려워진다. 이 숫자는 설명용 산술 예시이며 실제 벤치마크는 아니다.
+`when`은 호스트별로 task 실행 조건을 평가한다. OS별로 5개 작업이 있고 서로 다른 OS가 각각 200대라면 해당하지 않는 분기에서 각 1,000개씩 skip이 발생할 수 있다. skip은 실패가 아니지만 반복 조건이 늘어나면 로그에서 중요한 실패를 찾기 어려워진다. 수치는 설명용 산술 예시다.
 
 첫 개선은 다음처럼 동적 포함을 사용한 것이다.
 
@@ -313,9 +313,9 @@ tasks:
     when: ansible_facts['distribution'] == 'Ubuntu'
 ```
 
-`include_tasks`(인클루드 태스크)는 실행 중 조건이나 변수에 따라 task 목록을 불러오는 동적 포함 기능이다. 위 구조에서는 각 호스트에 해당하지 않는 include 작업 하나가 남는다. 실제 수업에서도 네 서버 모두 skipped=1로 기록되었다.
+`include_tasks`(인클루드 태스크)는 실행 중 조건이나 변수에 따라 task 목록을 불러오는 동적 포함 기능이다. 위 구조에서는 각 호스트에 해당하지 않는 include 작업 하나가 남는다. 실습에서도 네 서버 모두 skipped=1이었다.
 
-두 번째 개선은 실행할 파일 이름을 하나로 결정한 뒤 한 번만 포함하는 구조다. 원본에는 Rocky·Ubuntu 이외의 기본 파일명을 선택하는 식이 있었지만 지원하지 않는 배포판을 자동으로 처리한다고 가정하면 안 된다. 아래 보완 예시는 허용 목록과 명시적인 오류 처리를 사용한다.
+두 번째 개선은 실행할 파일 이름을 하나로 결정한 뒤 한 번만 포함하는 구조다. 실습에서는 Rocky·Ubuntu 이외의 기본 파일명을 선택하는 식을 사용했지만 지원하지 않는 배포판을 자동으로 처리한다고 가정하면 안 된다. 아래 보완 예시는 허용 목록과 명시적인 오류 처리를 사용한다.
 
 ```yaml
 - name: Configure backend servers
@@ -364,7 +364,7 @@ tasks:
 
 이 구조는 OS 분기를 한 지점에서 관리하고 이후 공통 작업을 공유한다. 파일 이름을 임의 문자열로 조합하면 존재하지 않는 파일을 찾거나 의도하지 않은 파일을 포함할 수 있으므로 지원 OS와 파일의 대응을 고정했다. 조건의 실행 비용이 줄 수 있지만 실측 시간 개선을 보장하지 않는다.
 
-| 방식 | 실제 기록 또는 해석 |
+| 방식 | 실습 결과 및 해석 |
 | --- | --- |
 | 각 task에 when | Rocky skipped=3, Ubuntu skipped=2 |
 | 두 include + when | 각 호스트 skipped=1 |
@@ -410,7 +410,7 @@ Load Balancer(로드밸런서, 부하분산기)는 여러 backend 서버 중 요
 
 L4에서 UDP 지원 여부는 제품과 구현 방식에 따라 다르다. HAProxy의 일반적인 mode tcp 설정을 모든 UDP 서비스에 그대로 적용할 수 있다는 의미가 아니다. L7 라우팅은 해당 HTTP 정보를 해석할 수 있는 위치에서 가능하다. TLS가 종단되지 않으면 암호화된 HTTP 경로나 헤더를 직접 확인할 수 없다.
 
-원본 실습은 compute1~3에 nginx, compute4에 HAProxy를 설치한 단일 LB 구성이다. 실제 backend 통신에 사용한 주소 대역과 브라우저에서 접근하는 주소 대역이 달랐다. 다음 예시는 실제 주소 대신 다른 실습용 주소를 사용한다.
+compute1~3에 nginx, compute4에 HAProxy를 설치해 단일 LB를 구성했다. backend 통신에 사용한 주소 대역과 브라우저에서 접근하는 주소 대역은 달랐다. 다음 주소는 실습 구조를 설명하기 위한 예시다.
 
 ```ini
 [backendweb]
@@ -454,7 +454,7 @@ Jinja2(진자투)는 변수와 제어문을 사용해 텍스트를 생성하는 
 
 수업에서는 노드 이름, Linux 배포판, IP 주소를 웹페이지에 표시하도록 구성했다. 실제 운영 서비스에 내부 IP·호스트명·배포판을 외부에 그대로 공개하는 것은 피한다. 이 예시는 격리된 학습망에서 요청이 어떤 backend로 전달됐는지 식별하려는 목적이다.
 
-`groups['backendweb']`은 Inventory에 등록된 호스트 이름 목록이다. 호스트 이름이 IP 자체인 원본 환경에서는 직접 server 줄에 사용할 수 있었지만 별칭을 사용하면 DNS가 해석하지 못할 수 있다. `hostvars[host]`를 이용해 명시적으로 서비스 주소를 가져오는 것이 안전하다.
+`groups['backendweb']`은 Inventory에 등록된 호스트 이름 목록이다. 실습에서는 호스트 이름으로 IP를 사용해 직접 server 줄에 넣을 수 있었지만 별칭을 사용하면 DNS가 해석하지 못할 수 있다. `hostvars[host]`를 이용해 명시적으로 서비스 주소를 가져오는 것이 안전하다.
 
 ## 12. HAProxy 설정 파일 구성
 
@@ -491,7 +491,7 @@ server compute2 10.40.1.12:80 check
 server compute3 10.40.1.13:80 check
 ```
 
-원본에서는 `loop.index`로 web1, web2, web3 이름을 생성했다. 목록 순서가 달라지면 번호가 바뀔 수 있으므로 여기서는 유효한 고정 호스트 이름을 사용했다. 실제 설정에 들어갈 이름과 주소는 Inventory에서 검증한다.
+실습에서는 `loop.index`로 web1, web2, web3 이름을 생성했다. 목록 순서가 달라지면 번호가 바뀔 수 있으므로 여기서는 유효한 고정 호스트 이름을 사용했다. 실제 설정에 들어갈 이름과 주소는 Inventory에서 검증한다.
 
 ## 13. HAProxy 구성 검증과 Handler
 
@@ -546,7 +546,7 @@ Handler(핸들러)는 변경된 task의 notify에 의해 실행되는 후속 작
 
 ![TCP 연결부터 최종 HTTP 응답까지의 검증 범위](../../images/kt-cloud-bootcamp-20260604/health-checks.svg)
 
-수업 기록에서 compute4의 브라우저 접속은 compute3의 nginx 페이지를 반환했고, HAProxy 통계 페이지에서는 web1·web2·web3 모두 UP, active backend 3개를 확인했다. 두 번째 서버 페이지가 즉시 보이지 않는 현상만으로 backend가 누락됐다고 결론 내릴 수 없었다.
+브라우저에서 compute4에 접속하자 compute3의 nginx 페이지가 반환됐다. HAProxy 통계 페이지에서는 web1·web2·web3 모두 UP, active backend 3개를 확인했다. 두 번째 서버 페이지가 즉시 보이지 않는 현상만으로 backend가 누락됐다고 결론 내릴 수 없다.
 
 Health Check(헬스 체크)는 LB가 backend의 상태를 판단하는 시험이다. 일반적인 server 줄의 check는 기본적으로 TCP 접속 가능 여부를 확인한다. HTTP 상태나 내용까지 확인하려면 HTTP 기반 검사를 별도로 구성한다.
 
@@ -585,11 +585,11 @@ done
 | LB 경유 curl | 실제 사용자 경로의 응답 |
 
 > [!WARNING]
-> 원본의 stats 경로는 /haproxy?stats였다. 운영에서 통계 페이지를 공개 서비스 frontend에 인증 없이 노출하면 내부 서버 상태와 트래픽 정보가 노출될 수 있다. 별도 관리 주소, 인증·접근 제어 또는 안전한 모니터링 수집 경로를 사용한다. 수업에서는 방화벽을 일시 중지했지만 실제 운영에서는 필요한 출발지·목적지·포트만 허용한다.
+> 실습의 stats 경로는 /haproxy?stats였다. 운영에서 통계 페이지를 공개 서비스 frontend에 인증 없이 노출하면 내부 서버 상태와 트래픽 정보가 노출될 수 있다. 별도 관리 주소, 인증·접근 제어 또는 안전한 모니터링 수집 경로를 사용한다. 수업에서는 방화벽을 일시 중지했지만 실제 운영에서는 필요한 출발지·목적지·포트만 허용한다.
 
 ## 15. 로컬 환경 정리와 역할 기반 대상 지정
 
-AWS 실습 전 nginx와 HAProxy를 제거했다. 처음에는 nginx 제거 Playbook에 hosts: all을 지정해 nginx를 설치하지 않은 compute4에서 service not found가 발생했다. compute1~3의 nginx 삭제는 수행되었고 이후 loadbalancer만 지정한 HAProxy 제거 작업은 failed=0, skipped=0으로 기록되었다.
+AWS 실습 전 nginx와 HAProxy를 제거했다. 처음에는 nginx 제거 Playbook에 hosts: all을 지정해 nginx를 설치하지 않은 compute4에서 service not found가 발생했다. compute1~3의 nginx를 삭제했고 이후 loadbalancer만 지정한 HAProxy 제거 작업은 failed=0, skipped=0이었다.
 
 > [!NOTE]
 > 이 사례의 핵심은 개별 명령의 성공 여부보다 역할별 작업 범위다. 패키지 설치 Playbook과 제거 Playbook은 가능한 한 동일한 Inventory 그룹을 사용한다. 운영 환경에서는 삭제보다 중지와 트래픽 차단을 먼저 고려하고 의존성·설정 백업·롤백 경로를 점검한다.
@@ -623,7 +623,7 @@ Terraform은 선언형 구성, 자원 수명주기, 의존 관계 및 State를 �
 
 ![AWS 인증과 SDK 실행 환경의 연결](../../images/kt-cloud-bootcamp-20260604/aws-credentials.svg)
 
-CLI(Command Line Interface, 씨엘아이)는 터미널에서 명령으로 서비스를 제어하는 인터페이스다. IAM(Identity and Access Management, 아이앰)은 AWS 인증 주체와 권한을 관리하는 서비스다. 수업에서는 IAM 사용자의 액세스 키를 발급해 관리 노드에서 aws configure로 설정했다. 실제 키 및 계정 정보는 기록하지 않는다.
+CLI(Command Line Interface, 씨엘아이)는 터미널에서 명령으로 서비스를 제어하는 인터페이스다. IAM(Identity and Access Management, 아이앰)은 AWS 인증 주체와 권한을 관리하는 서비스다. 수업에서는 IAM 사용자의 액세스 키를 발급해 관리 노드에서 aws configure로 설정했다.
 
 현재 운영에서는 장기 키를 생성하기보다 조직에서 승인된 IAM 역할 또는 IAM Identity Center(구 AWS SSO)를 통한 임시 자격 증명을 우선 고려한다. SSO(Single Sign-On)는 한 인증 세션으로 허가된 서비스에 접근하는 방식이다.
 
@@ -637,7 +637,7 @@ aws configure list --profile lab
 
 STS(Security Token Service, 에스티에스)는 임시 보안 자격 증명을 제공하는 서비스다. get-caller-identity는 호출자 계정과 ARN 등 인증 주체를 보여준다. 이 호출이 성공해도 VPC 생성 권한까지 존재한다는 뜻은 아니다. ARN(Amazon Resource Name)은 AWS 자원을 식별하는 이름이다.
 
-수업에서는 S3(Simple Storage Service, 에스쓰리) 버킷 생성·목록 조회·삭제를 실행해 API 접근을 확인했다. 버킷은 객체 저장 공간의 논리적 컨테이너다. 실제 수업 기록에는 테스트 버킷 삭제가 명시돼 있다. 아래는 조회만 수행하는 예시다.
+S3(Simple Storage Service, 에스쓰리) 테스트 버킷 생성·목록 조회·삭제를 실행해 API 접근을 확인했다. 버킷은 객체 저장 공간의 논리적 컨테이너다. 아래는 조회만 수행하는 예시다.
 
 ```bash
 aws s3 ls --profile lab
@@ -689,7 +689,7 @@ VPC(Virtual Private Cloud, 브이피씨)는 AWS 리전 안에서 논리적으로
 
 /16은 IPv4 주소 65,536개, /24는 256개를 포함한다. AWS는 일반적인 IPv4 Subnet에서 처음 네 주소와 마지막 주소를 예약하므로 /24에서 인스턴스 등에 할당할 수 있는 주소 수는 일반적으로 251개다. 다른 VPC나 온프레미스와 연결할 예정이라면 CIDR 중복을 피해야 한다.
 
-다음은 원본 Playbook의 구조를 공개용으로 다시 작성한 예시다. 실제 AWS 자원 생성 작업을 포함하므로 계정, 리전, 이름, IAM 권한, 과금 가능성을 검토하고 명시적으로 실행을 허용해야 한다. 기본적으로 실행을 차단하는 assert를 넣었다.
+다음은 자원 생성 Playbook의 보완 예시다. 실제 AWS 자원 생성 작업을 포함하므로 계정, 리전, 이름, IAM 권한, 과금 가능성을 검토하고 명시적으로 실행을 허용해야 한다. 기본적으로 실행을 차단하는 assert를 넣었다.
 
 ```yaml
 - name: Provision lab network
@@ -770,7 +770,7 @@ vpc_create_result:
     state: available
 ```
 
-`vpc_create_result.vpc.id`는 최상위 결과 안의 vpc 객체에 있는 id를 읽는다. 원본 실습에서는 Subnet 생성 단계에 등록 결과 변수가 undefined라는 오류가 발생했고 변수 이름의 오타 또는 참조 위치를 수정한 뒤 생성했다.
+`vpc_create_result.vpc.id`는 최상위 결과 안의 vpc 객체에 있는 id를 읽는다. Subnet 생성 단계에서 등록 결과 변수가 undefined라는 오류가 발생했고 변수 이름 또는 참조 위치를 수정한 뒤 Subnet을 생성했다.
 
 | 증상 | 조사 항목 |
 | --- | --- |
@@ -796,26 +796,26 @@ aws ec2 describe-subnets --profile lab --region us-west-2 \
   --query 'Subnets[].{Id:SubnetId,Vpc:VpcId,Cidr:CidrBlock,AZ:AvailabilityZone,State:State}'
 ```
 
-수업에서는 AWS 콘솔에서 VPC와 Subnet의 Available 상태를 확인한 기록이 있다. 이 글의 새 Playbook을 실제 AWS 계정에 적용한 것은 아니다.
+수업에서는 AWS 콘솔에서 VPC와 Subnet의 Available 상태를 확인했다. 위 Playbook은 복습 예시다.
 
 ## 21. 네트워크 생성 이후의 운영 경계
 
 VPC와 Subnet을 만들었다고 EC2 인스턴스나 인터넷 연결이 자동으로 완성되는 것은 아니다. Public Subnet은 인터넷 게이트웨이(IGW, Internet Gateway)로 가는 경로가 연결된 Subnet을 의미한다. IPv4 인터넷 통신에는 인스턴스의 공인 주소, 적절한 라우팅과 보안 정책도 필요하다. Security Group은 인스턴스 등 ENI에 적용되는 상태 기반 접근 제어이며 Network ACL은 Subnet 수준의 별도 접근 제어다.
 
-| 자원 또는 조건 | 이번 수업 확인 범위 |
+| 자원 또는 조건 | 실습 결과 및 점검 범위 |
 | --- | --- |
-| VPC, Subnet | 생성 및 Available 기록 |
+| VPC, Subnet | 생성 및 Available 확인 |
 | EC2 | 이번 실습에서 신규 생성하지 않음 |
 | 인터넷 연결 | 별도 구성·검증 필요 |
-| S3 테스트 버킷 | 삭제 기록 |
+| S3 테스트 버킷 | 삭제 완료 |
 | VPC/Subnet | 다음 수업을 위해 유지 |
-| 장기 비용 | 현재 청구 내역 확인하지 않음 |
+| 비용 | 실습 종료 후 연결 자원 및 청구 내역 점검 |
 
 VPC와 Subnet 자체에는 일반적으로 별도의 기본 사용 요금이 없지만 연결된 NAT Gateway, Load Balancer, 공인 IPv4, EC2, EBS, 데이터 전송, VPC Endpoint 등의 요금은 별개다. 실습 종료 후 비용이 나가는 자원이 남아 있는지 확인하고 승인된 범위에서만 정리한다. 연결된 자원이 있는 VPC를 삭제할 때에는 의존성 순서와 소유권 확인이 필요하다.
 
 ## 22. 실습 결과 및 정리
 
-| 실습 | 수업 원본에서 확인한 결과 |
+| 실습 | 결과 |
 | --- | --- |
 | 그룹 변수 | 그룹별 파일 존재 확인 |
 | nginx 초기 설치 | Rocky ok3 changed2 / Ubuntu ok4 changed1, 각각 failed0 |
@@ -828,7 +828,7 @@ VPC와 Subnet 자체에는 일반적으로 별도의 기본 사용 요금이 없
 | AWS 인증 및 S3 | 호출자 확인, 버킷 생성·조회·삭제 |
 | AWS VPC/Subnet | SDK 및 register 오류 수정 후 Available 확인 |
 
-동적 include의 성능 개선 수치, 전체 HTTP 요청의 균등 분산, 장애 주입 시 자동 제외 및 복구, HAProxy 고가용성, 클라우드 자원의 현재 상태는 확인하지 않았다. 원본 첨부자료 전체를 대조하거나 수업 환경을 다시 실행한 것도 아니다. 신규 예제의 구문 검증, 원격 적용, 서비스 상태, 실제 사용자 응답은 각각 다른 검증 단계다.
+동적 include의 성능 개선 수치, 전체 HTTP 요청의 균등 분산, 장애 주입 시 자동 제외 및 복구, HAProxy 고가용성, 클라우드 자원의 현재 상태는 확인하지 않았다. 신규 예제의 구문 검증, 원격 적용, 서비스 상태, 실제 사용자 응답은 각각 다른 검증 단계다.
 
 오늘의 핵심은 값·대상·구성·실행 환경을 분리하는 것이다. 같은 Playbook을 여러 환경에서 사용하려면 변수의 최종값, 실제 OS, 접속 주소, 렌더링 결과, 인증 주체를 확인해야 한다. HAProxy 구성으로 서버 간 연결을 자동화했고 AWS 실습에서는 앞 작업의 결과를 다음 자원 생성에 전달하는 의존 관계까지 다뤘다.
 

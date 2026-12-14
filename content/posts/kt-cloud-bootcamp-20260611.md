@@ -1,9 +1,9 @@
 ---
-title: "06.11 - Swarm Config·Secret·Stack 및 OpenStack 1-node 구축"
+title: "06.11 - Swarm Config·Secret·Stack 및 OpenStack 1-node 구축 시도"
 date: 2026-12-05
 draft: false
 record_period: "학습일 2026.06.11"
-description: "Docker Swarm의 설정 파일·비밀정보 관리와 Elastic Stack 배포, OpenStack의 구성요소 및 Kolla-Ansible 1-node 구축 실습."
+description: "Docker Swarm의 설정 파일·비밀정보 관리와 Elastic Stack 배포, OpenStack 구성요소, Kolla-Ansible 1-node 구축 시도 및 배포 오류 점검."
 categories: ["Learning"]
 series: ["KT Cloud 부트캠프"]
 weeks: ["KT Cloud 부트캠프 5주차"]
@@ -14,7 +14,7 @@ tags: ["KT Cloud Bootcamp", "Docker Swarm", "Docker Config", "Docker Secret", "D
 
 전날에는 Swarm 서비스의 배치 위치와 NFS 공유 저장소를 구성하고, 실행 중인 서비스를 갱신한 뒤 이전 설정으로 되돌렸다. 이날 오전에는 이미지와 설정 파일을 분리하는 Config, 비밀정보를 필요한 서비스에만 제공하는 Secret, 여러 서비스를 선언형 파일로 배포하는 Stack을 공부했다. 오후에는 컨테이너 운영에서 IaaS 플랫폼 구축으로 학습 범위를 넓혔다.
 
-당시 학습 기록의 관찰 결과와 복습용 예제를 구분한다. 실제 실습 주소, 인증정보와 리소스 ID는 공개 기록에서 제외하거나 예시로 바꿨다. 과거 이미지 버전은 수업 당시의 학습 이력이며 현재 운영 권장 버전이 아니다. OpenStack 실습은 당일 배포 시도 후 오류로 보류되었다.
+실습 주소와 리소스 식별자는 예시다. 복습용 코드는 별도로 표시하며 과거 이미지 버전은 당시 실습 조건이다. OpenStack은 당일 배포를 시도했으나 오류로 구축을 보류했다.
 
 [부트캠프 5주차 학습기록](../kt-cloud-bootcamp-week-05/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -38,7 +38,7 @@ Config와 Secret은 모두 서비스에 파일을 제공할 수 있지만 목적
 
 Docker Config는 Swarm Service가 사용할 일반 설정 데이터를 클러스터에서 관리하는 객체다. 설정 파일을 모든 Worker의 특정 경로에 미리 복사하는 대신 필요한 Service에 Config를 연결한다. Swarm Manager에서 객체를 등록하고 Service 설정에서 사용할 대상을 지정한다.
 
-원본에서 수행한 첫 실습은 민감하지 않은 문자열을 표준 입력으로 전달하는 방식이었다.
+첫 실습에서는 민감하지 않은 문자열을 표준 입력으로 전달해 Config를 생성했다.
 
 ```bash
 echo "test1=hello" | docker config create test1config -
@@ -52,7 +52,7 @@ echo "test1=hello" | docker config create test1config -
 | test1config | 객체 이름 |
 | - | 파일 경로 대신 표준 입력 사용 |
 
-Config 생성 후 ID가 출력되었으며 목록에서 test1config를 확인했다. 실제 리소스 ID는 생략한다.
+Config 생성 후 ID가 출력됐고 목록에서 test1config를 확인했다.
 
 Manager에서 다음 명령으로 객체 이름을 확인할 수 있다.
 
@@ -72,7 +72,7 @@ docker config ls
 }
 ```
 
-위 출력은 원본의 주요 필드만 남긴 축약 예시다. 이 값은 실제 Config 데이터인 test1=hello와 마지막 줄바꿈을 Base64로 표현한 것이다. 객체가 생성되었다는 사실과 해당 Config가 이미 컨테이너에 주입되었다는 사실은 다르다. 이 단계에서는 Config 등록과 조회까지만 확인했다.
+위는 주요 필드만 나타낸 축약 출력 예시다. 이 값은 실제 Config 데이터인 test1=hello와 마지막 줄바꿈을 Base64로 표현한 것이다. 객체 생성과 컨테이너 주입은 서로 다른 단계다. 여기서는 Config 등록과 조회를 확인했다.
 
 ## 3. Base64는 암호화가 아니다
 
@@ -138,7 +138,7 @@ SEVMTE8K + LF (config2.json의 실제 파일 내용)
 U0VNVFRFOEsK
 ```
 
-따라서 원본의 Data를 한 번 디코딩하면 파일 내용이 나오고, 다시 한 번 디코딩하면 최초 문자열이 나온다.
+Data를 한 번 디코딩하면 파일 내용이 나오고, 다시 한 번 디코딩하면 최초 문자열이 나온다.
 
 ```bash {class="copy-code"}
 printf '%s' 'U0VNVFRFOEsK' | base64 -d
@@ -154,7 +154,7 @@ printf '%s' 'U0VNVFRFOEsK' | base64 -d | base64 -d
 ![HELLO 문자열을 먼저 Base64로 파일에 기록하고 Config inspect가 파일 바이트를 다시 Base64로 표현하는 과정](../../images/kt-cloud-bootcamp-20260611/config-double-base64.svg)
 
 > [!RESULT]
-> 원본에는 Config 목록, Label 및 Data 조회와 두 단계의 디코딩 결과가 기록되어 있다. 두 번 디코딩한 이유는 Docker가 모든 Config에 이중 암호화를 적용해서가 아니라 실습 파일을 먼저 인코딩했기 때문이다.
+> Config 목록과 Label 및 Data를 조회하고 두 단계로 디코딩했다. 두 번 디코딩한 이유는 Docker가 모든 Config에 이중 암호화를 적용해서가 아니라 실습 파일을 먼저 인코딩했기 때문이다.
 
 실제 서비스를 사용할 때 Docker가 애플리케이션이 원하는 내용으로 추가 디코딩해 주는 것은 아니다. 등록한 파일 내용이 어떤 형식인지 확인하고 그 형식에 맞춰 사용하는 것이 중요하다.
 
@@ -162,9 +162,9 @@ printf '%s' 'U0VNVFRFOEsK' | base64 -d | base64 -d
 
 이번에는 텍스트를 등록하는 데서 나아가 nginx가 제공할 HTML 파일을 Config로 전달했다.
 
-당시에는 curl -L로 외부 웹페이지의 HTML 응답을 받아 index.html로 저장했다. -L은 HTTP 리다이렉션을 따라가는 옵션이다. HTML 문서 하나를 다운로드한 것이므로 원본 사이트의 서버, 데이터베이스, 외부 API 및 정적 자산까지 복제한 것은 아니다. 내려받은 HTML에 포함된 외부 스크립트나 링크도 남아 있을 수 있다.
+curl -L로 외부 웹페이지의 HTML 응답을 받아 index.html로 저장했다. -L은 HTTP 리다이렉션을 따라가는 옵션이다. HTML 문서 하나를 다운로드한 것이므로 사이트의 서버, 데이터베이스, 외부 API 및 정적 자산까지 복제한 것은 아니다. 내려받은 HTML에 포함된 외부 스크립트나 링크도 남아 있을 수 있다.
 
-실습에서 사용한 외부 사이트의 HTML은 공개 원고에 재배포하지 않는다. 복습할 때는 아래처럼 직접 작성한 짧은 HTML을 사용하면 동작을 분리해 확인할 수 있다. 새 격리 디렉터리에서 실행하는 별도 예제이며 당시 원본 파일 내용은 아니다.
+외부 HTML을 사용할 때는 저작권과 이용 조건을 확인한다. 복습할 때는 아래처럼 직접 작성한 짧은 HTML을 사용하면 동작을 분리해 확인할 수 있다. 새 격리 디렉터리에서 실행하는 별도 예제다.
 
 ```bash
 printf '%s\n' '<h1>Swarm config lab</h1>' > index.html
@@ -193,7 +193,7 @@ docker service create --replicas 1 --name myconfig1 \
 
 ## 7. Config 주입 오류와 브라우저 확인
 
-첫 시도에서 source와 target 사이에 쉼표 대신 점을 넣었다. 원본에 남은 오류의 핵심은 다음과 같다.
+첫 시도에서 source와 target 사이에 쉼표 대신 점을 넣어 다음 오류가 발생했다.
 
 ```text
 config not found: myconfig1.target=/usr/share/nginx/html/index.html
@@ -215,7 +215,7 @@ docker service ps myconfig1
 ![Config myconfig1을 nginx의 index.html 경로에 제공하고 8010 공개 포트로 확인한 실습 구성과 source target 구분](../../images/kt-cloud-bootcamp-20260611/config-nginx-injection.svg)
 
 > [!RESULT]
-> 당시 브라우저의 접속 대상은 실습 노드의 8010 포트였으며 nginx 기본 페이지 대신 외부 사이트에서 받아 온 HTML 기반 화면이 표시되었다. 확인한 것은 Config 파일 주입 및 nginx의 응답이다. 해당 사이트 전체를 복제하거나 외부 연동까지 검증한 것은 아니다.
+> 구분자를 수정한 뒤 실습 노드의 8010 포트에 접속하자 nginx 기본 페이지 대신 외부 사이트에서 받아 온 HTML 기반 화면이 표시됐다. 이 실습에서는 Config 파일 주입과 nginx의 HTML 응답을 확인했다.
 
 일반적인 ingress publish를 사용하면 실제 접근 가능한 Swarm 노드의 공개 포트에서 요청을 받을 수 있다. 단일 호스트 Port Publish와 동일하게 특정 Task의 실행 위치만으로 접근 가능한 노드를 결정하지 않는다.
 
@@ -233,7 +233,7 @@ Swarm Config의 데이터는 생성 후 직접 덮어쓰는 방식으로 관리�
 
 예를 들어 nginx-conf-v1과 nginx-conf-v2처럼 설정 버전을 구분할 수 있다. 참조를 변경하는 작업은 Service 업데이트에 해당하므로 기존 Task가 교체될 수 있다.
 
-이전 Config가 Service의 복구에 필요하다면 참조 관계를 확인하고 보존한다. 새 설정을 등록했다는 이유만으로 기존 객체를 즉시 삭제하지 않는다. 이날 실습에서 실제로 Config 버전 교체 및 장애 롤백까지 수행한 기록은 없다. 위 표는 실습을 운영 방식으로 확장한 복습 내용이다.
+이전 Config가 Service의 복구에 필요하다면 참조 관계를 확인하고 보존한다. 새 설정을 등록했다는 이유만으로 기존 객체를 즉시 삭제하지 않는다. 위 표는 Config 버전 교체와 롤백을 운영에 적용하는 복습 예시다.
 
 ## 9. Docker Secret과 Config의 보호 범위
 
@@ -256,7 +256,7 @@ Docker는 Swarm Secret의 저장 및 노드 사이 전달 과정에 보호 장�
 
 ## 10. Secret 생성 및 이름 연결
 
-원본에서는 먼저 문자열 Secret을 만들어 목록과 inspect 출력에 실제 값이 노출되지 않는 것을 확인했다. 이어서 MySQL에 연결하기 위한 mysql_pwd라는 이름을 사용했다. 처음 사용한 Secret 이름과 Service에서 참조할 source 이름이 다르면 연결할 객체를 찾지 못할 수 있다.
+문자열 Secret을 만들어 목록과 inspect 출력에 실제 값이 노출되지 않는 것을 확인했다. 이어 MySQL 연결을 위해 mysql_pwd라는 이름을 사용했다. 생성한 Secret 이름과 Service에서 참조할 source 이름이 다르면 연결할 객체를 찾지 못할 수 있다.
 
 실제 실습 비밀번호는 원고에 포함하지 않는다. 복습 예제로는 보호된 입력 파일을 읽어 Secret을 등록하는 구조를 사용할 수 있다.
 
@@ -285,7 +285,7 @@ source와 target은 서로 같아야 하는 값이 아니다. source는 기존 �
 
 이전 WordPress·MySQL Compose 실습에서는 DB 비밀번호를 환경변수로 전달했다. 이번에는 MySQL 이미지의 초기화 스크립트가 Secret 파일에서 값을 읽도록 지정했다.
 
-원본에 기록된 최종 Service 생성 형태는 다음과 같다. 실제 Secret 값은 필요하지 않으므로 명령에 포함하지 않았다.
+실습에서 사용한 최종 Service 생성 형태는 다음과 같다.
 
 ```bash
 docker service create --name sql \
@@ -312,7 +312,7 @@ _FILE은 Docker 자체가 임의의 환경변수를 파일에서 읽어 주는 �
 
 ## 12. MySQL Service 오류와 정상 실행 확인
 
-원본에는 서비스 생성 과정에서 세 가지 오류가 발생한 기록이 있다.
+서비스 생성 과정에서 다음 세 가지 오류가 발생했다.
 
 | 오류 | 해당 단계 | 해석 및 대응 |
 | --- | --- | --- |
@@ -320,7 +320,7 @@ _FILE은 Docker 자체가 임의의 환경변수를 파일에서 읽어 주는 �
 | Detected task failure | Task 실행 | Service 생성 이후 컨테이너 실행 실패 |
 | service sql already exists | 재생성 | 이전 실패 과정에서 Service 객체가 남음 |
 
-첫 오류는 이미지 위치에 등호가 들어간 명령을 올바른 이미지 참조로 수정하는 문제였다. 두 번째 오류는 원본에 나타난 Task 실패이며, 당시 남은 메시지만으로 실패 원인이 인증정보나 이미지 실행 오류 중 어느 것인지 독립적으로 확정하기는 어렵다.
+첫 오류는 이미지 위치에 등호가 들어간 명령을 올바른 이미지 참조로 수정하는 문제였다. 두 번째는 Task 실행 실패로, 인증정보나 이미지 실행 오류 등이 원인일 수 있다.
 
 Service 생성과 Task 실행은 별개다. 실패 이후 같은 이름으로 새 Service를 만드는 대신 기존 객체의 상태와 설정을 확인해야 한다.
 
@@ -332,12 +332,12 @@ docker secret ls
 
 추가로 Service 로그를 조회할 수 있지만 로그에 인증정보와 내부 연결 주소가 포함될 수 있으므로 공유 전 확인한다.
 
-원본에서는 실패한 실습용 Service를 정리한 뒤 다시 생성했다. 실제 운영 Service라면 바로 삭제하지 않고 영향도와 데이터 위치, 복구 경로를 먼저 확인하고 수정 또는 롤백을 검토한다.
+실패한 실습용 Service를 정리한 뒤 다시 생성했다. 실제 운영 Service라면 바로 삭제하지 않고 영향도와 데이터 위치, 복구 경로를 먼저 확인하고 수정 또는 롤백을 검토한다.
 
 최종적으로 sql.1 Task가 Manager에서 Running 상태가 되었고 MySQL 컨테이너가 실행 중인 것을 확인했다. 당시에는 컨테이너 내부 Secret 파일의 실제 내용을 읽어 주입을 검증했지만 그 값과 출력은 공개하지 않는다. 파일 존재 및 읽기 가능 여부를 확인하고 실제 응용 계정으로 필요한 DB 연결을 검증하는 방식을 권장한다.
 
 > [!RESULT]
-> 실제 기록은 MySQL Task 실행 및 Secret 파일 주입 확인까지다. 데이터베이스 쿼리, 인증정보 회전, 장애 시 데이터 복원까지 성공했다고 주장하지 않는다.
+> MySQL Task가 running 상태가 됐고 Secret 파일이 주입된 것을 확인했다. DB 쿼리, 인증정보 회전 및 장애 복원은 별도의 검증 단계다.
 
 ## 13. Elastic Stack을 Swarm에 배포
 
@@ -356,7 +356,7 @@ docker secret ls
 
 Global은 조건을 충족하는 활성 노드마다 Task를 배치하는 방식이다. 당시 클러스터에는 Manager 한 대만 있었으므로 Manager 조건을 만족하는 Task가 한 개씩 실행되는 구조였다. Manager가 여러 대로 늘어나면 이 조건은 여러 Task를 생성할 수 있다. single-node Elasticsearch를 Global로 배치하는 것이 다중 노드 클러스터 구성이나 자동 HA를 뜻하지 않는다.
 
-원본의 주요 속성을 정리한 아래 YAML은 과거 학습 환경을 설명하기 위한 예제다. Stack의 기존 v3 호환 형식을 표시하고, 원본의 노드 주소를 문서용 주소로 바꿨다. 그대로 신규 운영 환경에 적용할 설정이 아니다.
+아래 YAML은 당시 ELK Stack 구성을 설명하는 예시다. Stack의 기존 v3 호환 형식과 문서용 주소를 사용하며 그대로 신규 운영 환경에 적용할 설정은 아니다.
 
 ```yaml
 version: "3.8"
@@ -408,11 +408,11 @@ networks:
     driver: overlay
 ```
 
-원본의 es-bridge는 네트워크 이름이며 Driver가 bridge라는 뜻은 아니다. 최종 설정에서는 overlay를 사용했다.
+es-bridge는 실습에서 사용한 네트워크 이름이며 Driver가 bridge라는 뜻은 아니다. 최종 설정에서는 overlay를 사용했다.
 
-당시 Kibana 설정은 노드 IP와 공개된 Elasticsearch 포트를 참조했다. 같은 Overlay에 연결된 서비스라면 내부 서비스명 es와 내부 포트 9200을 이용하는 설계를 검토할 수 있다. 이 방식으로 변경한 뒤 실제 접속을 검증했다는 기록은 없으므로 복습용 개선 방향으로만 제시한다.
+당시 Kibana 설정은 노드 IP와 공개된 Elasticsearch 포트를 참조했다. 같은 Overlay에 연결된 서비스라면 내부 서비스명 es와 내부 포트 9200을 이용하는 설계도 고려할 수 있다.
 
-일반 Compose에서 사용하는 depends_on을 Stack의 DB·API 준비 상태 보장 기능으로 사용하면 안 된다. Stack은 지원하는 설정 범위와 동작 방식이 다르다. 위 예제는 원본의 depends_on을 그대로 옮기지 않았으며, 실제 서비스에서는 연결 재시도와 상태 검증이 필요하다.
+일반 Compose에서 사용하는 depends_on을 Stack의 DB·API 준비 상태 보장 기능으로 사용하면 안 된다. Stack은 지원하는 설정 범위와 동작 방식이 다르다. 실제 서비스에서는 연결 재시도와 상태 검증이 필요하다.
 
 > [!WARNING]
 > Elastic 7.17.7은 당시 학습용 이미지다. 현재 지원 정책과 호환 버전, 인증·TLS, 데이터 백업, 메모리 및 커널 요구사항을 확인한다. 인증 없는 Elasticsearch API 및 Kibana 관리 화면을 외부에 노출하지 않는다. 운영 데이터는 해당 노드의 로컬 볼륨에만 의존하지 않도록 장애와 복구 요구사항에 맞춰 설계한다.
@@ -476,7 +476,7 @@ networks:
 
 ## 15. Elastic Stack의 배포 결과
 
-원본에서는 elk.yml을 수정한 후 다음 명령으로 배포했다.
+elk.yml을 수정한 후 다음 명령으로 배포했다.
 
 ```bash
 docker stack deploy -c elk.yml yml
@@ -491,7 +491,7 @@ docker stack ps yml
 docker network ls
 ```
 
-당시 학습 기록에는 9200 포트의 Elasticsearch 접속 확인과 5601 포트의 Kibana 화면에서 Explore on my own을 선택한 내용이 남아 있다. 원본의 Elasticsearch 응답 예시에서는 cluster_name이 standalone이고 버전은 7.17.7이었다. 이 JSON은 원본에 정리된 예시이며 실제 응답 원문 전체의 보존 여부와는 구분한다.
+9200 포트에서 Elasticsearch에 접속했고 5601 포트의 Kibana 화면에서 Explore on my own을 선택했다. 아래는 cluster_name이 standalone이고 버전이 7.17.7인 축약 응답 예시다.
 
 | 검증 대상 | 확인 범위 |
 | --- | --- |
@@ -501,7 +501,7 @@ docker network ls
 | Elasticsearch API 접속 | HTTP 응답과 클러스터 정보 확인 |
 | Kibana 초기 화면 | 웹 UI 접근 |
 
-Kibana Dev Tools에서 GET /로 Elasticsearch 연결을 추가 확인하는 방법도 학습했다. 실제 색인 데이터의 생성·검색 결과, 전체 클러스터 health, Logstash 파이프라인, 다중 노드 장애 복구까지 검증했다는 기록은 없다.
+Kibana Dev Tools에서 GET /로 Elasticsearch 연결을 추가 확인하는 방법도 공부했다.
 
 ## 16. 과제 준비: HAProxy, nginx와 Portainer
 
@@ -544,7 +544,7 @@ backend nginx_backend
 ![HAProxy nginx Portainer 과제 사전 학습 구조, 공개 포트에서 HAProxy를 거쳐 nginx 서비스 VIP와 Task로 전달되는 개념도](../../images/kt-cloud-bootcamp-20260611/haproxy-assignment.svg)
 
 > [!NOTE]
-> 이날 기록은 HAProxy·nginx·Portainer 과제의 사전 학습이다. 과제의 실제 배포 성공, 두 backend의 개별 분산 비율, Portainer 접속 성공 및 장애 시험은 당일 완료 결과로 기록하지 않는다.
+> HAProxy·nginx·Portainer는 이후 구성 과제를 위한 사전 학습으로 다뤘다.
 
 오전에는 Config와 Secret을 개별 Service에 연결한 뒤 Stack으로 배포 구성을 묶는 방법을 공부했다. 이러한 이미지·네트워크·설정·인증정보의 분리 개념은 오후에 OpenStack을 구성할 때도 다시 등장한다.
 
@@ -582,7 +582,7 @@ Private Cloud를 반드시 조직 내부 건물에 설치해야 하는 것은 �
 
 OpenStack(오픈스택)은 컴퓨트, 네트워크 및 저장 자원을 API로 관리할 수 있도록 구성된 오픈소스 클라우드 인프라 플랫폼이다. 수업에서는 이를 이용해 Private IaaS 환경을 직접 구축하는 흐름을 공부했다.
 
-2010년 NASA와 Rackspace의 참여로 시작된 프로젝트이며 이후 여러 커뮤니티와 기업이 개발에 참여해 왔다. 초기 Austin부터 여러 릴리즈가 공개되었으며 현재 사용하는 배포판, 서비스별 릴리즈, 유지보수 상태는 공식 릴리즈 기록을 기준으로 확인한다. 당시 실제 설치 명령은 개발 브랜치를 대상으로 했으므로 특정 정식 릴리즈가 설치되었다고 단정하지 않는다.
+2010년 NASA와 Rackspace의 참여로 시작된 프로젝트이며 이후 여러 커뮤니티와 기업이 개발에 참여해 왔다. 초기 Austin부터 여러 릴리즈가 공개되었으며 현재 사용하는 배포판, 서비스별 릴리즈, 유지보수 상태는 공식 릴리즈 기록을 기준으로 확인한다. 당시 설치 명령은 개발 브랜치를 대상으로 했다.
 
 | 비교 | 제공되는 Public IaaS 이용 | OpenStack 직접 구축 |
 | --- | --- | --- |
@@ -644,11 +644,11 @@ Nova의 일부 내부 통신은 oslo.messaging을 통한 RPC 메시지 전달 �
 ![Producer가 Exchange에 메시지를 발행하고 Binding 규칙에 따라 Queue로 전달된 메시지를 Consumer가 처리하는 AMQP 개념도](../../images/kt-cloud-bootcamp-20260611/rabbitmq-message-flow.svg)
 
 > [!NOTE]
-> 메시지 큐가 있다고 작업의 정확히 한 번 실행이나 장애 복구가 자동 보장되지는 않는다. 재시도·중복 처리·시간 초과 및 서비스 상태를 함께 고려한다. 이날 RabbitMQ의 개별 메시지와 Queue 상태를 측정하거나 독립적으로 장애 시험을 수행한 기록은 없다.
+> 메시지 큐가 있다고 작업의 정확히 한 번 실행이나 장애 복구가 자동 보장되지는 않는다. 재시도·중복 처리·시간 초과 및 서비스 상태를 함께 고려한다.
 
 ## 21. 핵심 OpenStack 서비스와 AWS 역할 비교
 
-원본에서는 이미 학습한 AWS 서비스를 이용해 OpenStack의 컴포넌트 이름을 익혔다. 아래 표는 기능의 이해를 위한 대응이며 API 호환이나 제품 기능의 일대일 대응을 의미하지 않는다.
+앞서 학습한 AWS 서비스와 비교하며 OpenStack 컴포넌트의 역할을 익혔다. 아래 표는 기능의 이해를 위한 대응이며 API 호환이나 제품 기능의 일대일 대응을 의미하지 않는다.
 
 | OpenStack 서비스 | 주요 역할 | 비교할 AWS 서비스·기능 |
 | --- | --- | --- |
@@ -682,7 +682,7 @@ Nova의 일부 내부 통신은 oslo.messaging을 통한 RPC 메시지 전달 �
 
 **Heat**와 **Terraform**도 선언적으로 리소스를 관리할 수 있으나 지원 대상과 실행 모델에 차이가 있다.
 
-이날에는 핵심 컴포넌트의 역할을 비교했다. 표에 나오는 모든 서비스를 실제로 활성화하거나 기능 검증한 것은 아니다.
+이날에는 핵심 컴포넌트의 역할을 비교했다.
 
 ## 22. 인스턴스 생성 요청의 개념적 흐름
 
@@ -727,7 +727,7 @@ OpenStack 운영 구조에서는 서비스 역할에 따라 호스트를 분리�
 
 노드 역할은 논리적인 분류다. 실제 어떤 서비스가 어느 호스트에서 실행되는지는 선택한 배포 구성에 따라 달라진다. 모든 운영 환경이 반드시 네 종류의 물리 서버를 각각 따로 두는 것은 아니다.
 
-이번에는 PoC(Proof of Concept, 개념 검증) 목적의 all-in-one VM을 사용했다. Daily Review에 기록된 할당 사양은 다음과 같다.
+이번에는 PoC(Proof of Concept, 개념 검증) 목적의 all-in-one VM을 사용했다. 실습에 할당한 사양은 다음과 같다.
 
 | 항목 | 당시 VM 구성 |
 | --- | --- |
@@ -762,11 +762,11 @@ Kolla는 OpenStack 서비스의 컨테이너 이미지와 관련 구성에 관�
 
 실습에서는 Ubuntu VM에 Python 빌드 의존성, git 및 가상환경을 준비했다. Kolla-Ansible을 OpenDev Git 저장소의 master 브랜치에서 설치하고, OpenStack CLI와 Docker Python 라이브러리 등을 추가하는 절차를 진행했다.
 
-원본의 master 설치는 당시 강의 환경을 따른 것이다. 배포 시점의 정확한 Git commit과 컨테이너 이미지 Digest를 별도로 고정한 증거는 남아 있지 않다. 같은 브랜치 이름을 지금 설치해도 당시와 동일한 소프트웨어가 설치된다고 볼 수 없다.
+master 브랜치 설치는 당시 강의 환경을 따른 것이다. 같은 브랜치 이름을 지금 설치해도 동일한 소프트웨어가 설치된다고 볼 수 없다. 재현성을 확보하려면 Git commit과 컨테이너 이미지 Digest를 고정한다.
 
 ## 25. 관리 네트워크와 Neutron 외부 인터페이스
 
-원본의 Netplan 설정에는 두 인터페이스가 있었다. 주소가 설정된 ens32와 DHCP를 끈 ens33의 역할이 달랐다.
+Netplan에 두 인터페이스를 설정했다. 주소를 설정한 ens32와 DHCP를 끈 ens33의 역할은 달랐다.
 
 | 인터페이스 | 당시 구성 | 역할 |
 | --- | --- | --- |
@@ -818,7 +818,7 @@ LVM(Logical Volume Manager)은 블록 장치를 저장소 풀로 구성하고 �
 | VG(Volume Group) | PV를 묶어 구성한 저장소 풀 |
 | LV(Logical Volume) | VG에서 할당한 논리 블록 장치 |
 
-당시 장치 이름은 OS 디스크 /dev/sda, 추가 디스크 /dev/sdb였다. 원본에서는 추가 디스크를 PV로 초기화한 다음 cinder-volumes라는 VG를 생성했다. vgdisplay 출력에는 약 80GiB의 VG와 대부분의 여유 공간이 표시되었다.
+당시 장치 이름은 OS 디스크 /dev/sda, 추가 디스크 /dev/sdb였다. 추가 디스크를 PV로 초기화한 다음 cinder-volumes라는 VG를 생성했다. vgdisplay에서 약 80GiB의 VG와 대부분의 여유 공간을 확인했다.
 
 ```text
 추가 디스크
@@ -847,7 +847,7 @@ sudo lvs
 
 ## 27. Inventory와 배포 설정 준비
 
-Kolla-Ansible 설치 후 예제 설정을 /etc/kolla에 준비하고 all-in-one Inventory를 사용했다. 원본의 가상환경은 시스템 패키지를 함께 참조하는 옵션으로 구성했다. 독립 가상환경과 시스템 패키지 공유 방식은 의존성 격리 범위가 다르므로 버전에 맞는 설치 문서를 따른다.
+Kolla-Ansible 설치 후 예제 설정을 /etc/kolla에 준비하고 all-in-one Inventory를 사용했다. 가상환경은 시스템 패키지를 함께 참조하는 옵션으로 구성했다. 독립 가상환경과 시스템 패키지 공유 방식은 의존성 격리 범위가 다르므로 버전에 맞는 설치 문서를 따른다.
 
 | 파일·설정 | 확인할 사항 |
 | --- | --- |
@@ -856,9 +856,9 @@ Kolla-Ansible 설치 후 예제 설정을 /etc/kolla에 준비하고 all-in-one 
 | /etc/kolla/globals.yml | 이미지·릴리즈·네트워크·활성 서비스 설정 |
 | /etc/kolla/passwords.yml | 서비스 간 인증에 필요한 비밀정보 |
 
-원본에서는 암호 생성 도구를 이용해 passwords.yml에 필요한 비밀정보를 생성했다. 파일의 실제 내용이나 인증정보는 공개하지 않는다. 이미 실행 중인 환경에서 이 파일을 임의로 재생성하면 기존 서비스의 인증이 실패할 수 있다.
+암호 생성 도구를 이용해 passwords.yml에 필요한 비밀정보를 생성했다. 이미 실행 중인 환경에서 이 파일을 임의로 재생성하면 기존 서비스의 인증이 실패할 수 있다.
 
-다음은 당시 globals.yml의 주요 설정을 정리한 축약 예시다. VIP는 문서용 주소로 치환했으며 원본의 개발 브랜치 설정은 당시 기록과 현재 운영 권장을 구분하기 위해 별도 설명한다.
+다음은 당시 globals.yml의 주요 설정을 나타낸 축약 예시다. VIP에는 문서용 주소를 사용했다.
 
 ```yaml
 kolla_base_distro: "ubuntu"
@@ -887,7 +887,7 @@ enable_barbican: true
 | neutron_plugin_agent | 사용할 네트워크 구현 설정 |
 | enable_cinder_backend_lvm | Cinder LVM Backend 활성화 |
 
-원본에서는 openstack_release도 master로 지정했다. 이를 현재의 정식 릴리즈 설정 예제로 권장하지 않는다. 배포 도구와 이미지 버전, 호스트 OS 및 지원되는 변수의 호환성을 확인해 고정해야 한다. Cinder Backup과 Barbican의 활성화 설정도 해당 기능의 정상 동작을 의미하지 않는다. 실제 Backup Backend와 키 관리 서비스의 설정·접근 시험이 추가로 필요하다.
+당시에는 openstack_release도 master로 지정했다. 이를 현재의 정식 릴리즈 설정 예제로 권장하지 않는다. 배포 도구와 이미지 버전, 호스트 OS 및 지원되는 변수의 호환성을 확인해 고정해야 한다. Cinder Backup과 Barbican의 활성화 설정도 해당 기능의 정상 동작을 의미하지 않는다. 실제 Backup Backend와 키 관리 서비스의 설정·접근 시험이 추가로 필요하다.
 
 ## 28. VIP와 서비스 접근 경로
 
@@ -912,7 +912,7 @@ VIP 주소가 보이는지, 해당 IP와 포트가 수신 중인지, Backend 프
 
 ## 29. Kolla-Ansible 배포 단계
 
-원본에서 진행한 명령은 당시 설치된 Kolla-Ansible의 구문을 따른다. 현재 환경에서 실행할 경우에는 해당 릴리즈의 도움말과 공식 Quick Start에 맞춰 인자 순서를 확인한다.
+실습 명령은 당시 설치된 Kolla-Ansible의 구문을 따른다. 현재 환경에서 실행할 경우에는 해당 릴리즈의 도움말과 공식 Quick Start에 맞춰 인자 순서를 확인한다.
 
 | 단계 | 목적 |
 | --- | --- |
@@ -922,7 +922,7 @@ VIP 주소가 보이는지, 해당 IP와 포트가 수신 중인지, Backend 프
 | deploy | 구성된 OpenStack 서비스 배포 |
 | post-deploy | 정상 배포 후 관리용 접근 설정 준비 |
 
-당시 작업 순서는 다음과 같이 기록되어 있다. 자동으로 연속 실행할 스크립트가 아니라 수행 단계의 기록이다.
+당시 수행 단계는 다음과 같다. 자동으로 연속 실행할 스크립트가 아니라 각 단계의 실행 순서다.
 
 ```bash
 kolla-ansible install-deps
@@ -931,9 +931,9 @@ kolla-ansible prechecks -i all-in-one
 kolla-ansible deploy -i all-in-one
 ```
 
-각 단계의 종료 상태와 실패한 Ansible Task를 확인한 다음 다음 단계로 진행해야 한다. prechecks가 통과해도 런타임의 포트 준비나 서비스 간 인증·연결이 모두 정상이라는 뜻은 아니다.
+각 단계의 종료 상태와 실패한 Ansible Task를 확인한 뒤 다음 단계로 진행해야 한다. prechecks가 통과해도 런타임의 포트 준비나 서비스 간 인증·연결이 모두 정상이라는 뜻은 아니다.
 
-정상 배포 후에는 OpenStack CLI의 인증 설정을 준비하여 토큰 발급, Endpoint 접근, 서비스 목록 및 기본 자원 동작을 검증하는 순서를 고려할 수 있다. 이날은 deploy 중 오류로 멈췄으므로 post-deploy와 실제 인스턴스 생성까지 완료했다고 기록하지 않는다.
+정상 배포 후에는 OpenStack CLI의 인증 설정을 준비하여 토큰 발급, Endpoint 접근, 서비스 목록 및 기본 자원 동작을 검증하는 순서를 고려할 수 있다. 이날은 deploy 오류로 중단되어 post-deploy와 실제 인스턴스 생성을 완료하지 못했다.
 
 ![Kolla-Ansible 의존성 설치에서 bootstrap prechecks deploy로 이어지며 실패한 당일과 이후 예정된 post-deploy 및 API 검증을 구분한 흐름](../../images/kt-cloud-bootcamp-20260611/kolla-deployment-stages.svg)
 
@@ -954,7 +954,7 @@ ps -eo pid,stat,etime,comm,args | grep -E '[a]pt|[d]pkg|[u]nattended'
 systemctl status apt-daily-upgrade.service --no-pager
 ```
 
-자동 업데이트가 정상적으로 진행 중이라면 완료를 기다린 뒤 재시도하는 방식이 적절하다. 중단된 패키지 구성이 있는 경우에는 활성 패키지 작업이 종료되고 Lock이 해제된 것을 확인한 뒤 dpkg --configure -a 등의 복구 필요성을 판단한다. 원본에는 패키지 상태 복구와 bootstrap 재시도 절차가 기록되어 있으나 모든 패키지의 최종 정합성을 독립적으로 확인한 결과는 남아 있지 않다.
+자동 업데이트가 정상적으로 진행 중이라면 완료를 기다린 뒤 재시도하는 방식이 적절하다. 중단된 패키지 구성이 있는 경우에는 활성 패키지 작업이 종료되고 Lock이 해제된 것을 확인한 뒤 dpkg --configure -a 등의 복구 필요성을 판단한다. 실습에서는 패키지 상태를 복구하고 bootstrap을 재시도했다.
 
 > [!WARNING]
 > Lock 파일이 존재한다는 사실만으로 파일을 삭제하지 않는다. dpkg는 프로세스에 연계된 잠금을 사용하므로 파일을 제거해도 정상적인 잠금 해제 절차가 되지 않는다. 동시에 패키지 데이터베이스를 수정하면 손상이 발생할 수 있다.
@@ -968,7 +968,7 @@ RUNNING HANDLER [loadbalancer : Wait for haproxy to listen on VIP]
 Timeout when waiting for 192.0.2.60:61313
 ```
 
-주소는 당시 내부 주소 대신 문서용 VIP로 치환했다. 61313은 이 실습의 해당 Handler가 검사한 포트다. 모든 OpenStack API가 이 포트를 사용한다는 뜻은 아니다.
+주소는 문서용 VIP 예시다. 61313은 이 실습의 해당 Handler가 검사한 포트다. 모든 OpenStack API가 이 포트를 사용한다는 뜻은 아니다.
 
 | 확인 대상 | 목적 |
 | --- | --- |
@@ -985,13 +985,13 @@ docker ps -a --filter name=haproxy
 docker ps -a --filter name=keepalived
 ```
 
-당시 기록에는 Keepalived와 HAProxy 재시작 후 주소 및 Listener를 다시 확인하고 배포를 재시도한 흐름이 남아 있다. 일부 정상 상태의 확인 예시도 있었지만 전체 배포가 정상화되었다는 증거는 아니다. VIP 할당 지연, 서비스 시작 순서, 설정 또는 연결 문제 등은 조사 후보이며 근본 원인으로 확정하지 않는다.
+Keepalived와 HAProxy를 재시작한 뒤 주소와 Listener를 다시 확인하고 배포를 재시도했다. 일부 검사에서 정상 상태를 확인했지만 최종 배포는 완료하지 못했다. VIP 할당 지연, 서비스 시작 순서, 설정 및 연결 문제는 조사할 원인 후보다.
 
 운영에서는 로그를 확보하지 않은 채 여러 컨테이너를 일괄 재시작하기보다 실패 지점과 영향 범위를 파악한다. 컨테이너 로그에는 실제 주소 및 인증정보가 포함될 수 있으므로 공개 시 검토한다.
 
 ## 32. Deploy 오류: MariaDB VIP 3306 연결 실패
 
-다음으로 MariaDB 준비 상태를 VIP를 통해 확인하는 Task에서 연결 오류가 발생했다. 원본에는 다음과 같은 메시지가 있다.
+다음으로 MariaDB 준비 상태를 VIP를 통해 확인하는 Task에서 다음 연결 오류가 발생했다.
 
 ```text
 Wait for MariaDB service to be ready through VIP
@@ -999,7 +999,7 @@ Can't connect to MySQL server
 [Errno 113] No route to host
 ```
 
-또한 3306 포트에서 MariaDB 관련 응답 문자열을 기다리다가 Timeout이 발생한 기록도 있다. 당시 일부 검사에는 ignoring 표시가 있었으므로 모든 메시지를 동일한 치명적 실패로 해석하지 않는다. 실제 배포를 중단시킨 Task와 무시하도록 설정된 검사 결과를 구분해야 한다.
+3306 포트에서 MariaDB 관련 응답 문자열을 기다리다가 Timeout도 발생했다. 당시 일부 검사에는 ignoring 표시가 있었다. 실제 배포를 중단시킨 Task와 무시하도록 설정된 검사 결과를 구분해야 한다.
 
 No route to host는 연결 경로에서 실패가 보고되었다는 단서다. 반드시 라우팅 테이블에 경로가 없다는 하나의 원인으로 확정되는 것은 아니다. 주소 상태, 방화벽의 거부 응답, VIP 접근, ProxySQL 등 프록시 상태와 실제 DB 준비 여부를 확인한다.
 
@@ -1021,13 +1021,13 @@ docker ps -a --filter name=proxysql
 
 3306 포트의 Listener만 확인했다고 DB 준비 상태가 모두 정상인 것은 아니다. 적절한 인증을 사용하는 쿼리와 서비스 간 접속이 별도 검증 대상이다.
 
-원본에는 관련 컨테이너의 재시작과 재배포 시도가 남아 있다. 전체 DB 초기화·인증·데이터 정합성을 검증한 최종 성공 기록은 없다.
+관련 컨테이너를 재시작하고 배포를 다시 시도했다.
 
 ## 33. Open vSwitch 재구성 오류와 반복 배포 중단
 
 Open vSwitch(OVS)는 소프트웨어로 패킷 전달 및 가상 스위치 구성을 구현하는 기술이다. 이번 실습은 Neutron이 OVS를 통해 네트워크를 구성하도록 준비했다.
 
-배포 과정에서 OVS의 재구성 관련 작업이 반복 실패했다. 원본에 따르면 강사는 OVS 재구성 이후 deploy를 다시 실행하도록 반복 스크립트를 제공했다. 의도한 흐름은 다음과 같다.
+배포 과정에서 OVS 재구성 관련 작업이 반복 실패했다. 강사는 OVS 재구성 이후 deploy를 다시 실행하도록 반복 스크립트를 제공했다. 의도한 흐름은 다음과 같다.
 
 ```text
 OVS 재구성 시도
@@ -1037,16 +1037,16 @@ OVS 재구성 시도
                 └─ 성공 → 종료
 ```
 
-스크립트에는 전체 실패 횟수나 총 수행 시간을 제한하는 조건이 없었다. 실제 수업에서는 성공 조건에 도달하지 못해 실행이 계속되었고 강사도 동일한 오류를 경험했다. 수업 종료 시 반복 스크립트를 중단하라는 안내를 받았다.
+스크립트에는 전체 실패 횟수나 총 수행 시간을 제한하는 조건이 없었다. 실제 수업에서는 성공 조건에 도달하지 못해 실행이 계속됐고 강사도 동일한 오류를 경험했다. 수업 종료 시 반복 실행을 중단하라는 안내를 받았다.
 
 ![당일 관찰된 apt 잠금 HAProxy VIP 61313 MariaDB VIP 3306 OVS 재구성 실패와 반복 실행 중단, 원인 미확정 상태](../../images/kt-cloud-bootcamp-20260611/deployment-failure-boundaries.svg)
 
 > [!TROUBLESHOOT]
-> 이날의 실패 원인은 하나로 확정하지 않는다. OVS 재구성의 구체적인 실패 로그와 배포 도구·이미지의 정확한 버전 조합을 확보한 뒤 네트워크 설정, 인터페이스, 서비스 상태를 대조해야 한다. 반복 수행 자체를 복구 성공으로 간주하지 않는다.
+> OVS 재구성 실패의 원인을 좁히려면 실패 로그, 배포 도구와 이미지의 버전 조합, 네트워크 설정, 인터페이스 및 서비스 상태를 대조해야 한다. 반복 수행 자체를 복구 성공으로 간주하지 않는다.
 
 운영 자동화라면 재시도 가능한 오류와 즉시 중단해야 할 오류를 구분하고 횟수·총 실행 시간·간격을 제한한다. 실패한 Task와 로그, 상태 변경 내역을 남긴 뒤 관리자가 조치하거나 복구 절차를 선택할 수 있게 한다. 무한 반복 스크립트는 실행 예제로 재배포하지 않는다.
 
-원본에는 RabbitMQ 활성화 옵션의 주석 처리에 관한 강사 설명도 있었다. 당시 확인한 주요 실패 지점은 VIP 및 DB 접근, OVS 재구성 관련이었다. 메시징 서비스를 끄는 것이 확정된 해결 방법이라는 증거는 없다. 의존 관계와 실제 설정 효과를 확인하지 않고 핵심 서비스를 비활성화하지 않는다.
+강사는 RabbitMQ 활성화 옵션의 주석 처리도 설명했다. 당시 주요 실패 지점은 VIP 및 DB 접근, OVS 재구성이었으며 RabbitMQ 비활성화가 해결책으로 확인된 것은 아니다. 의존 관계와 실제 설정 효과를 확인하지 않고 핵심 서비스를 비활성화하지 않는다.
 
 ## 34. 6월 11일 실습 결과와 후속 검증 계획
 

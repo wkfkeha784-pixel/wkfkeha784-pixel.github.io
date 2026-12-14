@@ -3,7 +3,7 @@ title: "KT Cloud 부트캠프 5주차 학습기록"
 date: 2026-12-04
 draft: false
 record_period: "학습 기간 2026.06.08~2026.06.12"
-description: "Dockerfile과 이미지 빌드, Compose와 Swarm 서비스 운영, 공유 스토리지와 배포 전략, OpenStack 구축 및 인스턴스·네트워크·스토리지·DBaaS 실습."
+description: "Dockerfile과 이미지 빌드, Compose와 Swarm 서비스 운영, 공유 스토리지와 배포 전략, OpenStack 구축 시도 및 인스턴스·네트워크·스토리지·DBaaS 실습."
 categories: ["Learning"]
 series: ["KT Cloud 부트캠프"]
 weeks: ["KT Cloud 부트캠프 5주차"]
@@ -44,7 +44,7 @@ tags: ["KT Cloud Bootcamp", "Docker", "Docker Compose", "Docker Swarm", "OpenSta
 
 ## 6월 11일 - Swarm Config·Secret·Stack과 OpenStack 구축
 
-[6월 11일 상세 학습기록 - Swarm Config·Secret·Stack 및 OpenStack 1-node 구축](../kt-cloud-bootcamp-20260611/)
+[6월 11일 상세 학습기록 - Swarm Config·Secret·Stack 및 OpenStack 1-node 구축 시도](../kt-cloud-bootcamp-20260611/)
 
 - Config와 Secret을 이용한 설정 및 비밀정보 전달, Elasticsearch/Kibana Stack 실습
 - HAProxy·Nginx·Portainer 구성 과제 사전 학습, 클라우드 서비스 모델과 OpenStack 구성요소
@@ -58,4 +58,4 @@ tags: ["KT Cloud Bootcamp", "Docker", "Docker Compose", "Docker Swarm", "OpenSta
 - Nova 인스턴스 생성, Security Group·Key Pair·Floating IP를 이용한 접속
 - Cinder 볼륨 기반 부팅과 추가 볼륨 연결, Trove DBaaS(Database as a Service, 서비스형 데이터베이스) 구성 및 오류 점검
 
-이번 주는 단일 컨테이너 실행에서 이미지 빌드, 다중 서비스 구성, 클러스터 운영을 거쳐 클라우드 인프라 서비스 활용으로 이어졌다. 6월 11일 단일 노드 OpenStack 구축은 오류로 보류되었으며, 6월 12일에는 OpenStack 환경에서 클라우드 자원 생성 및 관리 실습을 진행했다. 6월 12일 Trove는 Datastore 등록까지 확인했으나 데이터베이스 인스턴스 생성은 완료하지 못했다. 일별 상세 기록은 원본 학습자료를 바탕으로 순차적으로 연결한다.
+이번 주는 단일 컨테이너 실행에서 이미지 빌드, 다중 서비스 구성, 클러스터 운영을 거쳐 클라우드 인프라 서비스 활용으로 이어졌다. 6월 11일 단일 노드 OpenStack 구축은 오류로 보류되었으며, 6월 12일에는 OpenStack 환경에서 클라우드 자원 생성 및 관리 실습을 진행했다. 6월 12일 Trove는 Datastore 등록까지 확인했으나 데이터베이스 인스턴스 생성은 완료하지 못했다.

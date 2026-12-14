@@ -14,9 +14,9 @@ tags: ["KT Cloud Bootcamp", "Docker", "Dockerfile", "Docker Compose", "Docker Sw
 
 전날에는 Dockerfile로 이미지를 만들고 Registry에 배포했으며, 사용자 정의 Bridge Network에서 컨테이너를 연결했다. 이날은 그 구성을 Compose 파일에 옮겨 여러 컨테이너를 함께 관리했다. nginx를 세 개로 늘리는 과정에서 이름과 포트 충돌을 해결하고, WordPress와 MySQL의 시작 순서 및 Elasticsearch와 Kibana의 서비스 연결을 확인했다. 오후에는 가상 네트워크의 동작 원리를 복습한 뒤 Swarm 클러스터를 구성했다.
 
-당시 기록에 남은 설정·관찰 결과와 복습을 위한 보완 예제를 구분한다. 실습 주소, 호스트 식별자, 인증정보는 공개용 예시로 변경하거나 생략했다. 과거 이미지 버전은 학습 당시의 기록이며 운영 권장 버전이 아니다.
+실습 주소와 호스트 식별자, 인증 관련 값은 예시다. 복습 코드는 별도로 표시한다. 과거 이미지 버전은 당시 실습에 사용한 버전이다.
 
-참고 자료에는 2026년 12월 복습 과정에서 확인한 공식 문서가 포함된다. 현재 문서의 설정이 2026년 6월 실습 당시의 설치 버전 또는 실행 성공 증거를 뜻하지는 않는다.
+참고 자료에는 2026년 12월에 확인한 공식 문서가 포함된다. 문서의 기능은 당시 실습 환경의 버전과 구분해 적용한다.
 
 [부트캠프 5주차 학습기록](../kt-cloud-bootcamp-week-05/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -55,7 +55,7 @@ RUN으로 생성된 파일은 해당 빌드 결과에 포함될 수 있지만 CM
 
 ### Shell 형식과 Exec 형식
 
-아래는 동작 차이를 설명하기 위한 예제다. 이날 별도로 빌드해 성공했다고 기록하는 것은 아니다.
+아래는 동작 차이를 설명하기 위한 예제다.
 
 ```dockerfile
 RUN echo "build step"
@@ -104,7 +104,7 @@ Docker Compose(도커 컴포즈)는 서비스, 네트워크, 볼륨 등을 선�
 | volumes | 지속적으로 사용할 데이터 저장소 정의 |
 | secrets | 서비스에 제공할 비밀정보 참조 |
 
-원본에는 docker-compose.yml 파일을 만든 뒤 `docker compose up -d`를 실행한 기록이 있다. 현재 Compose CLI에서는 compose.yaml도 사용할 수 있으며, 프로젝트 이름은 파일이 있는 디렉터리의 이름을 기본으로 사용할 수 있다. 명시적인 `-p`, 환경변수 또는 최상위 name 설정을 이용하면 그 이름을 바꿀 수 있다. 최상위 version 항목은 과거 파일에 남아 있을 수 있으나 최신 Compose Specification에서는 구버전 스키마를 고르기 위한 필수 항목이 아니다.
+docker-compose.yml 파일을 만든 뒤 `docker compose up -d`를 실행했다. 현재 Compose CLI에서는 compose.yaml도 사용할 수 있으며, 프로젝트 이름은 파일이 있는 디렉터리의 이름을 기본으로 사용할 수 있다. 명시적인 `-p`, 환경변수 또는 최상위 name 설정을 이용하면 그 이름을 바꿀 수 있다. 최상위 version 항목은 과거 파일에 남아 있을 수 있으나 최신 Compose Specification에서는 구버전 스키마를 고르기 위한 필수 항목이 아니다.
 
 ### 프로젝트와 실제 리소스 이름
 
@@ -122,7 +122,7 @@ nginx 실습은 하나의 프로젝트에서 web 서비스, mgmt 네트워크, w
 
 ## 5. nginx Compose 첫 구성
 
-원본 실습의 첫 구조는 nginx 서비스 하나에 포트, 사용자 정의 네트워크, Named Volume을 연결하는 형태였다. 설정의 주요 항목만 정리하면 다음과 같다. 실제 사용한 이름과 옵션 일부를 공개용으로 단순화했다.
+첫 실습에서는 nginx 서비스 하나에 포트, 사용자 정의 네트워크, Named Volume을 연결했다. 주요 설정을 예시로 나타내면 다음과 같다.
 
 ```yaml
 services:
@@ -150,7 +150,7 @@ Compose가 관리하는 Named Volume을 같은 호스트의 컨테이너 여러 
 
 ### 실행과 확인
 
-원본에서 사용한 실행 명령은 다음과 같다. 격리된 새 실습 프로젝트를 전제로 하며 기존 운영 프로젝트에서 실행할 명령은 아니다.
+실습에서 사용한 실행 명령은 다음과 같다. 격리된 새 실습 프로젝트를 전제로 하며 기존 운영 프로젝트에서 실행하지 않는다.
 
 ```bash
 docker compose up -d
@@ -175,7 +175,7 @@ Replica(레플리카)는 서비스의 복제 실행 단위다. nginx를 세 개�
 
 ### 컨테이너 이름 충돌
 
-원본에서는 컨테이너 이름을 webctn으로 고정한 상태에서 복제를 시도했다. 오류에는 컨테이너 이름이 유일해야 한다는 내용이 포함되었다.
+컨테이너 이름을 webctn으로 고정한 상태에서 복제를 시도하자 이름이 유일해야 한다는 오류가 발생했다.
 
 ```yaml
 container_name: webctn
@@ -208,7 +208,7 @@ Bind for 0.0.0.0:8001 failed: port is already allocated
 
 ## 7. 세 개의 nginx 컨테이너 배포와 검증
 
-포트 매핑을 8001-8003:80으로 바꿔 세 개의 컨테이너에 서로 다른 호스트 포트를 할당했다. 원본의 최종 구조를 간결하게 재구성하면 다음과 같다.
+포트 매핑을 8001-8003:80으로 바꿔 세 개의 컨테이너에 서로 다른 호스트 포트를 할당했다. 최종 구성의 예시는 다음과 같다.
 
 ```yaml
 services:
@@ -241,7 +241,7 @@ deploy는 Compose Specification의 선택적 배포 기능이다. 구현과 실�
 | lab1-web-2 | Up | 8002 → 80 |
 | lab1-web-3 | Up | 8003 → 80 |
 
-원본의 compose ls 결과에는 running(3)이 기록되어 있으며, 브라우저에서 세 포트 모두 nginx 기본 페이지가 표시되었다. 아래 주소는 실제 실습 주소를 문서용 주소로 변경한 것이다.
+compose ls에서 running(3)을 확인했고 브라우저에서 세 포트 모두 nginx 기본 페이지가 표시됐다. 아래 주소는 문서용 예시다.
 
 ```text
 http://192.0.2.203:8001/
@@ -259,7 +259,7 @@ for port in 8001 8002 8003; do
 done
 ```
 
-이 명령은 사후 점검 예제이며 그 출력까지 당시 기록에 남아 있는 것은 아니다.
+이 명령은 사후 점검 예제다.
 
 > [!NOTE]
 > 세 개의 독립 포트 응답이 확인되었다고 해서 하나의 외부 접속 주소에서 자동으로 부하 분산이 이루어진 것은 아니다. 같은 호스트가 중단되면 세 컨테이너 모두 영향을 받을 수 있다. 단일 진입점이 필요하면 Reverse Proxy 또는 Load Balancer와 Health Check를 별도로 구성한다.
@@ -279,7 +279,7 @@ WordPress는 웹 콘텐츠를 관리하는 애플리케이션이고 MySQL은 관
 
 Compose 파일에 네트워크를 따로 정의하지 않으면 일반적으로 프로젝트의 default network가 생성된다. 연결된 서비스는 서비스명으로 상대 서비스를 찾을 수 있다. 컨테이너를 재생성하면 IP는 바뀔 수 있으므로 고정 컨테이너 IP를 구성 파일에 직접 기록하기보다 서비스 이름을 사용한다.
 
-원본에는 wordpress 이미지와 mysql:5.7, DB 이름 wpdb, root 사용자, 두 개의 Named Volume, depends_on 설정을 사용한 기록이 있다. 아래는 당시 설정의 형태를 보존하되 비밀값을 외부 입력 참조로 바꾼 설명용 예제다. 그대로 운영용으로 배포하는 구성은 아니다.
+실습에서는 wordpress 이미지와 mysql:5.7, DB 이름 wpdb, root 사용자, 두 개의 Named Volume, depends_on 설정을 사용했다. 아래는 비밀값을 외부 입력 참조로 지정한 설명용 예제다. 그대로 운영용으로 배포하는 구성은 아니다.
 
 ```yaml
 services:
@@ -317,7 +317,7 @@ volumes:
 
 ## 9. Compose 의존성 이름 오류
 
-WordPress 서비스 작성 중 다음 오류가 기록되었다.
+WordPress 서비스 작성 중 다음 오류가 발생했다.
 
 ```text
 service "wordpress" depends on undefined service "DB": invalid compose project
@@ -341,7 +341,7 @@ docker compose ps
 
 ## 10. 컨테이너 시작과 데이터베이스 준비 상태
 
-WordPress와 MySQL을 실행한 뒤 처음 접속했을 때 Error establishing a database connection 화면이 표시되었다. 잠시 후 재접속하자 WordPress 설치 화면이 정상 표시되었다는 기록이 있다.
+WordPress와 MySQL을 실행한 뒤 처음 접속했을 때 Error establishing a database connection 화면이 표시됐다. 잠시 후 재접속하자 WordPress 설치 화면이 정상적으로 나타났다.
 
 ![단순 depends_on의 시작 순서와 service_healthy를 이용한 준비 상태 확인의 차이, 당시 WordPress 오류의 가능한 원인](../../images/kt-cloud-bootcamp-20260609/db-readiness.svg)
 
@@ -354,7 +354,7 @@ WordPress와 MySQL을 실행한 뒤 처음 접속했을 때 Error establishing a
 | Healthy | 설정된 healthcheck가 정상 조건을 충족 |
 | 애플리케이션 응답 | 실제 서비스 요청에 정상 응답 |
 
-당시 현상은 MySQL 초기화가 끝나기 전에 WordPress가 접속을 시도했을 가능성과 부합한다. 다만 당시 DB 로그 전체와 정확한 초기화 시점이 남아 있지 않으므로 그 원인을 독립적으로 확정할 수는 없다. DNS 오류, 인증 오류, DB 이름 오류도 유사한 화면을 만들 수 있다.
+MySQL 초기화가 끝나기 전에 WordPress가 접속을 시도했을 가능성이 있다. DNS 오류, 인증 오류, DB 이름 오류도 유사한 화면을 만들 수 있으므로 초기화 지연만을 원인으로 단정할 수 없다.
 
 ### 장애 분석 순서
 
@@ -388,7 +388,7 @@ depends_on:
 이 설정이 동작하려면 db 서비스 자체에 healthcheck가 있어야 한다. 예를 들어 DB 컨테이너 안에서 전용 자격증명 파일을 읽어 SELECT 1 쿼리를 수행하는 검사를 정의할 수 있다. 실제 이미지에 사용 가능한 클라이언트 도구가 있는지, 파일 권한과 계정 권한이 올바른지 먼저 확인한다. 단순한 프로세스 또는 포트 응답 검사만으로 애플리케이션의 인증과 데이터베이스 준비 상태 전체를 증명할 수 없다.
 
 > [!NOTE]
-> service_healthy는 시작 단계의 의존성 확인이다. 실행 이후 DB가 중단될 수 있으므로 애플리케이션의 연결 재시도, 타임아웃, 모니터링과 복구 절차도 별도로 필요하다. 이번 수업에서 healthcheck를 추가해 재현 시험까지 수행했다는 기록은 없다.
+> service_healthy는 시작 단계의 의존성 확인이다. 실행 이후 DB가 중단될 수 있으므로 애플리케이션의 연결 재시도, 타임아웃, 모니터링과 복구 절차도 별도로 필요하다.
 
 ## 11. 환경변수, Secret과 볼륨의 운영 경계
 
@@ -444,7 +444,7 @@ ELK는 Elasticsearch, Logstash, Kibana의 첫 글자를 묶은 표현이다. 이
 | -v | volumes |
 | --link | 같은 네트워크의 서비스 이름으로 대체 가능 |
 
-원본에는 Elastic 공식 Registry의 Elasticsearch 및 Kibana 7.10.1 이미지를 이용한 기록이 있다. 아래는 당시 Compose 구조의 보안상 주의할 부분을 포함해 학습 이력으로 정리한 것이다. 최신 배포 절차나 실행 권장 예제가 아니다.
+실습에서는 Elastic 공식 Registry의 Elasticsearch 및 Kibana 7.10.1 이미지를 사용했다. 아래는 당시 Compose 구조를 설명하기 위한 예시이며 최신 배포 절차나 실행 권장 예제가 아니다.
 
 ```yaml
 services:
@@ -477,7 +477,7 @@ discovery.type=single-node는 단일 노드 구성을 위한 설정이다. 노�
 ![Kibana가 Compose 내부 서비스명으로 Elasticsearch HTTP API 9200에 연결되고 es-data 볼륨에 저장되는 구조](../../images/kt-cloud-bootcamp-20260609/elastic-compose.svg)
 
 > [!WARNING]
-> 위 설정은 과거 실습 기록이다. 현재 Elastic Stack에서는 지원 중인 호환 버전, 인증, TLS, 메모리 및 커널 설정, 데이터 백업을 공식 배포 절차에 따라 확인해야 한다. 인증이 없는 HTTP API와 관리 화면을 공개망에 그대로 노출하지 않는다. 단일 노드에서 transport 포트까지 외부에 공개해야 하는 것도 아니다.
+> 위 설정은 과거 실습 구성이다. 현재 Elastic Stack에서는 지원 중인 호환 버전, 인증, TLS, 메모리 및 커널 설정, 데이터 백업을 공식 배포 절차에 따라 확인해야 한다. 인증이 없는 HTTP API와 관리 화면을 공개망에 그대로 노출하지 않는다. 단일 노드에서 transport 포트까지 외부에 공개해야 하는 것도 아니다.
 
 ## 14. Compose 스키마 오류와 Elastic 실행 결과
 
@@ -489,7 +489,7 @@ additional properties 'service' not allowed
 
 정상 키인 services로 수정했다. YAML의 들여쓰기가 맞더라도 서비스 정의 스키마에 맞지 않으면 Compose가 파일을 거부한다. 설정 파일을 고치고 먼저 모델을 검증한 다음 생성·실행 결과를 확인하는 습관이 필요하다.
 
-원본에는 두 이미지가 다운로드되고 프로젝트의 기본 네트워크와 es-data 볼륨이 생성되었으며 두 컨테이너가 Started 상태가 되었다는 기록이 있다. Kibana의 License Management 화면에서 Basic 라이선스가 활성화되어 있다는 문구도 확인했다.
+두 이미지를 다운로드하고 프로젝트의 기본 네트워크와 es-data 볼륨을 생성했다. 두 컨테이너가 Started 상태가 됐으며 Kibana의 License Management 화면에서 Basic 라이선스가 활성화되어 있다는 문구도 확인했다.
 
 | 확인한 내용 | 검증 범위 |
 | --- | --- |
@@ -499,7 +499,7 @@ additional properties 'service' not allowed
 | Container Started | 컨테이너 시작 |
 | Kibana 라이선스 화면 | 웹 UI 접근 및 연결 상태의 일부 확인 |
 
-Elasticsearch HTTP API에서 클러스터 정보 JSON을 확인하는 방법도 학습했다. 다만 원본에 실제 API 응답 전체, 색인된 문서 수, 클러스터 health 결과가 남아 있지 않으므로 그 검사까지 성공했다고 주장하지 않는다.
+Elasticsearch HTTP API에서 클러스터 정보 JSON을 조회하는 방법도 공부했다.
 
 ```bash {class="copy-code"}
 docker compose ps
@@ -517,7 +517,7 @@ docker compose logs --tail=50 kibana
 
 이상 탐지는 운영자가 확인할 신호를 제공한다. 이벤트 증가가 곧바로 공격이나 서버 장애의 원인임을 증명하지는 않는다. 배포 기록, 시스템 메트릭, 로그, 사용자 영향과 함께 검토해야 한다.
 
-당시 화면의 라이선스 안내는 7.10.1 환경에서 관찰한 것이다. 최신 Elastic 기능별 라이선스나 체험 기간이 동일하다고 가정하지 않는다. 이날 실제 데이터 수집 파이프라인이나 ML 작업을 설정하고 탐지 결과를 검증했다는 기록은 없다.
+라이선스 안내는 당시 7.10.1 환경에서 확인한 것이다. 최신 Elastic 기능별 라이선스나 체험 기간이 동일하다고 가정하지 않는다. 데이터 수집 파이프라인과 ML은 관련 개념으로 학습했다.
 
 ## 16. Underlay와 Overlay 네트워크
 
@@ -561,13 +561,13 @@ SDN에서 정책을 중앙의 논리적 제어 지점으로 관리할 수 있지
 | SDDC | Software Defined Data Center: 컴퓨트·네트워크·스토리지 등을 통합 관리하는 데이터센터 접근 방식 |
 | VNF | Virtual Network Function: 가상 환경에서 구현하는 네트워크 기능 |
 
-이러한 분류는 개념적 구분이다. 실제 제품이 모든 영역을 통합하거나 모든 네트워크 기능이 특정 방식으로 구현된다고 단정하지 않는다. 이날은 Docker Swarm을 이해하기 위한 개념 학습이었으며, 별도의 SDN Controller 또는 VXLAN 기반 다중 테넌트 네트워크를 구축한 기록은 아니다.
+이러한 분류는 개념적 구분이다. 실제 제품이 모든 영역을 통합하거나 모든 네트워크 기능이 특정 방식으로 구현된다고 단정하지 않는다. 이날은 Docker Swarm을 이해하기 위한 네트워크 배경 개념으로 학습했다.
 
 ## 18. Docker Swarm 클러스터 구성
 
 Docker Swarm(도커 스웜)은 여러 Docker Engine을 하나의 클러스터로 관리하는 기능이다. Manager가 서비스의 원하는 상태를 관리하고 Scheduler가 작업을 배치하며 Worker가 할당된 작업을 실행한다. Manager도 Availability 등의 조건에 따라 workload를 실행할 수 있다.
 
-당시에는 Manager 한 대와 Worker 세 대를 구성했다. 아래 IP와 이름은 공개용 예시이며, 역할과 실제 관찰된 배치 관계는 보존했다.
+Manager 한 대와 Worker 세 대를 구성했다. 아래 IP와 이름은 실습 구조를 설명하기 위한 예시다.
 
 | 노드 | 예시 주소 | 역할 |
 | --- | --- | --- |
@@ -615,7 +615,7 @@ Swarm의 Manager는 Raft 합의 방식을 이용해 클러스터의 상태를 �
 
 ## 20. 노드 상태와 Manager 전용 명령
 
-Manager에서 docker node ls를 실행한 기록에는 Manager가 Leader이고 모든 노드가 Ready 및 Active로 나타났다.
+Manager에서 docker node ls를 실행해 Manager가 Leader이며 모든 노드가 Ready 및 Active 상태인 것을 확인했다.
 
 | 노드 | STATUS | AVAILABILITY | MANAGER STATUS |
 | --- | --- | --- | --- |
@@ -647,7 +647,7 @@ Manager 승격이나 강등은 단순 조회와 달리 합의 구성과 장애 �
 
 Service(서비스)는 클러스터에 실행하고 싶은 workload의 원하는 상태를 정의한다. Task(태스크)는 Service를 만족시키기 위해 특정 노드에 배정되는 실행 단위이며, 이 실습에서는 각 Task가 nginx 컨테이너를 실행했다.
 
-원본에 기록된 nginx 서비스 생성 명령은 다음과 같다. 서비스 생성은 클러스터 상태를 변경하므로 기존 서비스와 포트의 점유 여부를 확인한 새 실습 클러스터에서만 적용한다.
+nginx 서비스 생성에 사용한 명령은 다음과 같다. 서비스 생성은 클러스터 상태를 변경하므로 기존 서비스와 포트의 점유 여부를 확인한 새 실습 클러스터에서만 적용한다.
 
 ```bash
 docker service create --replicas 2 \
@@ -664,7 +664,7 @@ docker service create --replicas 2 \
 | --name web | Service 이름 지정 |
 | --constraint | Task 배치 가능 노드를 Worker로 제한 |
 
-이날 원본의 docker service ls에는 replicated 모드, REPLICAS 2/2 및 *:8001->80/tcp가 기록되어 있다. CLI의 REPLICAS 표시는 일반적으로 실행 중인 replica 수 / 원하는 replica 수를 보여준다. 두 값이 같다는 것은 해당 시점의 원하는 개수 충족을 뜻하며, 요청 성공률이나 데이터 복구를 증명하지 않는다.
+docker service ls에서 replicated 모드, REPLICAS 2/2 및 *:8001->80/tcp를 확인했다. CLI의 REPLICAS 표시는 일반적으로 실행 중인 replica 수 / 원하는 replica 수를 보여준다. 두 값이 같다는 것은 해당 시점의 원하는 개수 충족을 뜻하며, 요청 성공률이나 데이터 복구를 증명하지 않는다.
 
 처음 docker service ps에 서비스명을 주지 않아 인자가 필요하다는 오류가 발생했다. 이후 web을 지정해 Task를 조회했다.
 
@@ -673,7 +673,7 @@ docker service ls
 docker service ps web
 ```
 
-원본의 실제 배치는 다음과 같았다.
+실제 Task 배치는 다음과 같았다.
 
 | Task | 배치 노드 | 관찰 상태 |
 | --- | --- | --- |
@@ -684,7 +684,7 @@ constraint는 Manager가 아닌 Worker에 배치하도록 제한했지만 항상
 
 ## 22. 모든 노드에서 8001 포트에 접속된 이유
 
-이번 실습에서 가장 인상적이었던 부분은 nginx Task가 없는 노드에서도 웹페이지가 표시된 것이었다. Manager, worker1, worker2, worker3의 IP에 각각 8001 포트로 접속했으며 네 주소 모두 nginx 페이지가 열렸다는 기록이 있다.
+이번 실습에서 가장 인상적이었던 부분은 nginx Task가 없는 노드에서도 웹페이지가 표시된 것이었다. Manager, worker1, worker2, worker3의 IP에 각각 8001 포트로 접속해 네 주소 모두에서 nginx 페이지를 확인했다.
 
 | 접속한 노드 | nginx Task 존재 | 브라우저 결과 |
 | --- | --- | --- |
@@ -727,7 +727,7 @@ Swarm에서도 publish mode를 host로 지정하면 기본 ingress mesh를 우�
 ![Task가 없는 Manager와 worker3를 포함해 네 노드 8001로 접근하면 ingress Routing Mesh가 worker1과 worker2의 nginx Task로 전달하는 구조](../../images/kt-cloud-bootcamp-20260609/swarm-routing-mesh.svg)
 
 > [!RESULT]
-> 이날 관찰한 것은 Task 두 개가 worker1과 worker2에 배치되었고, 네 노드의 공개 포트에서 nginx 페이지가 표시되었다는 결과다. Routing Mesh의 접근 경로를 확인했지만 부하분산 비율, 장애 발생 후 재배치 시간, 세션 유지 및 Manager 장애 복구까지 검증한 것은 아니다.
+> Task 두 개는 worker1과 worker2에 배치됐고 네 노드의 공개 포트에서 nginx 페이지가 표시됐다. Routing Mesh를 통한 접근 경로를 확인한 실습으로, 부하분산 비율과 장애 발생 후 재배치·세션 유지·Manager 복구는 별도의 검증 대상이다.
 
 ## 23. 서비스 접속 장애를 점검하는 순서
 
@@ -752,7 +752,7 @@ Swarm에서도 publish mode를 host로 지정하면 기본 ingress mesh를 우�
 | --- | --- | --- |
 | Dockerfile 및 Registry | 지시어와 이미지 참조 구조 복습 | 별도 새 빌드 검증으로 간주하지 않음 |
 | nginx Compose | 이름·포트 충돌 해결, 세 컨테이너 및 세 포트 응답 | 단일 진입점 LB, 호스트 장애 시험 |
-| WordPress·MySQL | 서비스명 오류 수정, 초기 연결 오류 후 설치 화면 | DB 로그 기반 원인 확정, readiness·복구 시험 |
+| WordPress·MySQL | 서비스명 오류 수정, 초기 연결 오류 후 설치 화면 | DB 로그·readiness 점검 및 복구 시험 |
 | Elasticsearch·Kibana | services 오타 수정, 두 컨테이너 시작, Kibana 화면 | API 상태·문서 색인·검색·보안·ML 검증 |
 | Underlay·Overlay·SDN | 가상 네트워크와 소프트웨어 정의 인프라 이론 | 별도 사용자 정의 Overlay 구성 및 실측 |
 | Swarm | 네 노드 가입, Task 2개, 네 노드 공개 포트 응답 | 장애 재배치·Manager HA·공유 저장소·롤백 시험 |

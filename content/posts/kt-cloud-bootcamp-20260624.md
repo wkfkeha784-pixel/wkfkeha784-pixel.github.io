@@ -17,7 +17,7 @@ tags: ["KT Cloud Bootcamp", "Git", "GitHub", "SourceTree", "Pull Request", "Elas
 
 [7주차 학습기록](../kt-cloud-bootcamp-week-07/) · [전체 학습기록](../kt-cloud-bootcamp/)
 
-당시 메인 노트와 일일·주간 복습을 기준으로 정리했다. 실습 결과는 당시 기록에 남은 관찰이며 원시 화면이나 터미널 출력 전체를 재현한 것은 아니다. 계정명·실명·개인 파일명·실습 주소는 예시로 치환하거나 생략했다. 용어의 한글 발음은 근사 표기다.
+계정명·실명·개인 파일명·실습 주소는 예시로 치환하거나 생략했다. 출력 예시는 원시 로그와 구분한다. 용어의 한글 발음은 근사 표기다.
 
 ## 1. Git 협업 실습에서 로그 분석으로
 
@@ -56,7 +56,7 @@ Git에서 관리하는 대상은 코드와 설정의 변경 이력이다. Elasti
 
 생성 후 개인 저장소 화면에 `forked from`이라는 원본 연결 정보가 표시됐다. 이는 Fork의 출처를 보여주며 두 저장소의 브랜치가 항상 같은 커밋을 가리킨다는 뜻은 아니다.
 
-Fork 생성 화면에는 `Copy the main branch only` 옵션도 있었다. 기본 브랜치만 복사하는 옵션이며 이름은 기본 브랜치에 따라 달라진다. 당시 원본에는 `main`과 `master`가 모두 있었고 이후 SourceTree에서도 두 원격 추적 브랜치가 보였다. 옵션의 실제 선택 여부는 기록으로 확인되지 않는다.
+Fork 생성 화면에는 `Copy the main branch only` 옵션도 있었다. 기본 브랜치만 복사하는 옵션이며 이름은 기본 브랜치에 따라 달라진다. 원본에는 `main`과 `master`가 모두 있었고 이후 SourceTree에서도 두 원격 추적 브랜치를 확인했다.
 
 ## 3. SourceTree에서 Fork 작업 사본 만들기
 
@@ -88,7 +88,7 @@ Fork 화면의 `1 commit ahead` 표시는 비교 대상 원본 브랜치에서 �
 
 ### GUI 작업에 대응하는 복습 명령
 
-당시 개인 실습은 SourceTree와 GitHub 웹에서 진행했다. 아래는 같은 작업의 **미실행 CLI 복습 예시**다. URL은 설명용이며 실제로 만든 쓰기 권한이 있는 테스트 Fork 주소로 바꿔야 한다.
+개인 실습은 SourceTree와 GitHub 웹에서 진행했다. 아래는 같은 작업의 **미실행 CLI 복습 예시**다. URL은 설명용이며 실제로 만든 쓰기 권한이 있는 테스트 Fork 주소로 바꿔야 한다.
 
 ```bash
 git clone https://github.com/learner/test1.git forkedtest1
@@ -131,7 +131,7 @@ git push origin main
 
 ## 5. PR 제목·설명과 리뷰 기록
 
-개인 Fork에서 원본으로 PR을 만들면서 제목과 설명을 입력했다. 당시에는 자신을 소개하고 협업 테스트 파일의 병합을 요청했다. 실명이 포함된 제목과 설명 원문은 옮기지 않았다.
+개인 Fork에서 원본으로 PR을 만들며 자신을 소개하고 협업 테스트 파일의 병합을 요청하는 제목과 설명을 입력했다.
 
 실무에서는 제목만으로 변경 목적을 알 수 있는 편이 좋다. 이번 작업을 설명하는 작성 형식의 예시는 다음과 같다.
 
@@ -144,7 +144,7 @@ git push origin main
 테스트: 파일과 커밋 확인, 자동화 테스트 미실행
 ```
 
-이는 복습용 작성 예시이며 실제 제출한 PR 원문이 아니다. 원본 저장소의 PR 목록에서는 여러 수강생의 요청과 PR 번호, 제목, 작성자, Open 상태를 확인했다. 관리자는 변경 파일과 Diff(디프, 추가·삭제된 줄)를 검토할 수 있다.
+위는 PR 작성 예시다. 원본 저장소의 PR 목록에서 여러 수강생의 요청과 PR 번호, 제목, 작성자, Open 상태를 확인했다. 관리자는 변경 파일과 Diff(디프, 추가·삭제된 줄)를 검토할 수 있다.
 
 ### 코멘트와 승인
 
@@ -165,9 +165,9 @@ git push origin main
 
 ### 강사 시연에서 본 병합
 
-강사는 원본 저장소 관리자 관점에서 Merge pull request와 Confirm merge로 변경을 반영하는 과정을 보여줬다. 메인 노트에 남은 시연의 예시는 다음과 같다.
+강사는 원본 저장소 관리자 관점에서 Merge pull request와 Confirm merge로 변경을 반영하는 과정을 보여줬다.
 
-| 시연 항목 | 기록된 관찰 |
+| 시연 항목 | 확인한 화면 |
 | --- | --- |
 | 병합 대상 | `instructor.txt`가 포함된 변경 |
 | 병합 후 원본 파일 | `Dockerfile`, `index.html`, `instructor.txt` |
@@ -185,7 +185,7 @@ GitHub는 저장소 설정에 따라 일반 merge commit 방식 외에도 squash
 공식 문서상 Contributors 그래프에는 기본 브랜치 포함 여부, 커밋 작성자 이메일과 계정 연결, 상위 기여자 범위 등의 집계 조건이 있다. 병합 커밋 자체와 빈 커밋은 집계하지 않는다. PR의 병합만으로 개인의 표시 여부를 보장할 수는 없다.
 
 > [!NOTE]
-> 개인 실습으로 확인한 범위는 Fork 생성, 파일 추가·커밋·Push, 원본 대상 PR 생성 및 비교 화면이다. 병합 후 `instructor.txt`와 기여자 두 명이 표시된 화면은 강사 시연의 예시다. 내 테스트 파일의 최종 병합, 내 계정의 Contributor 등재, 개인 프로필 Pin 설정 완료는 당시 남은 기록으로 확인되지 않는다.
+> 나는 Fork 생성, 파일 추가·커밋·Push, 원본 대상 PR 생성 및 비교 화면까지 확인했다. 병합 후 `instructor.txt`와 기여자 두 명이 표시된 화면은 강사 시연이다.
 
 ## 7. 협업 방식과 저장소 보호
 
@@ -194,7 +194,7 @@ GitHub는 저장소 설정에 따라 일반 merge commit 방식 외에도 squash
 | 같은 저장소의 feature branch + PR | 쓰기 권한이 있는 팀원 | 기준 브랜치 보호와 리뷰 정책 |
 | Fork + PR | 외부 기여자, 원본 쓰기 권한 분리 | Fork 생성 권한 및 원본 변경 동기화 |
 
-작은 팀에서는 하나의 저장소 안에서 브랜치를 나누는 방법도 충분히 사용할 수 있다. 원본에 쓰기 권한을 부여하기 어려우면 Fork 방식이 유용하다. 당시 팀 프로젝트에 적용할 두 방법도 비교했지만 실제 채택이나 운영 결과를 이번 실습의 성과로 기록하지는 않는다.
+작은 팀에서는 하나의 저장소 안에서 브랜치를 나누는 방법도 충분히 사용할 수 있다. 원본에 쓰기 권한을 부여하기 어려우면 Fork 방식이 유용하다. 팀 프로젝트에 적용할 두 방법도 비교했다.
 
 기준 브랜치의 직접 Push를 제한하고 필요한 승인 수와 CI 상태 검사 및 대화 해결 조건을 정할 수 있다. Fork와 PR 사용 자체가 이러한 정책을 자동으로 보장하지는 않는다.
 
@@ -202,7 +202,7 @@ GitHub는 저장소 설정에 따라 일반 merge commit 방식 외에도 squash
 
 원본 저장소가 바뀌어도 개인 Fork의 브랜치는 자동으로 같은 커밋을 가리키지 않을 수 있다. 원본 변경을 확인하고 필요하면 GitHub의 Sync fork 기능이나 Git의 별도 원격 설정을 사용할 수 있다.
 
-원본에 `upstream`이라는 별도 원격 이름을 붙이고 `origin`은 개인 Fork에 유지하는 방식이 흔하다. 이번 실습에서 `upstream` 등록, 동기화·충돌 해결을 실제 실행한 증거는 없다.
+원본에 `upstream`이라는 별도 원격 이름을 붙이고 `origin`은 개인 Fork에 유지하는 방식이 흔하다.
 
 ## 8. Elastic Stack과 중앙 로그 분석
 
@@ -378,7 +378,7 @@ Kafka를 두면 뒤쪽 처리 속도가 일시적으로 낮아질 때 이벤트�
 | Docker Compose | 이미지와 여러 컨테이너의 실행 설정 |
 | Kubernetes Manifest | 클러스터의 워크로드·네트워크·설정 리소스 |
 
-이날 실제 설치는 뒤에서 다룰 Ubuntu VM의 패키지 설치 방식이었다. 아래 YAML(YAML Ain't Markup Language, 야믈)은 강의 노트에 남은 7.10.1 기반 구성 예시다. 실제 Kubernetes 클러스터에 적용하거나 Docker Compose로 배포한 결과는 확인되지 않는다.
+아래 YAML(YAML Ain't Markup Language, 야믈)은 수업에서 살펴본 7.10.1 기반 Kubernetes 구성 예시다. 실제 설치 실습은 뒤에서 다룰 Ubuntu VM의 패키지 설치 방식으로 진행했다.
 
 ### 구성요소와 리소스
 
@@ -414,7 +414,7 @@ ConfigMap의 설정 내용은 `spec` 대신 `data` 등에 선언한다. 같은 �
 
 ### REST API 접속 경로
 
-강의 노트의 Elasticsearch Service 예시는 다음과 같다.
+Elasticsearch Service의 구성 예시는 다음과 같다.
 
 ```yaml
 apiVersion: v1
@@ -443,7 +443,7 @@ Logstash와 Kibana는 이 Service를 통해 Elasticsearch의 HTTP API에 접근�
 
 ### Elasticsearch 컨테이너 실행 설정
 
-아래 Deployment는 강의 노트에서 나누어 제시한 Deployment, resources, volume 설정을 하나의 YAML로 합친 것이다. 이미지와 설정값은 당시 예시를 유지했다. 전체 원본 Manifest 파일 자체나 실행 결과를 복원한 것은 아니다.
+아래 Deployment는 수업의 Deployment, resources, volume 설정을 한 YAML로 합친 구성 예시다. 이미지와 설정값은 당시 예시를 따른다.
 
 ```yaml
 apiVersion: apps/v1
@@ -612,7 +612,7 @@ spec:
 
 ConfigMap을 디렉터리에 마운트하면 기존 이미지의 해당 경로에 있던 파일은 마운트된 내용에 가려진다. ConfigMap 변경 사항이 마운트된 파일에 나중에 반영되는 것과 Logstash가 파이프라인을 다시 읽어 적용하는 것은 별개다. 실제 재적용 방법은 애플리케이션의 reload 설정과 배포 절차를 확인해야 한다.
 
-위 구조는 설정을 읽는 방식의 예시다. TCP 연결 성공, Logstash의 파이프라인 시작, Elasticsearch에 대한 실제 이벤트 전송은 당시 기록에서 검증되지 않았다.
+위 구조는 Logstash 파이프라인 설정을 이해하기 위한 예시다.
 
 ## 15. Kibana Service와 Elasticsearch 연결
 
@@ -714,7 +714,7 @@ Logstash의 `hosts`와 Kibana의 `ELASTICSEARCH_HOSTS`는 Pod의 일시적인 IP
 
 실제로 배포하는 경우에는 리소스 생성 여부, Pod 상태, Service 엔드포인트와 DNS, API 응답, 이벤트 색인, 재시작 후 데이터 보존을 각각 확인해야 한다. 스냅샷과 복구 검증도 복제와 별도로 필요하다.
 
-이날 학습자료에는 Kubernetes Manifest를 해석한 기록은 남아 있지만 `kubectl apply`, Pod Ready, LoadBalancer 주소 할당, 실제 로그 수집이나 장애 복구 결과는 남아 있지 않다. 이후 개인 실습은 Ubuntu VM에서 Elasticsearch와 Kibana를 직접 설치하는 방식으로 진행됐다.
+위 Kubernetes Manifest는 `kubectl apply`로 배포할 때 참고하는 구성 예시다. 개인 설치 실습은 Ubuntu VM에서 진행했다.
 
 
 ## 17. Ubuntu VM 환경과 기존 Swarm 정리
@@ -735,7 +735,7 @@ NAT(Network Address Translation, 네트워크 주소 변환)는 이 실습에서
 ip a
 ```
 
-당시 노트에는 `ens32`에 사설 IPv4 주소와 /24 프리픽스가 표시되어 있었다. 이후 브라우저 접속 예시에서는 실제 주소 대신 `192.0.2.50`을 사용한다. 이는 문서용 주소이며 실제 접속하려면 자신의 VM 주소로 바꿔야 한다.
+`ens32`에 사설 IPv4 주소와 /24 프리픽스가 표시됐다. 이후 브라우저 접속 예시의 `192.0.2.50`은 문서용 주소이므로 실제 접속하려면 자신의 VM 주소로 바꿔야 한다.
 
 | 함께 확인한 인터페이스 | 역할 |
 | --- | --- |
@@ -751,7 +751,7 @@ Swarm Manager에서 다음 명령으로 노드를 확인했다.
 docker node ls
 ```
 
-당시 노트에 남은 상태를 표로 정리하면 다음과 같다. 전체 원시 출력은 아니다.
+당시 확인한 상태의 주요 항목은 다음과 같다.
 
 | 노드 | STATUS | AVAILABILITY | MANAGER STATUS |
 | --- | --- | --- | --- |
@@ -763,7 +763,7 @@ docker node ls
 `Down`은 노드의 연결 상태이고 `Active`는 스케줄링 가능 여부를 나타내는 가용성 설정이다. Active가 곧 현재 정상 연결을 뜻하지는 않는다.
 
 > [!WARNING]
-> 아래 명령은 당시 종료할 예정이던 교육용 Swarm의 정리 기록이다. 운영 중인 클러스터나 다른 사람이 사용하는 클러스터에서 그대로 실행하면 안 된다. 서비스 의존성, 노드 역할, 관리자 Quorum(쿼럼, 의사 결정에 필요한 과반수), 데이터 보존 및 복구 계획을 먼저 확인해야 한다.
+> 아래 명령은 종료할 예정이던 교육용 Swarm을 정리할 때 사용했다. 운영 중인 클러스터나 다른 사람이 사용하는 클러스터에서 그대로 실행하면 안 된다. 서비스 의존성, 노드 역할, 관리자 Quorum(쿼럼, 의사 결정에 필요한 과반수), 데이터 보존 및 복구 계획을 먼저 확인해야 한다.
 
 당시 Down 상태의 워커들을 Manager에서 제거한 다음 마지막 Manager였던 master도 Swarm에서 탈퇴했다.
 
@@ -774,7 +774,7 @@ docker node rm worker3
 docker swarm leave --force
 ```
 
-노트에 기록된 탈퇴 응답은 다음과 같다.
+탈퇴 시 응답의 핵심 문구는 다음과 같다.
 
 ```text
 Node left the swarm.
@@ -796,7 +796,7 @@ Error response from daemon: This node is not a swarm manager.
 
 ### 당시 강사 최종 설치 명령
 
-아래는 개인 노트에 남은 강사의 최종 수정본이다. Ubuntu VM의 터미널에서 관리자 권한으로 실행하는 과거 설치 절차이며, 실제 입력 순서의 전체 로그를 복원한 것은 아니다.
+아래는 강사의 최종 수정 설치 명령이다. 당시 Ubuntu VM에서 관리자 권한으로 실행하는 설치 절차이며, 실제 입력 순서 전체를 재현한 로그는 아니다.
 
 > [!WARNING]
 > Elastic 7.10.1은 지원이 끝난 구버전이다. 아래 `apt-key` 기반 명령은 당시 실습을 설명하기 위한 것이며 신규 시스템 설치 지침이 아니다.
@@ -855,7 +855,7 @@ GPG(GNU Privacy Guard, 지피지) 공개 키는 APT가 저장소 메타데이터
 
 ### 버전 고정 확인
 
-설치 이후 두 패키지를 Hold(홀드, 자동 변경 보류)했다. 당시 노트에는 다음 응답이 남아 있다.
+설치 이후 두 패키지를 Hold(홀드, 자동 변경 보류)했다. 다음 응답을 확인했다.
 
 ```text
 elasticsearch set on hold.
@@ -900,19 +900,19 @@ Failed to enable unit: Unit file kibana.service does not exist.
 
 **증상과 판단:** APT가 해당 패키지를 찾지 못했고, 이후 Kibana 서비스 유닛을 활성화하려는 명령도 실패했다. 패키지 설치가 완료되지 않은 상황이므로 서비스 실행부터 점검하기보다는 패키지를 설치할 수 있는 조건을 확인해야 했다.
 
-당시 의심했던 원인은 Elastic 저장소를 등록하는 `echo ... | sudo tee ...` 명령의 줄바꿈 또는 입력 오류였다. 노트에 남은 확인 명령은 다음과 같다.
+가능한 원인으로 Elastic 저장소를 등록하는 `echo ... | sudo tee ...` 명령의 줄바꿈 또는 입력 오류를 의심했다. 다음 명령으로 저장소 선언을 점검할 수 있다.
 
 ```bash
 cat /etc/apt/sources.list.d/elastic-7.x.list
 ```
 
-당시 설정의 정상적인 내용은 다음 한 줄이다. 실제 확인 당시 출력 전체가 아니라 노트에 기록된 정상 예시다.
+저장소 선언의 정상 예시는 다음 한 줄이다.
 
 ```text
 deb https://artifacts.elastic.co/packages/7.x/apt stable main
 ```
 
-**조치 방향:** 저장소 선언이 올바른지 확인하고 필요하면 해당 한 줄을 다시 기록한 뒤 `sudo apt update`를 실행한다. 패키지 목록에서 설치할 버전을 확인하는 다음 명령도 복습용 점검 절차로 남겼다.
+**조치 방향:** 저장소 선언이 올바른지 확인하고 필요하면 해당 한 줄을 다시 기록한 뒤 `sudo apt update`를 실행한다. 아래 명령은 패키지 목록에서 설치할 버전을 확인하는 복습용 예시다.
 
 ```bash
 apt-cache policy elasticsearch kibana
@@ -920,7 +920,7 @@ apt-cache policy elasticsearch kibana
 
 이 명령의 당시 출력은 보존되지 않았다. 저장소 오타, 네트워크나 서명 검증 문제, 목록 갱신 실패 등도 패키지를 찾지 못하게 하는 원인이 될 수 있다.
 
-이후 Kibana 다운로드가 진행됐고 두 제품을 설치하는 데 성공했다. 다만 최초의 저장소 파일 내용과 `apt update`의 전체 로그가 없으므로, 줄바꿈 문제가 실제 근본 원인이었다고 확정하거나 특정 한 가지 수정으로만 해결했다고 주장하지 않는다.
+이후 Kibana 다운로드가 진행됐고 두 제품 설치에 성공했다. 최초 저장소 선언과 `apt update` 결과가 불분명해 줄바꿈 문제가 근본 원인이었는지, 어떤 수정으로 해결됐는지는 확정할 수 없다.
 
 ### APT Lock 대기
 
@@ -939,7 +939,7 @@ Lock(락)은 여러 패키지 관리 프로세스가 동시에 같은 상태를 
 ps -p 5403 -o pid,cmd
 ```
 
-**실제 대응 결과:** 바로 잠금을 강제로 해제하지 않고 기다렸다. 잠시 뒤 잠금이 풀렸고 Kibana 다운로드가 정상적으로 진행됐다. 대기 시간의 정확한 측정 기록은 없다.
+**실제 대응 결과:** 바로 잠금을 강제로 해제하지 않고 기다렸다. 잠시 뒤 잠금이 풀렸고 Kibana 다운로드가 정상적으로 진행됐다.
 
 > [!WARNING]
 > 잠금 파일을 삭제한다고 잠금을 안전하게 해제하는 것은 아니다. Debian dpkg 공식 FAQ도 잠금 파일 제거를 올바른 해결책으로 보지 않는다. 자동 업데이트나 설치 중인 프로세스를 확인하고 완료를 기다리는 것이 우선이며, 비정상 종료가 의심되면 관리자와 패키지 상태 복구 절차를 검토한다.
@@ -967,15 +967,15 @@ sudo vi /etc/elasticsearch/elasticsearch.yml
 sudo vi /etc/kibana/kibana.yml
 ```
 
-관리자 권한이 필요한 작업은 필요한 파일에만 한정한다. 운영 환경에서는 변경 전 설정 백업과 변경 범위 확인을 먼저 하고, 가능하면 `sudoedit`와 같은 관리 방식도 검토할 수 있다. 당시 `sudoedit` 사용이나 백업 생성 기록은 없다.
+관리자 권한이 필요한 작업은 필요한 파일에만 한정한다. 운영 환경에서는 변경 전 설정 백업과 변경 범위 확인을 먼저 하고, 가능하면 `sudoedit`와 같은 관리 방식도 검토할 수 있다.
 
 ## 20. 설치 결과와 로컬 REST API 확인
 
 ### 패키지 다운로드 및 서비스 실행
 
-Kibana 설치가 정상 진행되었을 때 노트에는 다음과 같은 다운로드 정보가 남았다. 이는 당시 출력 예시를 정리한 것이며 전체 터미널 로그는 아니다.
+Kibana 다운로드 당시의 출력 예시에서 주요 정보를 발췌하면 다음과 같다.
 
-| 항목 | 기록된 값 |
+| 항목 | 다운로드 정보 |
 | --- | --- |
 | 패키지 | kibana |
 | 선택 버전 | 7.10.1 |
@@ -1016,14 +1016,14 @@ VM 내부에서 이전 절에 소개한 명령을 직접 실행했다.
 curl -sL http://localhost:9200/?pretty
 ```
 
-당시 메모에 기록된 JSON 응답 중 주요 필드만 정리했다.
+JSON 응답에서 주요 필드를 발췌했다.
 
 | JSON 필드 | 당시 확인값 |
 | --- | --- |
 | `name` | master |
 | `cluster_name` | elasticsearch |
 | `version.number` | 7.10.1 |
-| `version.build_type` | deb (기록된 출력 예시) |
+| `version.build_type` | deb (출력 예시) |
 | `tagline` | You Know, for Search |
 
 이 응답을 통해 Elasticsearch가 VM 내부 HTTP 요청에 응답하고 7.10.1 버전으로 동작하는 것을 확인했다. 서비스 이름, 노드 이름, 클러스터 이름은 서로 다른 정보다.
@@ -1050,7 +1050,7 @@ Bind(바인드)는 서비스가 어떤 로컬 주소와 포트에서 연결을 �
 
 ### Elasticsearch 설정 변경
 
-Ubuntu VM의 `/etc/elasticsearch/elasticsearch.yml`에 다음 내용을 추가한 것으로 기록되어 있다. 당시 값을 보존한 역사적 설정이며 현재 실행용 설정이 아니다.
+Ubuntu VM의 `/etc/elasticsearch/elasticsearch.yml`에 다음 내용을 추가했다. 당시 실습 설정이며 현재 실행용 권장 설정은 아니다.
 
 ```yaml
 transport.host: localhost
@@ -1068,7 +1068,7 @@ network.host: 0.0.0.0
 
 Elasticsearch의 HTTP 인터페이스와 Transport 인터페이스는 용도가 다르다. HTTP는 REST 요청에 사용하고 Transport는 Elasticsearch 노드 간 통신에 사용한다. `transport.host`를 따로 지정하면 Transport에 적용되는 주소를 `network.host`와 분리할 수 있다.
 
-현재 공식 8.0 마이그레이션 문서에 따르면 `transport.tcp.port`는 7.x에서 Deprecated(디프리케이티드, 사용 중단 예정) 처리되었고 8.0에서 제거되었다. 대체 설정은 `transport.port`다. 위 원래 설정을 현재 버전에 복사하면 시작 오류가 발생할 수 있으므로 버전별 문서의 설정명을 사용해야 한다. 실제 7.10.1의 설정 적용 로그를 이번에 재현하거나 검증한 것은 아니다.
+현재 공식 8.0 마이그레이션 문서에 따르면 `transport.tcp.port`는 7.x에서 Deprecated(디프리케이티드, 사용 중단 예정) 처리되었고 8.0에서 제거되었다. 대체 설정은 `transport.port`다. 위 원래 설정을 현재 버전에 복사하면 시작 오류가 발생할 수 있으므로 버전별 문서의 설정명을 사용해야 한다. 당시 7.10.1의 설정 적용 로그는 별도로 검증하지 않았다.
 
 ### Kibana 설정 변경
 
@@ -1079,7 +1079,7 @@ server.port: 5601
 server.host: "0.0.0.0"
 ```
 
-`server.host`는 Kibana 서버가 브라우저 요청을 받는 주소다. 이는 Kibana가 Elasticsearch에 연결할 대상 주소를 지정하는 `elasticsearch.hosts` 설정과 다르다. 이번 노트에서는 Kibana의 Elasticsearch 연결 주소를 별도로 수정했다는 기록은 없다.
+`server.host`는 Kibana 서버가 브라우저 요청을 받는 주소다. 이는 Kibana가 Elasticsearch에 연결할 대상 주소를 지정하는 `elasticsearch.hosts` 설정과 다르다.
 
 > [!WARNING]
 > `0.0.0.0`은 모든 IPv4 인터페이스에서 수신할 수 있도록 바인딩하는 주소이지 접속할 대상 주소나 방화벽 허용 규칙이 아니다. 인증되지 않은 Elasticsearch API나 Kibana를 공인 네트워크에 공개해서는 안 된다. 아래는 당시 교육용 VM의 변경 기록으로, 현재 운영 권장 설정이 아니다.
@@ -1109,7 +1109,7 @@ sudo systemctl status kibana | grep Active
 
 ### 복습용 장애 점검 순서
 
-같은 증상이 발생했을 때 사용할 수 있는 확인 순서는 다음과 같다. 당시 실행 기록에 없는 명령은 복습용이다.
+같은 증상이 발생했을 때 사용할 수 있는 복습용 점검 순서는 다음과 같다.
 
 | 확인 단계 | 점검 대상 |
 | --- | --- |
@@ -1122,7 +1122,7 @@ sudo systemctl status kibana | grep Active
 
 운영 환경에서는 필요한 사설 인터페이스에 한정해 수신하고 접근 가능한 네트워크를 최소화하는 편이 적절하다. Elasticsearch와 Kibana의 인증·권한·TLS(Transport Layer Security, 전송 계층 보안)를 구성하고, HTTP 및 Transport 포트를 구분해서 보호해야 한다. 최신 Elastic의 보안 자동 설정과 등록 토큰 방식 등은 해당 버전의 설치 문서를 기준으로 별도 적용한다.
 
-이번 실습의 확인 범위는 두 제품의 설치·버전 고정·실행 및 Windows 호스트 접속이다. 다중 노드 구성, 인증 정책, TLS 구성, 장애 복구 및 운영 부하 시험은 수행 결과가 확인되지 않는다.
+실습에서는 두 제품의 설치·버전 고정·실행 및 Windows 호스트 접속을 확인했다.
 
 
 ## 22. Kibana Sample Data 추가와 인덱스 생성
@@ -1167,9 +1167,9 @@ Kibana의 Dev Tools로 이동해 Console 입력창에 요청을 작성하고 실
 GET _cat/indices
 ```
 
-**CAT(Compact and Aligned Text, 컴팩트 앤 얼라인드 텍스트)** API는 사람이 읽기 편하게 Elasticsearch 상태 정보를 제공한다. `_cat/indices`는 인덱스 목록과 샤드·문서·저장 용량 등의 정보를 확인하는 관리 API다. 문서 내용 자체를 검색하는 API와는 목적이 다르다.
+**CAT API**는 사람이 읽기 편하게 Elasticsearch 상태 정보를 제공한다. `_cat/indices`는 인덱스 목록과 샤드·문서·저장 용량 등의 정보를 확인하는 관리 API다. 문서 내용 자체를 검색하는 API와는 목적이 다르다.
 
-당시 노트에 남은 출력 예시에서 상태와 이름 부분을 옮겼다. 전체 원시 응답을 그대로 재현한 것은 아니다.
+출력 예시에서 상태와 이름을 발췌했다.
 
 ```text
 green open kibana_sample_data_ecommerce
@@ -1233,7 +1233,7 @@ curl -sL http://localhost:9200/_cat/indices?v
 GET _cluster/health
 ```
 
-이 Health 요청은 추가 복습 예시로, 당시 실행하지 않았다.
+이 Health 요청은 당시 실행하지 않은 추가 복습 예시다.
 
 ### Console 화면에 있던 기본 검색 예시
 
@@ -1254,7 +1254,7 @@ GET _search
 
 `match_all`은 조건에 일치하는 문서를 제한하지 않는다는 뜻이지 응답 한 번에 모든 문서를 반환한다는 뜻은 아니다. 기본 검색 결과는 최대 10개의 hit가 반환되며, 필요한 범위와 결과 크기 및 페이지 조회 방식을 별도로 지정한다.
 
-위 요청은 당시 Console에 표시된 기본 예시다. 이 검색의 직접 실행이나 반환 문서 수는 확인되지 않는다. `GET _cat/indices` 실행 결과와 구분한다. 인덱스 생성·수정·삭제 및 구체적인 검색 조건 실습은 다음 수업의 학습 범위다.
+위 요청은 당시 Console에 표시된 기본 검색 예시로, 실제 `GET _cat/indices` 실행 결과와 구분한다. 인덱스 생성·수정·삭제 및 구체적인 검색 조건 실습은 다음 수업의 범위다.
 
 ## 24. 샘플 Dashboard 관찰
 
@@ -1262,13 +1262,13 @@ GET _search
 
 ### 당시 확인한 화면
 
-| Dashboard | 당시 기록 |
+| Dashboard | 관찰 내용 |
 | --- | --- |
 | `[Flights] Global Flight Dashboard` | 항공편 통계, 지도, 시간대별 데이터, 항공사·목적지 관련 그래프와 여러 패널 관찰 |
 | Web Logs 관련 Dashboard | 웹 로그 샘플의 시각화 화면 확인 |
 | eCommerce Orders 관련 Dashboard | 주문 샘플의 시각화 화면 확인 |
 
-Flight 화면에서는 개별 문서를 하나씩 열지 않아도 여러 관점에서 항공편 데이터를 함께 볼 수 있었다. Web Logs와 eCommerce 화면의 구체적인 수치나 패널 설정은 기록으로 확인되지 않으므로 별도의 분석 결과를 기재하지 않는다.
+Flight 화면에서는 개별 문서를 하나씩 열지 않아도 여러 관점에서 항공편 데이터를 함께 볼 수 있었다.
 
 ### 운영 환경에서 활용할 수 있는 방식
 
@@ -1298,11 +1298,11 @@ Dashboard에서 그래프가 표시되지 않을 경우에는 인덱스 존재 �
 | 연결 확인 | VM 내부 REST 응답, Windows 호스트의 9200·5601 접속 |
 | 샘플 데이터 | 세 인덱스의 green/open 및 샘플 Dashboard 관찰 |
 
-이번 기록에서 중요하게 본 것은 확인 대상마다 근거가 다르다는 점이다. 서비스가 실행 중이라는 표시만으로 외부 접속 성공을 판단할 수 없고, 인덱스가 보인다고 실제 로그 수집이 끝난 것도 아니다. PR의 병합 가능 표시도 같은 관점에서 실제 변경 반영 여부와 구분해야 한다.
+서비스 실행 상태와 외부 접속 성공은 별개다. 인덱스가 보여도 실제 로그 수집 여부를 확인해야 한다. PR의 병합 가능 표시 역시 변경 반영이 완료됐다는 뜻은 아니다.
 
-다음 수업에서는 Index와 Document의 구조를 더 자세히 다루고 Mapping, Analyzer, CRUD(Create·Read·Update·Delete, 생성·조회·수정·삭제), Query DSL(Domain-Specific Language, 도메인 특화 언어) 등으로 학습을 이어간다. 주간 복습에는 이후 날짜의 한글 분석기 및 집계 관련 내용도 포함되어 있지만, 해당 실습 결과는 각각의 학습일 기록에 남긴다.
+다음 수업에서는 Index와 Document의 구조를 더 자세히 다루고 Mapping, Analyzer, CRUD(Create·Read·Update·Delete, 생성·조회·수정·삭제), Query DSL(Domain-Specific Language, 도메인 특화 언어) 등으로 학습을 이어간다.
 
-수업을 이어가기 전에는 서비스 실행 상태, VM 내부 HTTP 응답, 호스트 브라우저 접속 및 샘플 인덱스 존재 여부를 다시 확인하는 것이 좋다. 이는 일일 복습을 기반으로 한 다음 실습의 사전 확인 항목이며, 별도의 재실행 결과는 아니다.
+다음 실습 전에는 서비스 실행 상태, VM 내부 HTTP 응답, 호스트 브라우저 접속 및 샘플 인덱스 존재 여부를 다시 확인한다.
 
 
 ## 참고자료

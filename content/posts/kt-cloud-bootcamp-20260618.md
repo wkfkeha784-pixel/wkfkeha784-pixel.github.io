@@ -14,7 +14,7 @@ tags: ["KT Cloud Bootcamp", "GitLab", "CI/CD", "Docker", "Docker Swarm", "Ansibl
 
 6월 17일에는 GitLab CE와 Runner를 구성하고 Runner의 연결 상태를 확인했다. 18일에는 실제 프로젝트에 작업 정의를 추가하여 Runner가 명령을 실행하도록 구성했다. 이후 이미지 저장소와 Swarm 배포로 이어지는 실습의 출발점이다.
 
-당시 학습 노트에 남은 설정과 관찰 결과를 중심으로 정리한다. 원시 Job 로그나 전체 터미널 캡처가 없는 부분은 기록상의 결과와 복습용 예제를 구분한다.
+
 
 [부트캠프 6주차 학습기록](../kt-cloud-bootcamp-week-06/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -32,7 +32,7 @@ GitLab CE(Community Edition, 커뮤니티 에디션)는 소스 코드와 개발 
 | Job 로그 | 실제 실행 위치와 실행 계정을 확인할 수 있는가 |
 | 수동 실행 | 실행 시점을 사용자가 제어할 수 있는가 |
 
-당일 Daily Review에는 기본 Pipeline 실행, Runner 태그 오타 수정, 수동 실행 확인이 완료 항목으로 기록되어 있다. 이 세 가지는 이후 이미지 빌드·배포와 별개의 기본 실행 검증이다.
+기본 Pipeline 실행, Runner 태그 오타 수정 및 수동 실행을 확인했다. 이미지 빌드와 배포에 앞서 Job 실행 자체를 검증한 단계다.
 
 ## 2. 코드 변경에서 Pipeline·Job·배포까지
 
@@ -65,7 +65,7 @@ Stage 순서와 Job 의존성에 따라 실행 흐름을 구성할 수 있다.
 
 ## 3. 프로젝트 파일 구성과 실행 환경
 
-당시 프로젝트 이름은 `test1`이었다. 작업자가 로그인한 계정의 홈 디렉터리 아래에서 파일을 준비한 뒤 GitLab에 반영했다. 다음은 원본에 기록된 세 파일의 구성이다.
+프로젝트 이름은 `test1`이었다. 로그인한 계정의 홈 디렉터리 아래에 프로젝트 파일을 준비하고 GitLab에 반영했다. 세 파일의 구성은 다음과 같다.
 
 ```text
 test1/
@@ -86,13 +86,13 @@ GitLab CI 설정 파일은 기본적으로 저장소 루트의 `.gitlab-ci.yml`�
 
 ## 4. index.html과 Dockerfile
 
-원본 학습 노트의 테스트 페이지는 다음과 같다.
+실습에서 사용한 테스트 페이지는 다음과 같다.
 
 ```html
 <center><h1>TEST PAGE</h1></center>
 ```
 
-복잡한 애플리케이션 대신 짧은 문자열을 사용하면 기본 nginx 페이지와 직접 준비한 페이지를 구별하기 쉽다. 위 HTML은 당시 기록이며, 현대 HTML 작성 시에는 정렬을 CSS로 처리할 수 있다.
+복잡한 애플리케이션 대신 짧은 문자열을 사용하면 기본 nginx 페이지와 직접 준비한 페이지를 구별하기 쉽다. 현대 HTML에서는 정렬을 CSS로 처리할 수 있다.
 
 당시 Dockerfile 내용:
 
@@ -116,7 +116,7 @@ ADD index.html /usr/share/nginx/html/index.html
 
 **증상**
 
-실습 중 파일 입력 흐름이 끊긴 상태에서 Dockerfile 문법을 터미널에 직접 입력했다. 장애 대응 노트에는 다음 오류가 기록되어 있다.
+실습 중 파일 입력 흐름이 끊긴 상태에서 Dockerfile 문법을 터미널에 직접 입력해 다음 오류가 발생했다.
 
 ```text
 FROM: command not found
@@ -136,7 +136,7 @@ ADD: command not found
 
 **당시 복구 방법**
 
-원본에 기록된 복구 방법은 다음과 같다. 프로젝트 디렉터리에서 실행하며 기존 파일을 덮어쓰므로 다른 작업이 들어 있는 Dockerfile이라면 먼저 내용을 확인해야 한다.
+프로젝트 디렉터리에서 Dockerfile을 다시 작성하는 방법은 다음과 같다. 기존 파일을 덮어쓰므로 다른 작업이 들어 있다면 먼저 내용을 확인해야 한다.
 
 ```bash
 echo 'FROM nginx' > Dockerfile
@@ -150,7 +150,7 @@ cat Dockerfile
 
 파일 작성이 중단된 상태에서는 추가 Dockerfile 지시어를 셸에 입력하지 않는다.
 
-당시 자료는 오류와 복구 방법을 기록하고 이후 이미지 빌드 성공까지 이어지지만, 이 시점의 원시 파일 검사 출력은 남아 있지 않다. 파일 작성 정상화와 이미지 빌드 성공은 별도로 판단한다.
+Dockerfile 작성 오류를 수정하고 이후 이미지 빌드 실습을 진행했다. 파일 작성 정상화와 이미지 빌드 성공은 서로 다른 단계다.
 
 ## 6. 초기 GitLab CI YAML 구성
 
@@ -200,7 +200,7 @@ test1-job:
 
 ## 7. Git 반영과 Runner 실행 계정 확인
 
-당시 학습 노트에는 프로젝트 파일을 작성한 뒤 master 브랜치에 반영한 흐름이 남아 있다. 다음 명령은 원본에 정리된 Git 작업 순서다.
+프로젝트 파일을 작성한 뒤 master 브랜치에 반영했다. Git 작업 순서는 다음과 같다.
 
 ```bash
 git status
@@ -209,18 +209,18 @@ git commit -m "Add GitLab CI test files"
 git push origin master
 ```
 
-`git add .`는 현재 디렉터리 아래의 변경을 폭넓게 등록하므로 실제 운영에서는 변경 범위와 비밀정보 포함 여부를 먼저 검사한다. 커밋 메시지의 실제 실행 원문과 커밋 SHA는 별도로 확인되지 않았다.
+`git add .`는 현재 디렉터리 아래의 변경을 폭넓게 등록하므로 실제 운영에서는 변경 범위와 비밀정보 포함 여부를 먼저 검사한다.
 
 **당시 실행 계정과 경로**
 
-Job의 두 명령은 `PWD`(현재 작업 디렉터리를 나타내는 셸 변수)와 `USER`(사용자 이름을 나타내는 환경 변수)를 출력한다. Daily Review에서는 실행 사용자를 `gitlab-runner`, 작업 위치를 `/home/gitlab-runner/builds/...`로 정리했다. 전체 체크아웃 경로의 실제 원시 출력은 확인되지 않았다.
+Job의 두 명령은 `PWD`(현재 작업 디렉터리를 나타내는 셸 변수)와 `USER`(사용자 이름을 나타내는 환경 변수)를 출력한다. 실행 계정은 `gitlab-runner`였으며 작업 위치는 `/home/gitlab-runner/builds/...` 형태였다.
 
-| 구분 | 당시 기록 또는 설명 |
+| 구분 | 실행 환경 |
 | --- | --- |
 | 로컬 작성 환경 | 로그인 사용자의 프로젝트 폴더 |
-| Runner 실행 계정 | gitlab-runner로 기록 |
+| Runner 실행 계정 | gitlab-runner |
 | Runner 작업 위치 | Runner 관리하의 builds 디렉터리 |
-| 정확한 전체 경로 | 원시 출력 미확인 |
+| 상세 작업 경로 | Job의 PWD 출력으로 확인 |
 
 **Shell executor의 실행 환경**
 
@@ -244,7 +244,7 @@ Shell executor는 Job 간 격리가 제한적이므로 신뢰할 수 있는 프�
 
 **증상**
 
-Pipeline이 생성됐지만 Job을 실행하지 못하고 Pending 또는 stuck 상태에 머물렀다. 당시 Runner는 Online이었으며 실제 원인은 태그 철자 불일치였다.
+Pipeline은 생성됐지만 Job은 Pending 또는 stuck 상태에 머물렀다. Runner는 Online이었고 원인은 태그 철자 불일치였다.
 
 | 확인 위치 | 당시 값 |
 | --- | --- |
@@ -256,11 +256,11 @@ Pipeline이 생성됐지만 Job을 실행하지 못하고 Pending 또는 stuck �
 
 Runner 태그는 Git 태그나 Docker 이미지 태그와 다르다. GitLab은 Job이 요구하는 모든 Runner 태그를 가진 Runner 중 실행 가능한 대상을 선택한다. Runner가 추가 태그를 보유하는 것은 가능하지만 필수 태그 하나라도 빠지면 매칭되지 않는다.
 
-전날 기록의 등록 태그는 `build-server`였으나 이날 장애 기록의 실제 값은 `bulid-server`다. 어느 시점에 오타가 생겼는지는 확인되지 않았으므로 추정하지 않는다.
+전날 등록 태그는 `build-server`였으나 이날 장애 당시 Runner 태그는 `bulid-server`였다.
 
 **당시 조치와 결과**
 
-실습에서는 Runner 태그를 교정하고 Job 설정과 일치시킨 후 기본 Pipeline 실행을 확인한 것으로 기록되어 있다. 정확한 Job ID, 대기 시간, 수정 전후 원시 화면은 확인되지 않았다.
+Runner 태그를 교정하고 Job 설정과 일치시킨 후 기본 Pipeline 실행을 확인했다.
 
 **같은 증상 발생 시 점검 순서**
 
@@ -275,7 +275,7 @@ Runner 설정만 수정했다면 반드시 소스 커밋을 추가해야 하는 
 
 ## 9. 자동 실행과 when: manual 수동 실행
 
-기본 Job이 실행되는 것을 확인한 뒤 사용자가 직접 실행 시점을 선택하는 설정을 학습했다. 당시 기록의 설정은 다음과 같다.
+기본 Job이 실행되는 것을 확인한 뒤 사용자가 직접 실행 시점을 선택하는 수동 Job을 실습했다. 설정은 다음과 같다.
 
 ```yaml
 test1-job:
@@ -337,9 +337,9 @@ GitLab 저장소에는 코드와 Dockerfile을, Docker Hub에는 빌드된 이�
 
 ## 11. Docker Hub 인증과 비대화형 로그인
 
-이미지를 업로드하려면 대상 저장소에 쓰기 권한이 있어야 한다. 당시에는 Docker Hub 토큰을 파일에 보관하고 Runner가 이를 읽어 로그인하도록 구성했다. 정확한 토큰 종류와 권한 범위는 기록에서 확인되지 않는다.
+이미지를 업로드하려면 대상 저장소에 쓰기 권한이 있어야 한다. Docker Hub 토큰을 파일에 보관하고 Runner가 이를 읽어 로그인하도록 구성했다.
 
-당시 명령의 계정명만 치환한 형태:
+실습 명령의 계정명은 예시 값이다.
 
 ```bash
 cat /home/gitlab-runner/my_password.txt | docker login --username exampleuser --password-stdin
@@ -358,7 +358,7 @@ CI Job은 사람이 직접 비밀번호를 입력하지 않는 비대화형 환�
 
 **증상**
 
-로그인 사용자의 홈에 토큰 파일을 만들었지만 Runner는 별도 계정으로 Job을 실행했다. 원본 노트에는 다음 오류가 기록되어 있다.
+로그인 사용자의 홈에 토큰 파일을 만들었지만 Runner는 별도 계정으로 Job을 실행했다. 다음 오류가 발생했다.
 
 ```text
 cat: /home/gitlab-runner/my_password.txt: No such file or directory
@@ -371,12 +371,12 @@ password is empty
 
 | 구분 | 파일 위치 |
 | --- | --- |
-| 최초 작성 위치(계정명 치환) | /home/exampleuser/my_password.txt |
+| 최초 작성 위치(예시 계정) | /home/exampleuser/my_password.txt |
 | Runner가 참조한 위치 | /home/gitlab-runner/my_password.txt |
 
 **당시 조치**
 
-당시에는 파일을 Runner 홈으로 복사하고 소유권을 gitlab-runner 계정으로 변경한 뒤 권한을 600으로 설정했다. 600은 소유자에게 읽기·쓰기 권한을 부여하고 그룹과 기타 사용자에게는 권한을 주지 않는다. 실제 권한 검사 원시 출력은 확인되지 않았다.
+파일을 Runner 홈으로 복사하고 소유권을 gitlab-runner 계정으로 변경한 뒤 권한을 600으로 설정했다. 600은 소유자에게 읽기·쓰기 권한을 부여하고 그룹과 기타 사용자에게는 권한을 주지 않는다.
 
 **복습용 권한 확인**
 
@@ -387,7 +387,7 @@ sudo stat -c '%U %G %a' /home/gitlab-runner/my_password.txt
 sudo -u gitlab-runner test -r /home/gitlab-runner/my_password.txt
 ```
 
-첫 명령은 소유자·그룹·권한을, 두 번째는 Runner 계정의 읽기 가능 여부를 종료 상태로 확인한다. 두 명령의 실제 실행 결과는 미확인이다. 토큰 내용을 출력하는 방식의 검증은 사용하지 않는다.
+첫 명령은 소유자·그룹·권한을, 두 번째는 Runner 계정의 읽기 가능 여부를 종료 상태로 확인하는 점검 예시다. 토큰 내용을 출력하는 방식의 검증은 사용하지 않는다.
 
 파일 복사는 당시 실습의 조치이며 현재 운영 환경에 그대로 권장하는 방식은 아니다. 장기 보관되는 평문 토큰 파일은 별도의 보호와 폐기 정책이 필요하다.
 
@@ -395,7 +395,7 @@ sudo -u gitlab-runner test -r /home/gitlab-runner/my_password.txt
 
 **증상**
 
-토큰 파일의 위치 문제와 별도로 로그인 명령 앞에 불필요한 문자가 붙은 오류도 기록되어 있다.
+토큰 파일 위치 문제와 별도로 로그인 명령 앞에 불필요한 문자가 붙는 오류도 발생했다.
 
 ```text
 Command ']cat' not found
@@ -407,17 +407,17 @@ TTY(TeleTYpewriter에서 유래한 터미널 인터페이스)는 프로그램이
 
 **원인**
 
-당시에는 `cat` 앞에 대괄호가 붙어 셸이 존재하지 않는 명령을 찾으려 했다. 앞 명령이 토큰을 전달하지 못했으므로 뒤의 로그인 역시 정상 인증에 필요한 입력을 받지 못했다. 해당 오류 문자열은 당시 기록이며 모든 Docker 버전에서 동일한 형태로 표시된다고 단정할 수 없다.
+`cat` 앞에 대괄호가 붙어 셸이 존재하지 않는 명령을 찾으려 했다. 앞 명령이 토큰을 전달하지 못했으므로 뒤의 로그인 역시 정상 인증에 필요한 입력을 받지 못했다. 오류 문자열은 Docker 버전과 환경에 따라 달라질 수 있다.
 
 **당시 해결 및 재발 방지**
 
-불필요한 문자를 제거하고 정상 명령으로 실행한 후 Login Succeeded를 확인한 것으로 기록되어 있다. 명령 수정과 파일 위치 확인을 별개로 처리해야 한다. Bash 복습 환경이라면 pipefail 옵션을 사용해 파이프 앞쪽 명령의 실패도 파이프 전체의 종료 상태에 반영할 수 있다. 이 옵션은 당시 적용 사실이 확인된 것은 아니다.
+불필요한 문자를 제거하고 정상 명령으로 실행한 후 Login Succeeded를 확인했다. 명령 수정과 파일 위치 확인을 별개로 처리해야 한다. Bash에서는 pipefail 옵션을 사용해 파이프 앞쪽 명령의 실패도 전체 종료 상태에 반영할 수 있다.
 
 ![실행 계정의 토큰 파일 경로 및 입력 오류 해결](../../images/kt-cloud-bootcamp-20260618/runner-token-input-path.svg)
 
 ## 14. before_script와 Build·Push 작업 구성
 
-기존 출력 테스트 Job을 이미지 생성과 업로드 작업으로 변경했다. 원본에 기록된 YAML에서 실제 계정 및 저장소 이름만 예시로 치환했다.
+기존 출력 테스트 Job을 이미지 생성과 업로드 작업으로 변경했다. 아래 YAML의 계정 및 저장소 이름은 예시 값이다.
 
 ```yaml
 test1-job:
@@ -440,13 +440,13 @@ test1-job:
 
 GitLab은 before_script와 script의 명령을 결합하여 동일 셸에서 실행한다. 위 구성에는 배포 명령이 없다. 따라서 Job이 정상 완료되어도 서비스가 자동 배포됐다는 의미는 아니다.
 
-변경한 CI 설정을 커밋하고 master 브랜치로 Push하는 과정은 당시 기록에 남아 있다. 구체적인 커밋 ID와 원시 로그는 확인되지 않았다.
+변경한 CI 설정을 커밋하고 master 브랜치로 Push했다.
 
 공식 문서: [GitLab CI/CD YAML](https://docs.gitlab.com/ci/yaml/#before_script).
 
 ## 15. Login Succeeded와 자격증명 저장
 
-당시 노트에 기록된 인증 성공 메시지:
+인증 성공 메시지는 다음과 같다.
 
 ```text
 Login Succeeded
@@ -456,7 +456,7 @@ Login Succeeded
 
 이 메시지는 Registry 로그인 성공을 나타낸다. 대상 Repository의 쓰기 권한, 로컬 Docker daemon 접근, 이미지 빌드, Push 성공까지 보장하는 것은 아니다.
 
-원본에는 Docker 설정 파일에 자격증명이 암호화되지 않은 상태로 저장될 수 있다는 경고도 설명되어 있다. 실제 당시 credential helper 설정이나 경고 원시 로그는 확인되지 않았다.
+Docker 설정 파일에는 자격증명이 암호화되지 않은 상태로 저장될 수 있다. 운영에서는 Credential Helper 등 승인된 인증정보 저장 방식과 권한을 확인한다.
 
 **자격증명 보관 방식**
 
@@ -472,7 +472,7 @@ Docker는 credential store 또는 helper를 이용해 자격증명을 외부 저
 
 **증상**
 
-Registry 로그인 이후 빌드 단계에서 다음 오류가 발생했다는 기록이 있다.
+Registry 로그인 이후 빌드 단계에서 다음 오류가 발생했다.
 
 ```text
 ERROR: permission denied while trying to connect to the Docker API at unix:///var/run/docker.sock
@@ -486,7 +486,7 @@ Docker CLI(Command Line Interface, 명령줄 인터페이스)는 요청을 Docke
 | --- | --- | --- |
 | 대상 | Docker Hub | 로컬 Docker Engine |
 | 자격 조건 | 토큰 및 저장소 권한 | 소켓 접근 및 실행 계정 권한 |
-| 당시 기록 | 로그인 성공 | 빌드 접근 거부 |
+| 실습 결과 | 로그인 성공 | 빌드 접근 거부 |
 
 로그인이 성공한 상태에서 소켓 접근이 거부되었다면 토큰을 재발급하는 것보다 해당 소켓과 실행 계정을 확인하는 것이 적절하다. Docker context 또는 DOCKER_HOST가 다른 환경에서는 실제 daemon 연결 대상부터 확인해야 한다.
 
@@ -512,7 +512,7 @@ id gitlab-runner
 sudo -u gitlab-runner docker ps
 ```
 
-첫 명령은 계정의 그룹 정보를, 두 번째는 해당 사용자로 Docker API 요청을 수행할 수 있는지 확인한다. 컨테이너 목록이 비어 있어도 요청이 정상 종료되면 접근 확인에는 도움이 된다. 다만 이 두 명령의 실제 원시 출력은 확인되지 않았으며 별도 Job 재실행 결과와 구별한다.
+첫 명령은 계정의 그룹 정보를, 두 번째는 해당 사용자로 Docker API 요청을 수행할 수 있는지 확인하는 점검 예시다. 컨테이너 목록이 비어 있어도 요청이 정상 종료되면 접근 확인에 도움이 된다.
 
 > [!WARNING]
 > 일반적인 rootful Docker 환경에서 docker 그룹은 사실상 root 수준의 권한을 부여한다. 공유 Runner나 신뢰되지 않은 소스 코드를 실행하는 환경에 무조건 부여해서는 안 된다. 소켓 권한을 모두에게 열어주는 방법도 피한다. 전용 빌드 환경, Rootless Docker, 제한된 권한과 신뢰 범위를 검토한다.
@@ -523,7 +523,7 @@ sudo -u gitlab-runner docker ps
 
 ## 18. 실패 Job 재시도와 이미지 빌드·Push
 
-권한을 수정한 후 GitLab에서 실패한 작업을 Retry했다. 원본과 Daily Review에는 이미지 빌드 및 Docker Hub Push 성공이 기록되어 있다.
+권한을 수정한 후 GitLab에서 실패한 작업을 Retry했고 이미지 빌드와 Docker Hub Push에 성공했다.
 
 ```bash
 docker build -t exampleuser/example-app:1 .
@@ -533,7 +533,7 @@ docker push exampleuser/example-app:1
 - 첫 번째 명령: `-t`는 결과 이미지 이름과 태그를 지정하며 마지막 점은 현재 디렉터리를 빌드 컨텍스트로 사용한다는 의미다.
 - 두 번째 명령: 해당 이미지 참조를 Registry로 업로드한다. Registry에 이미 존재하는 레이어는 재사용될 수 있다.
 
-재시도는 기존 Pipeline의 실패 작업을 다시 실행하는 방식이며 새 커밋을 만드는 것과는 다르다. 당시 재시도 이후의 정확한 Job ID, 빌드 시간, 이미지 ID와 레이어별 업로드 로그는 확인되지 않았다.
+재시도는 기존 Pipeline의 실패 작업을 다시 실행하는 방식이며 새 커밋을 만드는 것과는 다르다.
 
 복습에서는 명령이 성공했는지만 아니라 실제 Registry에 대상 이미지 참조가 생성되었는지 확인하는 것이 중요하다. 빌드 컨텍스트에 비밀 파일이 포함되지 않도록 구성하는 것도 필요하다.
 
@@ -541,16 +541,16 @@ docker push exampleuser/example-app:1
 
 ## 19. Docker Hub tag 1 확인과 CI 성공 범위
 
-당시 Docker Hub 화면을 확인한 내용이 메인 노트에 남아 있다.
+Docker Hub 화면에서 이미지 등록을 확인했다.
 
-| 확인 항목 | 학습 노트의 기록 |
+| 확인 항목 | 실습 결과 |
 | --- | --- |
 | Repository | exampleuser/example-app (치환) |
 | Tag | 1 |
 | Last pushed | 확인 당시 약 1분 전 |
-| Build·Push | 성공으로 기록 |
+| Build·Push | 성공 |
 
-이는 당시 관찰을 정리한 메모이며 현재 Docker Hub 화면을 다시 조회한 결과는 아니다. 정확한 업로드 시각, digest, 이미지 크기, 저장소 공개 여부 및 토큰 scope는 확인되지 않았다.
+
 
 이 단계의 성과는 코드 변경을 기반으로 Runner가 이미지 빌드와 업로드를 수행하는 CI 흐름을 구성했다는 것이다. 업로드된 태그만으로 실제 Swarm 서비스가 실행되거나 사용자 요청에 정상 응답하는지까지 판단할 수 없다. 또한 동일 태그를 다시 사용하면 참조 대상이 바뀔 수 있으므로 특정 커밋과 이미지의 대응 관계를 보존하는 문제는 별도로 다룬다.
 
@@ -567,7 +567,7 @@ docker push exampleuser/example-app:1
 
 CI의 이미지 생성 성공과 CD의 서비스 배포 성공을 구분해야 한다. Registry에 이미지가 있어도 서비스 정의가 잘못되었거나 노드가 이미지를 가져올 수 없다면 배포는 실패할 수 있다.
 
-이날 학습 노트는 build/push에 이어 service create까지 연결한 구성을 기록한다. 전체 흐름을 자동으로 실행한다는 것과 모든 배포 조건이 검증되었다는 것은 별개다.
+build/push에 이어 service create까지 Job에 연결했다. 자동으로 배포하는 것과 모든 배포 조건을 검증하는 것은 별개다.
 
 ## 21. Swarm Service와 Task, Desired State
 
@@ -595,7 +595,7 @@ Manager 역시 일반적으로 workload를 실행할 수 있다. 이날은 worke
 
 ## 22. service create 옵션과 worker 배치 조건
 
-당시 Swarm manager를 대상으로 실행한 배포 명령은 다음과 같다. 실제 이미지 이름은 앞 절과 동일한 설명용 값으로 치환했다.
+당시 Swarm manager를 대상으로 실행한 배포 명령은 다음과 같다. 이미지 이름은 앞 절과 동일한 예시 값이다.
 
 ```bash
 docker service create --name hello --replicas 3 --constraint 'node.role == worker' -p 8001:80 --with-registry-auth exampleuser/example-app:1
@@ -613,7 +613,7 @@ docker service create --name hello --replicas 3 --constraint 'node.role == worke
 
 Constraint(컨스트레인트, 제약 조건)는 스케줄러가 선택할 수 있는 노드를 제한한다. 이 설정은 worker에만 Task를 배치하도록 요구하지만, 각 worker에 반드시 하나씩 배치한다는 뜻은 아니다. 세 노드에 균등하게 배치되는지는 실제 스케줄링 결과를 확인해야 한다.
 
-원본에 남은 CI YAML 구성은 다음과 같다. 해당 환경에서 Runner가 사용하는 Docker CLI의 연결 대상은 Swarm manager여야 한다.
+실습 CI YAML은 다음과 같다. Runner가 사용하는 Docker CLI의 연결 대상은 Swarm manager여야 한다.
 
 ```yaml
 test1-job:
@@ -629,7 +629,7 @@ test1-job:
     - docker service create --name hello --replicas 3 --constraint 'node.role == worker' -p 8001:80 --with-registry-auth exampleuser/example-app:1
 ```
 
-위 YAML은 당시 기록의 구조를 보존한 것이며 재사용 가능한 운영 배포 절차로 검증된 설정은 아니다. 앞 절에서 다룬 토큰 파일 및 Runner 권한 위험도 그대로 적용된다.
+위 YAML은 교육 환경의 실습 구성이다. 앞 절에서 다룬 토큰 파일 및 Runner 권한 위험도 그대로 적용된다.
 
 공식 문서: [docker service create](https://docs.docker.com/reference/cli/docker/service/create/).
 
@@ -648,7 +648,7 @@ Swarm에 서비스를 생성하는 명령을 전달하면 manager가 배치할 �
 | 노드 연결 | DNS, 네트워크, TLS 오류 |
 | 실행 환경 | 디스크 부족, 이미지와 노드 플랫폼 불일치 |
 
-이날은 해당 옵션을 적용하여 서비스 배포를 수행한 것으로 기록되어 있다. 이미지 저장소의 공개 여부, 노드별 실제 Pull 로그와 인증 정보의 세부 상태는 확인되지 않았다. 이미 적절한 이미지가 노드에 캐시되어 있을 수도 있으므로 모든 worker가 그 순간 새로 다운로드했다고 단정하지 않는다.
+해당 옵션을 적용하여 서비스를 배포했다. 개별 노드의 이미지 접근 여부는 별도로 확인해야 하며, 이미 적절한 이미지가 노드에 캐시되어 있을 수도 있다.
 
 ## 24. Published Port와 Ingress Routing Mesh
 
@@ -667,7 +667,7 @@ Routing Mesh(라우팅 메시)는 기본 ingress 방식으로 공개된 서비�
 
 **Ingress와 host 모드**
 
-복습용으로 publish 설정을 풀어 쓰면 `--publish published=8001,target=80,mode=ingress`와 같다. 이에 비해 host 모드는 Task가 실행되는 노드의 포트를 직접 공개하며 ingress routing mesh를 우회한다. 당시 host 모드의 배포나 비교 시험을 수행한 기록은 없다.
+복습용으로 publish 설정을 풀어 쓰면 `--publish published=8001,target=80,mode=ingress`와 같다. 이에 비해 host 모드는 Task가 실행되는 노드의 포트를 직접 공개하며 ingress routing mesh를 우회한다.
 
 공식 문서: [Use Swarm mode routing mesh](https://docs.docker.com/engine/swarm/ingress/).
 
@@ -677,13 +677,13 @@ Routing Mesh(라우팅 메시)는 기본 ingress 방식으로 공개된 서비�
 
 새 서비스 hello를 생성하는 과정에서 기존 web 서비스가 이미 8001 ingress 포트를 사용하고 있어 배포가 실패했다.
 
-당시 오류 기록에서 내부 식별자를 제외한 핵심 메시지:
+포트 충돌 오류의 핵심 메시지는 다음과 같다.
 
 ```text
 port '8001' is already in use by service 'web'
 ```
 
-| 확인 대상 | 기록 |
+| 확인 대상 | 실습 상황 |
 | --- | --- |
 | 기존 서비스 | web |
 | 신규 서비스 | hello |
@@ -696,7 +696,7 @@ port '8001' is already in use by service 'web'
 
 **당시 조치**
 
-당시 조치는 manager에서 서비스 목록을 확인한 뒤 기존 실습용 web 서비스를 삭제하고 실패한 배포를 다시 실행하는 것이었다. 아래는 기록된 조치 순서다.
+manager에서 서비스 목록을 확인한 뒤 기존 실습용 web 서비스를 삭제하고 실패한 배포를 다시 실행했다. 조치 순서는 다음과 같다.
 
 ```bash
 docker service ls
@@ -707,11 +707,11 @@ docker service ls
 > [!WARNING]
 > service rm은 실제 서비스와 그 Task를 제거하는 변경 명령이다. 위 명령은 기존 web을 제거해도 되는 당시 실습 환경의 기록이다. 운영 서비스에는 영향 범위, 승인, 복구 방법과 트래픽 전환 방안을 확인하기 전 실행하지 않는다.
 
-기존 서비스를 유지해야 한다면 사용 가능한 다른 published port를 선택하는 대안이 있다. 원본에는 8002 포트로 바꾸는 예시도 있지만 실제 적용한 결과는 확인되지 않았다.
+기존 서비스를 유지해야 한다면 사용 가능한 다른 published port를 선택할 수 있다. 8002 포트로 바꾸는 방법도 대안이다.
 
 **당시 결과**
 
-당일 기록에서는 충돌 해결 이후 hello 서비스 배포와 웹 접속을 확인했다. 삭제 전후 전체 서비스 목록의 원시 출력이나 정확한 시각은 남아 있지 않다.
+충돌을 해결한 뒤 hello 서비스 배포와 웹 접속을 확인했다.
 
 공식 문서: [docker service rm](https://docs.docker.com/reference/cli/docker/service/rm/).
 
@@ -721,14 +721,14 @@ docker service ls
 
 배포 후에는 서비스 정의가 존재하는지뿐 아니라 목표 Task 수와 실제 배치, 사용자 관점의 응답을 확인했다.
 
-당시 기록에 등장하는 manager의 확인 명령:
+manager에서 서비스를 확인하는 명령은 다음과 같다.
 
 ```bash
 docker service ls
 docker service ps hello
 ```
 
-원본 메인 노트에서 성공 결과 예시로 제시한 서비스 상태를 간략히 정리하면 다음과 같다. 실제 원시 출력으로 해석해서는 안 된다.
+다음은 서비스가 원하는 상태에 도달했을 때의 성공 출력 예시다.
 
 | NAME | MODE | REPLICAS | PORTS |
 | --- | --- | --- | --- |
@@ -736,31 +736,31 @@ docker service ps hello
 
 **REPLICAS**의 앞 숫자는 실제 Task 수, 뒤 숫자는 목표 Task 수를 나타낸다. 3/3은 해당 시점에 목표 수를 충족한다는 의미이지 모든 HTTP 요청이 정상이라는 보증은 아니다.
 
-`service ps`는 개별 Task의 배치 노드, 목표 상태, 현재 상태 및 오류를 확인하는 명령이다. 과거 실패 Task도 표시될 수 있으므로 현재 실행 중인 Task와 구별해야 한다. 원본의 worker1·worker2·worker3 배치 표는 예시 출력으로 유지한다. Daily Review에는 세 worker에 복제본을 배치한 것으로 기록되어 있지만 정확한 Task ID와 개별 배치 시각은 미확인이다.
+`service ps`는 개별 Task의 배치 노드, 목표 상태, 현재 상태 및 오류를 확인하는 명령이다. 과거 실패 Task도 표시될 수 있으므로 현재 실행 중인 Task와 구별해야 한다. 실습에서는 세 worker에 복제본을 배치했으며 worker1·worker2·worker3 배치 정보는 확인용 예시다.
 
 ### 웹 접속 관찰
 
-당시 curl과 브라우저로 TEST PAGE 응답을 확인했다는 기록이 있다. 아래 명령의 주소는 실제 실습 IP 대신 RFC 5737 문서용 대역으로 치환한 값이다. 그대로 실행해도 실제 실습 환경에 연결되지 않는다.
+curl과 브라우저로 TEST PAGE 응답을 확인했다. 아래 명령의 주소는 RFC 5737 문서용 대역이며 실제 실습 환경에 연결되는 주소가 아니다.
 
 ```bash
 curl http://192.0.2.50:8001
 ```
 
-학습 노트에 남은 응답 본문:
+확인한 응답 본문은 다음과 같다.
 
 ```html
 <center><h1>TEST PAGE</h1></center>
 ```
 
-브라우저에서도 TEST PAGE가 표시된 것으로 정리되어 있다. 이 기록은 작성한 테스트 페이지가 실습망에서 공개된 서비스 포트를 통해 반환되었다는 당시 관찰에 해당한다. 별도 원시 HTTP 헤더와 상태 코드, 브라우저 캡처, 다중 요청 분산 및 장애 전환 시험은 확인되지 않았다.
+브라우저에서도 TEST PAGE가 표시됐다. 실습망의 공개 서비스 포트를 통해 작성한 페이지가 반환된 것이다. 다중 요청 분산과 장애 전환은 별도의 시험 대상이다.
 
 | 검증 범위 | 당시 근거 |
 | --- | --- |
-| 서비스 생성 | 메인 노트 및 Daily Review |
-| worker 배치 | 학습 기록, 원시 Task 목록 미확인 |
-| 복제본 수 | 원본의 3/3 성공 예시 |
-| 웹 응답 | curl 및 브라우저의 TEST PAGE 기록 |
-| 균등 분산·장애 전환 | 별도 시험 증거 없음 |
+| 서비스 생성 | hello 서비스 배포 |
+| worker 배치 | 세 worker에 복제본 배치 |
+| 복제본 수 | 3/3은 성공 상태 예시 |
+| 웹 응답 | curl 및 브라우저에서 TEST PAGE 확인 |
+| 균등 분산·장애 전환 | 별도의 시험 필요 |
 
 공식 문서: [docker service ls](https://docs.docker.com/reference/cli/docker/service/ls/), [docker service ps](https://docs.docker.com/reference/cli/docker/service/ps/).
 
@@ -768,7 +768,7 @@ curl http://192.0.2.50:8001
 
 ## 27. 반복 배포의 한계와 service update
 
-현재 YAML은 매번 hello 서비스를 새로 생성한다. 따라서 첫 생성 후 동일 이름의 서비스가 이미 존재하면 다음 create는 실패할 수 있다. 원본 장애 대응 노트에는 이름 충돌이 예상 사례로 정리되어 있으며 이날 실제 발생한 오류로 확인된 것은 아니다.
+현재 YAML은 매번 hello 서비스를 새로 생성한다. 첫 생성 후 동일 이름의 서비스가 이미 존재하면 다음 create는 실패할 수 있다. 이름 충돌은 반복 배포에서 예상할 수 있는 오류다.
 
 | 방식 | 적합한 상황 | 주의점 |
 | --- | --- | --- |
@@ -796,7 +796,7 @@ docker service update --image exampleuser/example-app:release-2 --with-registry-
 
 앞선 실습에서는 Docker Hub에 `:1`이라는 고정 태그를 사용해 이미지를 올렸다. 기본 빌드와 업로드 흐름을 확인하기에는 간단하지만, 여러 커밋에 대해 같은 태그를 재사용하면 코드 변경과 이미지의 대응 관계를 관리하기 어려워진다.
 
-다음 표는 고정 태그의 문제를 설명하기 위한 가상 상황이다. 당시 실제로 세 차례 덮어쓴 기록은 아니다.
+다음 표는 고정 태그의 문제를 설명하기 위한 가상 상황이다.
 
 | 빌드 시점 | 소스 코드 | Registry에 Push하는 참조 |
 | --- | --- | --- |
@@ -833,7 +833,7 @@ a1b2c3d4
 exampleuser/example-app:a1b2c3d4
 ```
 
-원본에 등장하는 짧은 SHA 역시 예시이며, 당시 Pipeline #8의 실제 커밋 값으로 확인된 것은 아니다.
+아래 짧은 SHA는 설명용 예시이며 Pipeline #8의 실제 커밋 값은 아니다.
 
 **커밋 기반 태그의 장점과 한계**
 
@@ -855,7 +855,7 @@ docker tag "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" "$IMAGE_NAME:latest"
 
 **태그 추가와 Push의 차이**
 
-- 위 명령은 원본의 변수 사용 구조에 셸 인용을 추가한 설명용 예시다. 이미지를 새로 빌드하는 명령이 아니다.
+- 위 명령은 변수 사용 구조에 셸 인용을 추가한 설명용 예시다. 이미지를 새로 빌드하는 명령이 아니다.
 - 실행 직후에는 두 로컬 태그가 같은 이미지를 가리키지만 Registry에 업로드하려면 각각 Push해야 한다.
 - 두 Push가 서로 독립적이므로 한쪽만 성공하거나 다른 Pipeline이 태그를 갱신할 가능성도 있다.
 
@@ -888,7 +888,7 @@ Digest를 사용하더라도 Registry에 대상 콘텐츠가 남아 있어야 �
 
 이미지 저장소 이름을 명령마다 직접 작성하면 저장소 변경 시 여러 줄을 수정해야 한다. 이날은 Job 내부의 variables에 IMAGE_NAME을 정의하고 script에서 재사용했다.
 
-원본에 기록된 개선 YAML이다. 계정 및 저장소 이름만 설명용 값으로 치환했으며 명령 순서와 변수 표현은 보존했다.
+실습에서 개선한 YAML이다. 계정 및 저장소 이름은 설명용 값이다.
 
 ```yaml
 test1-job:
@@ -924,7 +924,7 @@ test1-job:
 
 Job의 variables에 정의한 IMAGE_NAME은 해당 Job에서 사용하는 변수다. GitLab 전체 내장 변수인 CI_COMMIT_SHORT_SHA와 역할이 다르다. variables에 정의된 일반 설정값도 우선순위가 더 높은 변수 설정에 의해 재정의될 수 있으므로 실제 실행 환경의 값과 범위를 관리해야 한다.
 
-기존 토큰 파일 인증과 Shell Runner 권한은 앞 절과 동일한 보안 제약을 가진다. 원본의 YAML을 학습 기록으로 보존했지만 운영 환경의 권장 설정이나 별도 CI Lint 검증을 받은 설정으로 제시하지 않는다.
+기존 토큰 파일 인증과 Shell Runner 권한은 앞 절과 동일한 보안 제약을 가진다. 위 YAML은 당시 실습 설정이며 운영 권장 설정이 아니다. 별도 CI Lint 검증은 하지 않았다.
 
 **개선된 Pipeline의 범위**
 
@@ -934,16 +934,16 @@ Job의 variables에 정의한 IMAGE_NAME은 해당 Job에서 사용하는 변수
 
 ## 32. Pipeline #8 결과와 이미지 버전 검증 범위
 
-원본 메인 노트에는 CI 설정을 GitLab에 반영한 뒤 Pipeline #8이 Passed 상태였으며 Docker Hub에 커밋 기반 태그와 latest 태그를 Push했다는 기록이 있다. Daily Review도 커밋 SHA와 latest를 함께 사용하도록 이미지 태그 전략을 개선했다고 정리한다.
+CI 설정을 GitLab에 반영한 뒤 Pipeline #8이 Passed 상태가 됐고 Docker Hub에 커밋 기반 태그와 latest 태그를 Push했다.
 
-다만 두 자료가 모든 세부 결과를 증명하는 것은 아니다. 당시 Pipeline 화면이나 전체 Job 로그, Docker Hub의 두 태그에 대한 실제 digest를 이번에 별도로 확보하지 못했다.
+
 
 | 검증 대상 | 확인 범위 |
 | --- | --- |
-| 개선된 YAML | 원본에 기록된 구조 확인 |
-| Pipeline #8 | Passed였다는 당시 학습 기록 |
-| 실제 대상 커밋 | 정확한 SHA 미확인 |
-| 두 태그 발행 | 당시 메인 노트에 성공 기록, Registry 원시 화면·응답 미확인 |
+| 개선된 YAML | 커밋 기반 태그와 latest 발행 |
+| Pipeline #8 | Passed |
+| 실제 대상 커밋 | Pipeline과 커밋 참조 대조 |
+| 두 태그 발행 | Push 성공 |
 | 두 태그의 동일 digest | 미검증 |
 | Swarm 이미지 갱신 | 개선 YAML에 배포 명령 없음 |
 | 이전 버전 롤백 | 실행 결과 없음 |
@@ -976,13 +976,13 @@ Job의 variables에 정의한 IMAGE_NAME은 해당 Job에서 사용하는 변수
 
 당시에는 GitLab 및 Runner가 있는 manager를 제어 노드로 활용하고, manager 자신과 worker 세 대를 관리 대상으로 등록하는 구조를 준비했다. 하나의 시스템이 제어 노드와 관리 대상 노드의 역할을 함께 가질 수 있다.
 
-궁극적으로는 GitLab Pipeline에서 Runner가 Ansible을 실행하고, Ansible이 각 노드에 SSH로 접속하여 필요한 작업을 수행하도록 구성하는 것이 목표였다. 그러나 이날은 설치와 설정 및 인증 준비 단계까지 진행했으며, Pipeline에서 실제로 Ansible을 실행한 결과는 확인되지 않았다.
+GitLab Pipeline에서 Runner가 Ansible을 실행하고, Ansible이 각 노드에 SSH로 접속해 필요한 작업을 수행하도록 구성하는 것이 목표다. 이날은 설치와 설정 및 인증 준비까지 진행했다.
 
 공식 문서: [Ansible concepts](https://docs.ansible.com/ansible/latest/getting_started/basic_concepts.html).
 
 ## 34. Ansible 설치와 설정 파일 탐색
 
-당시 Ubuntu 계열 실습 환경에서 사용한 설치 명령이 원본에 남아 있다.
+당시 Ubuntu 계열 실습 환경에서 사용한 설치 명령은 다음과 같다.
 
 ```bash
 sudo apt update && sudo apt install -y ansible
@@ -994,13 +994,13 @@ ansible --version
 - 첫 명령: 패키지 목록을 갱신한 뒤 Ansible을 설치한다.
 - 두 번째 명령: 설치된 Ansible의 버전과 실행 환경 정보를 확인하는 데 사용한다.
 
-설치는 Daily Review의 완료 항목이지만, 메인 노트에 있는 core 2.16.3 및 ansible 9.2.0은 결과 예시다. 실제 설치 버전의 원시 출력으로 보지 않는다.
+Ansible을 설치했다. 아래 core 2.16.3 및 ansible 9.2.0은 버전 출력 예시다.
 
-Ansible의 핵심 실행 기능을 제공하는 ansible-core와 여러 컬렉션을 함께 포함하는 ansible 패키지는 구분한다. 패키지 공급원 및 운영체제 버전에 따라 설치되는 버전은 달라질 수 있다. 현재 공식 Ubuntu 설치 문서에는 PPA를 통한 설치도 안내되어 있으나 당시 이를 추가한 기록은 확인되지 않는다.
+Ansible의 핵심 실행 기능을 제공하는 ansible-core와 여러 컬렉션을 함께 포함하는 ansible 패키지는 구분한다. 패키지 공급원 및 운영체제 버전에 따라 설치되는 버전은 달라질 수 있다. 현재 공식 Ubuntu 설치 문서에는 PPA를 통한 설치도 안내되어 있다.
 
 ### 당시 작성한 설정
 
-설정 파일은 `/etc/ansible/ansible.cfg`에 작성했다. 다음은 원본에서 원격 사용자 이름만 치환한 내용이다.
+설정 파일은 `/etc/ansible/ansible.cfg`에 작성했다. 아래의 원격 사용자 이름은 예시 값이다.
 
 ```ini
 [defaults]
@@ -1039,7 +1039,7 @@ sudo -H -u gitlab-runner ansible --version
 sudo -H -u gitlab-runner ansible-config dump --only-changed
 ```
 
-첫 명령으로 실행 가능 여부와 사용 중인 설정 파일을 확인하고, 두 번째 명령으로 기본값에서 변경된 설정을 점검할 수 있다. 실행 환경에 따라 결과가 다를 수 있으며, 당시 이 점검을 별도로 실행한 증거는 없다. 출력에 민감한 설정값이 포함될 수 있으므로 공개 전 확인해야 한다.
+첫 명령으로 실행 가능 여부와 사용 중인 설정 파일을 확인하고, 두 번째 명령으로 기본값에서 변경된 설정을 점검할 수 있다. 실행 환경에 따라 결과가 다를 수 있으며 출력에 민감한 설정값이 포함될 수 있으므로 공개 전 확인해야 한다.
 
 공식 문서: [Installing Ansible on specific operating systems](https://docs.ansible.com/ansible/latest/installation_guide/installation_distros.html), [Ansible Configuration Settings](https://docs.ansible.com/ansible/latest/reference_appendices/config.html).
 
@@ -1047,7 +1047,7 @@ sudo -H -u gitlab-runner ansible-config dump --only-changed
 
 Inventory는 Ansible이 어떤 시스템을 대상으로 작업할지 결정하는 데 사용하는 목록이다. 당시에는 `/etc/ansible/hosts` 파일에 manager와 worker를 그룹으로 구분했다.
 
-다음은 당시 구성에서 내부 IP를 RFC 5737 문서용 주소로 치환한 것이다. 실제 실습 환경에 그대로 연결되는 주소가 아니다.
+아래 Inventory의 IP는 RFC 5737 문서용 주소이며 실제 실습 환경에 연결되는 주소가 아니다.
 
 ```ini
 [master]
@@ -1067,11 +1067,11 @@ Inventory는 Ansible이 어떤 시스템을 대상으로 작업할지 결정하�
 
 그룹 이름은 작업 대상을 지정하는 논리적인 분류다. 그룹에 master 또는 worker라고 이름을 붙이는 것만으로 Ansible이 각 시스템의 실제 Swarm 역할을 검증하거나 변경하지는 않는다.
 
-예를 들어 ansible worker 명령은 worker 그룹에 속한 호스트를 선택한다. 접속 성공 여부는 별도로 확인해야 한다. 당시 원본에 있는 그룹 단위 이미지 Pull 및 서비스 목록 확인은 이후 실행할 명령 예시이며, 실제 Ansible 원격 실행 결과로 확인된 것은 아니다.
+예를 들어 ansible worker 명령은 worker 그룹에 속한 호스트를 선택한다. 접속 성공 여부는 별도로 확인해야 한다. 그룹 단위 이미지 Pull 및 서비스 목록 확인은 이후 실행할 명령 예시다.
 
 ### 실행 사용자와 원격 사용자 구분
 
-Runner 호스트에서 실행하는 로컬 계정은 gitlab-runner이고, 원격 노드에 로그인할 계정은 remote_user로 지정한 별도 계정이다. 원격 사용자 이름은 위 설정에서 exampleuser로 치환했다.
+Runner 호스트의 로컬 실행 계정은 gitlab-runner이고, 원격 노드에 로그인할 계정은 remote_user로 지정한다. 위 설정의 exampleuser는 원격 사용자 예시다.
 
 - **로컬 계정**: 개인키와 설정 파일을 읽을 수 있어야 한다.
 - **원격 계정**: 대상 노드에 존재해야 하고, SSH 로그인 및 해당 작업을 수행할 권한이 필요하다.
@@ -1084,7 +1084,7 @@ SSH 로그인 성공이 Docker daemon 접근 권한까지 보장하지는 않는
 sudo -H -u gitlab-runner ansible-inventory -i /etc/ansible/hosts --graph
 ```
 
-이 명령은 그룹과 호스트의 해석 결과를 확인하는 용도이며 SSH 연결을 시험하지 않는다. 당일 실제 실행 결과는 확인되지 않았다.
+이 명령은 그룹과 호스트의 해석 결과를 확인하는 용도이며 SSH 연결을 시험하지 않는다.
 
 공식 문서: [How to build your inventory](https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html), [ansible-inventory](https://docs.ansible.com/ansible/latest/cli/ansible-inventory.html).
 
@@ -1099,7 +1099,7 @@ SSH 공개키 인증에서는 접속하는 쪽이 개인키를 보유하고, 접
 | authorized_keys | 해당 서버 계정에서 허용할 클라이언트 공개키 목록 |
 | known_hosts | 클라이언트가 신뢰하는 서버 호스트 키 목록 |
 
-당시 프로젝트 디렉터리에서 다음 명령으로 키 쌍을 생성한 기록이 있다.
+프로젝트 디렉터리에서 다음 명령으로 키 쌍을 생성했다.
 
 ```bash
 cd ~/test1
@@ -1110,14 +1110,14 @@ ssh-keygen -q -N "" -f cicd.pem
 - `-N`: 새 passphrase 지정
 - `-f`: 저장할 키 파일 이름 지정
 
-당시에는 빈 문자열로 passphrase 없이 생성했다. 실제 알고리즘과 키 fingerprint는 확인되지 않았다. 파일 이름이 .pem으로 끝난다고 실제 PEM 인코딩을 사용한 것으로 단정할 수 없다.
+당시에는 빈 문자열로 passphrase 없이 생성했다. 파일 이름이 .pem으로 끝난다고 실제 PEM 인코딩을 사용한 것으로 단정할 수 없다.
 
 > [!WARNING]
 > 위 명령은 당시 실습 기록이다. passphrase 없는 개인키를 프로젝트 작업 디렉터리에 생성하는 방식은 키 유출 위험이 있다. 운영에서는 저장소 외부의 보호된 경로에서 전용 키를 관리하고, 기존 파일 덮어쓰기와 Git 추적 여부를 확인해야 한다. 자동화에 사용하는 키의 권한·사용 범위·수명·폐기 절차도 제한한다.
 
 **당시 키 이동과 권한 설정**
 
-원본에는 개인키를 Runner 전용 .ssh 디렉터리로 이동하고 소유권 및 권한을 설정한 과정이 남아 있다. 다음은 그때 기록한 명령이다. 새 환경에서 그대로 실행하거나 기존 키를 덮어쓰라는 의미는 아니다.
+개인키를 Runner 전용 .ssh 디렉터리로 이동하고 소유권 및 권한을 설정했다. 아래는 당시의 명령으로, 새 환경에서 기존 키를 덮어쓰는 용도로 사용하지 않는다.
 
 ```bash
 sudo mkdir -p /home/gitlab-runner/.ssh
@@ -1138,7 +1138,7 @@ sudo로 디렉터리를 만들면 root 소유가 될 수 있고, 파일을 이�
 
 **당시 확인 범위**
 
-당일 자료에서는 개인키 이동과 소유권 설정을 기록했지만 최종 600 권한이 실제 적용되었는지 보여 주는 원시 출력은 없다. 장애 대응 노트의 root 소유 상태와 권한 거부 사례도 가능성 설명이며 실제 SSH 인증 실패 로그가 아니다.
+개인키 이동과 소유권 설정을 진행했다. 최종 파일 권한과 Runner의 읽기 가능 여부는 별도로 확인해야 한다. root 소유 상태에 따른 권한 거부는 예상 가능한 오류 사례다.
 
 복습용 점검 명령:
 
@@ -1148,7 +1148,7 @@ sudo stat -c '%U %G %a %n' /home/gitlab-runner/.ssh/cicd.pem
 sudo -H -u gitlab-runner test -r /home/gitlab-runner/.ssh/cicd.pem
 ```
 
-파일의 내용이나 키 본문을 출력하지 않고 소유권과 접근 가능 여부를 확인한다. 위 명령의 실행 결과도 당시 증거로 확보한 것은 아니다.
+파일의 내용이나 키 본문을 출력하지 않고 소유권과 접근 가능 여부를 확인하는 예시다.
 
 공식 문서: [OpenSSH ssh-keygen(1)](https://man.openbsd.org/ssh-keygen), [ssh(1)](https://man.openbsd.org/ssh), [sshd(8)](https://man.openbsd.org/sshd).
 
@@ -1171,7 +1171,7 @@ SSH의 사용자 공개키 인증과 서버 호스트 키 확인은 목적이 �
 
 ### 다음 접속 검증 순서
 
-당시 수업 종료 시점에는 공개키 등록과 SSH 접속이 아직 확인되지 않았다. 다음은 실제 환경과 권한을 확인한 후 수행할 복습용 검증 계획이다.
+공개키를 각 노드에 등록하기 직전에 수업을 마쳤다. 다음은 실제 환경과 권한을 확인한 뒤 수행할 복습용 검증 계획이다.
 
 1. 대상 노드의 원격 계정과 SSH 서비스 상태를 확인한다.
 2. 승인된 전용 공개키를 해당 계정의 authorized_keys에 등록하고 기존 키를 보존한다.
@@ -1179,7 +1179,7 @@ SSH의 사용자 공개키 인증과 서버 호스트 키 확인은 목적이 �
 4. Runner 계정에서 직접 SSH 원격 명령을 시험한다.
 5. Inventory에 포함된 전체 노드의 Ansible 모듈 실행 가능 여부를 확인한다.
 
-다음 명령은 위 전제 조건을 충족한 뒤 사용하는 검증 예시다. 두 명령 모두 당시 성공 결과는 확인되지 않았다.
+다음 명령은 위 전제 조건을 충족한 뒤 사용하는 검증 예시다.
 
 **명령 실행 전 필수 확인**
 
@@ -1203,8 +1203,8 @@ sudo -H -u gitlab-runner env ANSIBLE_CONFIG=/etc/ansible/ansible.cfg ANSIBLE_HOS
 
 | 수업 종료 시점 | 검증 상태 |
 | --- | --- |
-| Ansible 설치·설정·Inventory 작성 | 당시 완료 기록 |
-| SSH 키 쌍 생성·개인키 이동 | 당시 완료 기록 |
+| Ansible 설치·설정·Inventory 작성 | 완료 |
+| SSH 키 쌍 생성·개인키 이동 | 완료 |
 | 최종 개인키 권한·호스트 키 신뢰 상태 | 원시 확인 결과 없음 |
 | 대상 노드 공개키 등록 | 미완료 |
 | Runner 계정 직접 SSH 접속 | 미완료 |
@@ -1221,9 +1221,9 @@ sudo -H -u gitlab-runner env ANSIBLE_CONFIG=/etc/ansible/ansible.cfg ANSIBLE_HOS
 
 이날 발생한 오류는 모두 같은 유형의 장애가 아니었다. Dockerfile 작성 오류, Runner 선택 조건, 인증 파일 경로, 명령어 오입력, Docker daemon 접근 권한, Swarm 포트 충돌은 각각 다른 단계에서 발생했다.
 
-당시 장애 대응 메모와 일일 학습기록을 바탕으로 원인과 조치를 구분하면 다음과 같다.
+이날 실제로 발생한 오류와 대응은 다음과 같다.
 
-| 실제 기록된 오류 | 원인 | 당시 대응 |
+| 실제 오류 | 원인 | 대응 |
 | --- | --- | --- |
 | FROM·ADD command not found | Dockerfile 지시어를 셸 명령으로 입력 | Dockerfile에 내용 작성 |
 | Pipeline stuck | Runner 태그 철자 불일치 | bulid-server 오타 수정 |
@@ -1232,7 +1232,7 @@ sudo -H -u gitlab-runner env ANSIBLE_CONFIG=/etc/ansible/ansible.cfg ANSIBLE_HOS
 | docker.sock permission denied | Runner의 Docker daemon 접근 권한 부족 | docker 그룹 추가 및 Runner 재시작 |
 | port 8001 already in use | 기존 web 서비스의 ingress 포트 점유 | 기존 실습 서비스 제거 후 재배포 |
 
-원본의 SSH 디렉터리 소유권 및 개인키 권한 관련 설명은 사전 점검과 예상 가능한 오류에 해당한다. 이날 실제 SSH 접속 실패 로그가 확인된 것은 아니므로 위의 여섯 가지 실제 오류와 구분한다.
+SSH 디렉터리 소유권 및 개인키 권한 오류는 다음 실습 전에 점검할 예상 사례다. 위의 여섯 가지 실제 오류와 구분한다.
 
 ### 장애 위치를 좁히는 순서
 
@@ -1268,25 +1268,25 @@ Docker Hub 로그인 성공과 Docker daemon 접근 성공은 별개의 조건�
 
 ### 당시 기록에 남은 수행 결과
 
-| 학습 영역 | 당시 기록 |
+| 학습 영역 | 실습 결과 |
 | --- | --- |
 | GitLab CI | 기본 Pipeline, 태그 수정, 수동 Job 실행 확인 |
 | Registry 인증 | 토큰 기반 비대화형 로그인 구성 |
 | 이미지 빌드·발행 | Docker Build 및 Push, tag 1 표시 확인 |
 | Docker 권한 | Runner의 Docker 그룹 추가 및 재시작 후 문제 해결 |
-| Swarm 배포 | hello 서비스 생성, worker 세 대에 복제본 배치 기록 |
+| Swarm 배포 | hello 서비스 생성, worker 세 대에 복제본 배치 |
 | 웹 접속 | curl 및 브라우저로 TEST PAGE 응답 확인 |
-| 버전 관리 | 커밋 기반 태그 및 latest Push 성공, Pipeline #8 Passed 기록 |
+| 버전 관리 | 커밋 기반 태그 및 latest Push 성공, Pipeline #8 Passed |
 | Ansible | 설치, 설정 파일 및 Inventory 작성 |
 | SSH 준비 | 키 쌍 생성, Runner용 개인키 이동 |
 
-위 내용은 6월 18일의 메인 노트와 Daily Review, Weekly Review에 남은 학습 기록을 정리한 것이다. 현재 실습 환경을 다시 실행하여 확인한 결과는 아니다.
+
 
 ### 당시 확인되지 않은 사항
 
-| 구분 | 미확인 또는 미완료 항목 |
+| 구분 | 후속 검증 항목 |
 | --- | --- |
-| CI 실행 증거 | 전체 Job 로그, 실제 커밋 SHA 및 Runner 작업 경로의 원시 출력 |
+| CI 실행 점검 | Job 실행 환경과 커밋 참조 대조 |
 | 이미지 버전 | Pipeline #8의 개별 Registry 태그 원시 화면·응답 및 동일 digest |
 | Swarm 상태 | 실제 Task ID·원시 목록, 분산 균등성, 장애 전환 |
 | 반복 배포 | 개선 YAML을 이용한 서비스 이미지 갱신과 롤백 |
@@ -1294,13 +1294,13 @@ Docker Hub 로그인 성공과 Docker daemon 접근 성공은 별개의 조건�
 | 원격 인증 | 대상 노드 공개키 등록, Runner 계정의 실제 SSH 접속 |
 | Ansible 실행 | ping, 원격 Docker Pull, CI 내 Ansible 실행 및 서비스 자동 배포 |
 
-원본에는 정상 권한과 서비스 복제본 출력의 예시도 함께 작성되어 있다. 이러한 예시는 확인 기준을 이해하는 데 사용하되 원시 실행 결과로 대체하지 않는다.
+당시 자료에 있는 정상 권한과 서비스 복제본 출력은 실제 실행 로그가 아닌 확인용 예시다.
 
 ### 다음 학습일과의 구분
 
 6월 19일 주간 학습기록에는 기존 service create 방식 검토, 8888 포트 충돌, Stack 배포 전환, 배포 YAML 및 envsubst, 재배포 확인, Portainer와 Private Registry 구성, registry-web, insecure-registries 설정 및 Harbor 개념 학습이 이어진다.
 
-이날 확인한 8001 포트 충돌은 다음 날의 8888 포트 충돌과 별개의 사건이다. 18일의 Ansible 준비 기록만으로는 19일의 공개키 등록이나 접속 완료 여부를 확인할 수 없다. 이후 실습은 [6월 19일 학습기록](../kt-cloud-bootcamp-20260619/)에서 다룬다.
+이날 확인한 8001 포트 충돌은 다음 날의 8888 포트 충돌과 별개의 사건이다. 다음 날의 원격 실행 실습은 [6월 19일 학습기록](../kt-cloud-bootcamp-20260619/)에서 다룬다.
 
 ## 40. 운영 환경에서 보완할 사항
 

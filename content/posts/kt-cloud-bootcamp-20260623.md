@@ -17,7 +17,7 @@ tags: ["KT Cloud Bootcamp", "Git", "GitHub", "SourceTree", "Version Control", "B
 
 [7주차 학습기록](../kt-cloud-bootcamp-week-07/) · [전체 학습기록](../kt-cloud-bootcamp/)
 
-당시 메인 노트 네 개와 일일 복습을 바탕으로 정리했다. 실습 결과는 당시 학습 기록에 남은 관찰을 기준으로 하며, 출력 예시는 원시 터미널 로그와 구분한다. 계정·이메일·저장소 주소와 커밋 식별자는 예시로 치환하거나 생략했다. 용어의 한글 발음은 근사 표기다.
+출력 예시는 핵심 부분을 발췌하거나 재구성한 것으로 원시 로그와 구분한다. 계정·이메일·저장소 주소와 커밋 식별자는 예시로 치환하거나 생략했다. 용어의 한글 발음은 근사 표기다.
 
 ## 1. 클라우드 네이티브 도구의 역할
 
@@ -72,7 +72,7 @@ Terraform(테라폼)은 인프라 리소스를 선언하고 상태를 관리하�
 | 실행 모델 | 원하는 구성과 실제 리소스의 차이 계획 | Playbook 작업 실행 |
 | 상태 | State를 이용해 리소스와 구성 연결 | Terraform식 State 파일이 필수는 아님 |
 
-이날 Kubernetes나 Terraform을 실제 구축했다는 기록은 없다. 후속 학습을 위한 도구의 역할 지도다.
+Kubernetes와 Terraform을 포함한 도구들의 역할은 후속 학습을 위한 개념으로 살펴봤다.
 
 ## 2. Git과 GitHub의 차이
 
@@ -104,7 +104,7 @@ ls .git
 - `ls -a`는 숨김 파일까지 표시한다.
 - `ls .git`으로 일반 실습 저장소의 내부 구조를 확인했다.
 
-당시 기록에서는 `.git/`과 `README.txt`가 보였으며 기본 브랜치는 `master`였다. 초기 브랜치 이름은 Git 버전·설정과 `git init -b` 옵션에 따라 다를 수 있다. 초기화만으로 GitHub에 파일이 전송되지는 않는다.
+초기화 후 `.git/`과 `README.txt`를 확인했다. 기본 브랜치는 `master`였다. 초기 브랜치 이름은 Git 버전·설정과 `git init -b` 옵션에 따라 다를 수 있다. 초기화만으로 GitHub에 파일이 전송되지는 않는다.
 
 ## 4. .git 내부 구조
 
@@ -186,7 +186,7 @@ git log
 
 `git add` 이후에 같은 파일을 다시 수정하면 추가 수정분은 다시 스테이징하기 전까지 다음 커밋에 포함되지 않는다. 실무에서는 `git status`와 두 종류의 diff를 확인해 의도한 변경만 넣는 것이 좋다.
 
-당시 노트에는 `root-commit` 메시지가 첫 커밋의 예시로 기록되어 있다. 실제 커밋을 생성한 결과와 출력 예시의 구분을 유지하기 위해 개인 커밋 해시·작성자·시간은 옮기지 않았다.
+첫 커밋 출력 예시에는 `root-commit`이 표시된다. 개인 커밋 해시·작성자·시간은 생략했다.
 
 ![작업 파일에서 스테이징과 커밋으로 이어지는 상태 전환 및 재스테이징 조건](../../images/kt-cloud-bootcamp-20260623/git-working-index-commit.svg)
 
@@ -198,7 +198,7 @@ git log
 LF will be replaced by CRLF the next time Git touches it
 ```
 
-위는 원본에 기록된 경고 예시의 핵심 문구다.
+위는 줄바꿈 변환 경고의 핵심 문구다.
 
 | 형식 | 의미 | 대표 환경 |
 | --- | --- | --- |
@@ -242,15 +242,15 @@ git switch --detach HEAD
 git switch -
 ```
 
-깨끗한 실습 작업 사본에서 실행한다. 이미 다른 위치에서 작업 중이라면 이동 전 변경사항을 점검해야 한다. Detached HEAD에서 새 커밋을 만들었다면 다른 브랜치로 이동하기 전에 `git switch -c rescue-work` 등으로 참조를 남기는 것이 안전하다. 이날은 detached 상태에서 새로운 커밋을 생성하거나 실제 복구 작업을 수행한 증거는 없다.
+깨끗한 실습 작업 사본에서 실행한다. 이미 다른 위치에서 작업 중이라면 이동 전 변경사항을 점검해야 한다. Detached HEAD에서 새 커밋을 만들었다면 다른 브랜치로 이동하기 전에 `git switch -c rescue-work` 등으로 참조를 남기는 것이 안전하다.
 
 ## 8. GitHub 원격 저장소 생성과 인증
 
 ### 실습 환경
 
-`test1`과 별도로 GitHub에 공개 실습 저장소를 생성했다. GitHub에서 README 자동 생성 옵션을 켰기 때문에 원격에 초기 커밋이 생겼다. 실제 저장소 주소는 예제 주소로 치환한다.
+`test1`과 별도로 GitHub에 공개 실습 저장소를 생성했다. README 자동 생성 옵션을 켜 원격에 초기 커밋이 생겼다. 아래 저장소 주소는 설명용이다.
 
-HTTPS 연결을 사용할 때는 PAT(Personal Access Token, 개인 액세스 토큰) 또는 지원되는 인증 도구로 접근 권한을 확인한다. 당시 노트에서는 토큰의 이름, 만료일, 권한 범위를 확인했다.
+HTTPS 연결을 사용할 때는 PAT(Personal Access Token, 개인 액세스 토큰) 또는 지원되는 인증 도구로 접근 권한을 확인한다. 실습에서는 토큰의 이름, 만료일, 권한 범위를 확인했다.
 
 | 항목 | 관리 목적 |
 | --- | --- |
@@ -267,7 +267,7 @@ HTTPS 연결을 사용할 때는 PAT(Personal Access Token, 개인 액세스 토
 > [!WARNING]
 > 토큰을 비밀번호처럼 취급한다. 명령줄 인자·원격 URL·Markdown·스크린샷·커밋에 실제 토큰을 남기지 않는다. 노출된 토큰은 폐기하고 재발급하며, 저장소 이력과 로그 노출 범위를 별도로 확인한다.
 
-현재 Windows HTTPS 환경에서는 Git Credential Manager(GCM, 깃 크리덴셜 매니저)나 GitHub CLI의 인증 방식을 검토할 수 있다. SSH 키 인증도 별도 선택지다. 기존 설정을 변경하기 전에는 `git config --show-origin --get-all credential.helper` 등으로 적용 범위를 확인한다. 이날 GCM 설정으로 전환하거나 기존 저장 파일을 제거한 결과는 확인되지 않는다.
+현재 Windows HTTPS 환경에서는 Git Credential Manager(GCM, 깃 크리덴셜 매니저)나 GitHub CLI의 인증 방식을 검토할 수 있다. SSH 키 인증도 별도 선택지다. 기존 설정을 변경하기 전에는 `git config --show-origin --get-all credential.helper` 등으로 적용 범위를 확인한다.
 
 ## 9. 원격 연결과 첫 push
 
@@ -286,7 +286,7 @@ git push -u origin master
 - `push`는 필요한 객체를 전송하고 원격 참조 갱신을 요청한다.
 - `-u`(`--set-upstream`)는 로컬 브랜치에 추적 관계를 설정한다.
 
-당시 기록에서는 원격에 `master` 브랜치가 생성되고 `origin/master` 추적 관계가 설정되었다. 이후 인자 없는 `git pull`은 보통 설정된 upstream을 사용하고 `git push` 동작은 `push.default` 및 원격 설정의 영향을 받는다.
+원격에 `master` 브랜치가 생성되고 `origin/master` 추적 관계가 설정됐다. 이후 인자 없는 `git pull`은 보통 설정된 upstream을 사용하고 `git push` 동작은 `push.default` 및 원격 설정의 영향을 받는다.
 
 ## 10. main과 master가 함께 생긴 이유
 
@@ -299,7 +299,7 @@ GitHub의 브랜치 목록에는 `main`과 `master`가 모두 나타났다. 실�
 
 두 이름에 Git의 기능적 차이는 없다. 이 사례에서는 별도로 초기화된 두 이력이 한 원격 저장소에 공존했다. 단순히 브랜치 이름을 같게 바꾼다고 서로 다른 이력이 자동 통합되는 것은 아니다.
 
-당시 강사의 실습 기준에 맞추어 `master`를 사용했다. `main`을 삭제하거나 두 이력을 병합했다는 기록은 없다. 새 프로젝트에서 이런 혼동을 피하려면 빈 원격에 기존 로컬 이력을 push하거나 이미 초기화된 원격을 먼저 clone하는 방식 중 하나를 일관되게 선택한다.
+강사의 실습 기준에 맞춰 `master`를 사용했다. 원격의 `main`과 로컬의 초기 이력이 나뉘는 혼동을 피하려면 빈 원격에 기존 로컬 이력을 push하거나 이미 초기화된 원격을 먼저 clone하는 방식 중 하나를 선택한다.
 
 ## 11. clone과 원격 추적 브랜치
 
@@ -356,7 +356,7 @@ git diff HEAD origin/master
 
 ## 13. 두 로컬 저장소를 이용한 협업 실습
 
-강사 자료는 개발자 1이 수정하고 개발자 2가 가져오는 순서였지만, 나는 반대로 `test2`에서 변경한 뒤 `test1`에서 받았다. 실습의 목적은 동일한 원격 브랜치를 기준으로 두 작업 사본이 변경을 공유하는지 확인하는 것이었다. 실제 두 사람이 작업한 것이 아니라 로컬 폴더 두 개로 협업 상황을 재현했다.
+강사 자료와 반대로 `test2`에서 파일을 수정하고 `test1`에서 변경을 가져왔다. 한 사람이 두 로컬 작업 사본으로 협업 상황을 재현해 같은 원격 브랜치의 변경을 공유하는지 확인했다.
 
 ### test2: 수정 후 push
 
@@ -370,7 +370,7 @@ git commit -m "추가내용 업데이트트"
 git push origin master
 ```
 
-`>>`는 파일 끝에 내용을 추가하는 셸 리다이렉션이다. 노트에는 원격 master의 커밋이 이전 상태에서 새 커밋으로 이동했다고 기록되어 있다.
+`>>`는 파일 끝에 내용을 추가하는 셸 리다이렉션이다. Push 후 원격 master가 새 커밋을 가리켰다.
 
 ### test1: pull 및 확인
 
@@ -379,9 +379,9 @@ git pull
 git log
 ```
 
-복습 시 `cat README.txt`로 로컬 파일 내용을 확인할 수 있다. 당시 test1에서 이 명령을 추가 실행했다는 기록은 없다.
+복습 시 `cat README.txt`로 로컬 파일 내용을 확인할 수 있다.
 
-당시 노트에 남은 pull 출력 예시의 핵심은 다음과 같다. 개인 커밋 해시와 원격 주소는 제외했다.
+아래는 pull 출력 예시의 핵심 부분이다. 개인 커밋 해시와 원격 주소는 생략했다.
 
 ```text
 Fast-forward
@@ -389,7 +389,7 @@ README.txt | 1 +
 1 file changed, 1 insertion(+)
 ```
 
-기록상 로컬 `master`와 `origin/master`가 같은 최신 커밋을 가리켰으며, GitHub의 master에서도 다음 내용이 보였다.
+로컬 `master`와 `origin/master`가 같은 최신 커밋을 가리켰으며, GitHub의 master에서도 다음 내용이 보였다.
 
 ```text
 hello
@@ -420,7 +420,7 @@ GUI에서 원격 브랜치를 선택해 그 파일을 보는 것과 로컬에서
 
 ## 15. 기능별 브랜치 만들기
 
-실습에서는 티셔츠 목록 파일이 포함된 `master`를 기준으로 두 기능을 독립적으로 개발한다고 가정했다. 목록 파일의 최초 생성 명령은 남은 기록으로 확정하지 않고, 기능 브랜치 시작 상태와 최종 파일 상태를 중심으로 정리한다.
+실습에서는 티셔츠 목록 파일이 포함된 `master`를 기준으로 두 기능을 독립적으로 개발한다고 가정했다.
 
 ### feature/detail-page
 
@@ -438,7 +438,7 @@ SourceTree에서 `master`의 현재 커밋을 기준으로 `feature/detail-page`
 
 `feature/` 접두사는 협업에서 기능 작업을 구분하는 이름 규칙이다. 폴더처럼 보이지만 실제로는 브랜치 이름이다.
 
-CLI로 표현하면 `git switch -c feature/detail-page`, `git push -u origin feature/detail-page`와 같은 흐름이다. 당일의 브랜치 생성·병합은 SourceTree에서 수행했으므로 이 CLI 대응 명령을 별도로 실행했다고 표현하지 않는다.
+당일 브랜치 생성·병합은 SourceTree에서 수행했다. `git switch -c feature/detail-page`, `git push -u origin feature/detail-page`는 같은 흐름을 CLI로 복습하는 예시다.
 
 ## 16. 병합 방향과 병합 방식
 
@@ -478,7 +478,7 @@ git push origin master
 
 ## 17. 충돌 대응과 협업 안전장치
 
-이날 충돌을 실제 해결했다는 기록은 없다. 다음은 수업 설명과 공식 문서를 바탕으로 정리한 일반적인 대응 절차다.
+다음은 병합 충돌이 발생했을 때 사용할 수 있는 일반적인 대응 절차다.
 
 | 순서 | 확인·조치 |
 | --- | --- |
@@ -494,7 +494,7 @@ git push origin master
 
 ## 18. 병합 후 원격 결과 확인
 
-최종 GitHub `master`에는 다음 네 파일이 확인되었다고 기록되어 있다.
+최종 GitHub `master`에서 다음 네 파일을 확인했다.
 
 | 파일 | 실습에서의 의미 |
 | --- | --- |
@@ -522,7 +522,7 @@ SourceTree에서 기능이 모두 병합된 `master` 최신 커밋을 기준으�
 | Annotated tag | 작성자·날짜·메시지 등을 담는 태그 객체 |
 | GitHub Release(릴리스) | 태그를 바탕으로 변경 설명·다운로드 자산 등을 제공하는 플랫폼 기능 |
 
-당시 태그의 lightweight/annotated 유형은 원본으로 확정할 수 없다. 다음 명령은 일반적인 annotated tag 생성과 전송 예시이며, 실제 태그 유형을 재현한 명령이 아니다.
+다음은 annotated tag를 생성하고 전송하는 복습 예시다. 당시 태그 유형은 확정할 수 없다.
 
 ```bash
 git tag -a v1.0.0 -m "First release"
@@ -531,7 +531,7 @@ git push origin v1.0.0
 
 태그를 이미 생성한 저장소에서는 중복 생성하지 않는다. 특정 태그만 올리는 방식과 `--tags`로 모든 태그를 올리는 방식도 구분해야 한다. 태그는 관리자가 삭제·변경할 수도 있으므로 운영 릴리스 태그에는 보호 정책을 적용하고 배포된 이미지의 digest나 아티팩트와 연결해 추적성을 확보한다.
 
-`v1.0.0`은 실습에서 개발 완료를 가정한 버전 이름이다. 실제 GitHub Release 게시, 빌드 아티팩트 생성, 안정성 시험, 서비스 배포까지 완료한 것은 확인되지 않는다.
+`v1.0.0`은 개발 완료를 가정한 실습용 버전 이름이다. 태그 생성과 전송은 GitHub Release 게시나 실제 서비스 배포와 별개다.
 
 ![태그로 표시한 커밋과 이후 브랜치 이동 예시 및 별도 Release 게시 단계](../../images/kt-cloud-bootcamp-20260623/git-branch-tag-release.svg)
 
@@ -555,7 +555,7 @@ Fork 협업에서는 fork를 clone하고 기능 브랜치에서 작업한 뒤 �
 
 ## 21. 학습 결과와 운영 관점
 
-| 구분 | 이날 기록 |
+| 구분 | 학습·실습 내용 |
 | --- | --- |
 | 로컬 Git | 저장소 초기화, README 커밋, HEAD 이동·복귀 |
 | 원격 협업 | 원격 연결, push, test2 clone, test1 pull |
@@ -569,7 +569,7 @@ Fork 협업에서는 fork를 clone하고 기능 브랜치에서 작업한 뒤 �
 
 ## 참고자료
 
-당시 개인 학습기록과 일일·주간 복습을 기반으로 작성했으며, 기술적 조건과 현재 보안 권장사항은 아래 공식 문서로 보완했다.
+기술적 조건과 현재 보안 권장사항은 아래 공식 문서를 참고했다.
 
 - Git: [Repository layout](https://git-scm.com/docs/gitrepository-layout), [Git Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects), [gitattributes](https://git-scm.com/docs/gitattributes)
 - Git: [switch](https://git-scm.com/docs/git-switch), [clone](https://git-scm.com/docs/git-clone), [push](https://git-scm.com/docs/git-push), [pull](https://git-scm.com/docs/git-pull), [merge](https://git-scm.com/docs/git-merge), [tag](https://git-scm.com/docs/git-tag)

@@ -118,7 +118,7 @@
     if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.title!=='string'||typeof p.content!=='string'||!p.term_links||!Array.isArray(p.series)||!Array.isArray(p.weeks)))throw Error('invalid index schema');
     const items=scopePosts(raw.filter(p=>p&&typeof p.title==='string'&&safeURL(p.url,location.href)),root.dataset.scopeKey,scope,location.href);
     if(defaultSort==='learning'&&!validLearningRanks(items,scope))throw Error('incomplete learning scope ranks');
-    for(const [field,key] of Object.entries(FIELDS))for(const v of optionValues(items,key)){const label=field==='week'?v.replace(/^.*?(\d+주차)$/,'$1'):v;addOption(controls[field],v,label);}
+    for(const [field,key] of Object.entries(FIELDS))for(const v of optionValues(items,key)){const label=field==='week'?v.replace(/^.*?(\d+주차)$/,'$1'):field==='series'&&v==='kt cloud Certified Associate'?(items.flatMap(p=>termLinks(p,key)).find(t=>norm(t.label)===norm(v))?.label||v):v;addOption(controls[field],v,label);}
     for(const v of [...new Set(items.map(type))].sort((a,b)=>rank({record_type:a})-rank({record_type:b})||a.localeCompare(b)))addOption(controls.type,v,TYPES[v]||v);
     function render(update=false) {
       readControls();

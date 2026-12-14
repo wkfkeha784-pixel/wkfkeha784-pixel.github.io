@@ -82,7 +82,7 @@ NAT는 주소 변환 기술이며 모든 접속을 허용하는 보안 정책은
 
 GNS3에서 R1, ISP 역할 라우터, R3를 구성하고 Cloud 노드로 VMware VMnet1·VMnet2를 연결했다. 중간 라우터는 실습에서 KT라는 이름을 사용했지만 실제 통신사 네트워크는 아니다.
 
-아래는 연결 관계와 인터페이스 역할을 유지하면서 RFC 5737 문서화용 IPv4 주소로 치환한 예시다. 실제 공인 IP나 원본 설정이 아니며 중간 링크와 공개 주소 Pool은 겹치지 않도록 /28로 나누었다.
+토폴로지와 인터페이스 역할을 기준으로 한 RFC 5737 문서화용 IPv4 주소 예시다. 중간 링크와 공개 주소 Pool은 서로 겹치지 않는 /28로 나누었다.
 
 | 구간 | 예시 네트워크 | 주요 주소 |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ GNS3에서 R1, ISP 역할 라우터, R3를 구성하고 Cloud 노드로 VMware V
 | MobaXterm | 라우터 콘솔 접속 도구 |
 | localhost 콘솔 | GNS3가 로컬에서 제공하는 콘솔 포트 |
 
-원본 기록에는 라우터별 로컬 Telnet 콘솔 접속이 정리되어 있다. 격리된 실습 환경의 콘솔 접속이며 운영 장비 원격 관리에 평문 Telnet을 권장하는 것은 아니다.
+격리된 실습 환경의 라우터별 로컬 Telnet 콘솔 접속 예시다. 운영 장비의 원격 관리에 평문 Telnet을 권장하지 않는다.
 
 ### 기본 경로와 공개 주소 대역 경로
 
@@ -127,7 +127,7 @@ ISP는 고객 내부 LAN 대신 외부 링크 및 R1에 할당된 공개 주소 
 S* 0.0.0.0/0 [1/0] via 203.0.113.2
 ```
 
-주소를 치환한 IOS 출력 예시다. S는 Static Route, 별표는 후보 기본 경로, [1/0]은 Administrative Distance와 Metric이다. Administrative Distance는 동일한 목적지 Prefix에 대한 경로 출처 선호도를 판단할 때 쓰이며 패킷 전달에서는 Longest Prefix Match도 고려한다.
+IOS 출력 예시(문서화용 주소)다. S는 Static Route, 별표는 후보 기본 경로, [1/0]은 Administrative Distance와 Metric이다. Administrative Distance는 동일한 목적지 Prefix에 대한 경로 출처 선호도를 판단할 때 쓰이며 패킷 전달에서는 Longest Prefix Match도 고려한다.
 
 ## 5. R1 Static NAT 설정
 
@@ -138,7 +138,7 @@ S* 0.0.0.0/0 [1/0] via 203.0.113.2
 | Inside 인터페이스 | FastEthernet0/1 |
 | Outside 인터페이스 | FastEthernet0/0 |
 
-실습 명령 형식을 공개용 주소로 재구성했다. 인터페이스 주소, 기본 게이트웨이 및 앞서 설명한 라우팅이 정상이라는 전제에서 NAT 부분만 보여준다.
+다음은 예시 주소를 사용한 Static NAT 설정이다. 인터페이스 주소, 기본 게이트웨이 및 앞서 설명한 라우팅이 정상이라는 전제에서 NAT 부분만 보여준다.
 
 ```text
 configure terminal
@@ -173,7 +173,7 @@ show ip nat translations
 show ip nat statistics
 ```
 
-원본 수업에서는 access-list 1 permit any를 사용했다. 위 예시는 변환 대상을 지사 LAN으로 제한하여 의도를 명확히 했다. 0.0.0.255는 /24 범위의 주소를 매칭하는 와일드카드 마스크다. NAT에서 참조하는 ACL은 변환 대상을 선택한다. 인터페이스에 적용하는 보안 ACL과는 역할이 다르며 매칭되지 않은 패킷이 무조건 차단되는 것은 아니다.
+수업에서는 access-list 1 permit any를 사용했다. 위 예시는 NAT 대상을 지사 LAN으로 제한한다. 0.0.0.255는 /24 범위의 주소를 매칭하는 와일드카드 마스크다. NAT에서 참조하는 ACL은 변환 대상을 선택한다. 인터페이스에 적용하는 보안 ACL과는 역할이 다르며 매칭되지 않은 패킷이 무조건 차단되는 것은 아니다.
 
 | 명령 요소 | 의미 |
 | --- | --- |
@@ -184,7 +184,7 @@ show ip nat statistics
 
 ### 양쪽 라우터에서 주소가 변하는 과정
 
-아래 포트는 설명용으로 선정했으며 당시 캡처에서 측정한 값은 아니다.
+아래 포트는 동작 설명을 위한 예시 값이다.
 
 | 위치 | 출발지 | 목적지 |
 | --- | --- | --- |
@@ -196,9 +196,7 @@ show ip nat statistics
 
 ## 7. Linux 웹서버와 접속 결과
 
-5월 15일 Linux 웹서버 전용 노트는 Daily/Weekly Review에 남은 흔적을 기반으로 복원한 문서다. 정확한 실행 로그나 화면이 모두 남은 원본은 아니므로, 설치 절차와 관찰 결과를 구분한다.
-
-아래는 복원 기록과 전날 실습에 남은 설치·실행 절차를 정리한 예시다.
+아래는 웹서버 설치·실행 복습 예시다.
 
 ```bash
 sudo yum -y install httpd
@@ -216,19 +214,18 @@ printf '<h1> GO KIA TIGERS </h1>\n' | sudo tee /var/www/html/index.html
 | ip route | 경로와 기본 Gateway |
 | sudo firewall-cmd --get-active-zones | 활성 방화벽 Zone |
 
-당시에는 실습 편의를 위해 firewalld를 중지한 흔적이 있다. 운영 환경에서는 실제 Zone과 출발지, 서비스 포트를 확인하고 필요한 범위만 허용한다. 방화벽을 끄는 대신 문제의 계층을 좁혀가는 것이 안전하다.
+웹 접속이 차단되면 firewalld의 Zone과 허용 서비스 포트를 확인한다. 운영 환경에서는 실제 Zone과 출발지, 서비스 포트를 확인하고 필요한 범위만 허용한다. 방화벽을 끄는 대신 문제의 계층을 좁혀가는 것이 안전하다.
 
 ### NAT/PAT 실습 메모에 남은 관찰 결과
 
-| 검사 | 당시 기록 |
+| 검사 | 관찰 결과 |
 | --- | --- |
 | BRCLIENT → HQWEB 공개 주소 HTTP | 테스트 페이지 GO KIA TIGERS 표시 |
-| BRCLIENT → HQWEB 공개 주소 SSH | 원격 접속 성공 기록 |
+| BRCLIENT → HQWEB 공개 주소 SSH | 원격 접속 성공 |
 | SSH 후 hostname -I | HQWEB 주소 및 별도 가상 브리지로 추정되는 주소 표시 |
 
-이 결과는 NAT/PAT 실습 노트에 남아 있는 관찰이며 모든 개별 NAT 변환 테이블과 패킷을 전수 검증한 결과는 아니다.
 
-추가 IP가 libvirt 가상 브리지일 가능성이 있다는 설명도 있다. 실제 인터페이스 확인 결과는 확정되어 있지 않다. 운영 환경에서는 ip addr와 ip link로 어느 인터페이스의 주소인지 확인한다.
+추가 IP는 libvirt 가상 브리지 주소일 수 있다. ip addr와 ip link로 어느 인터페이스의 주소인지 확인한다.
 
 | 구분 | SSH | HTTP |
 | --- | --- | --- |
@@ -282,7 +279,7 @@ Public NAT Gateway는 대표적인 IPv4 인터넷 연결에서 NAT Gateway의 �
 | Web/App → DB | 필요한 DB 포트, 애플리케이션에서만 접근 |
 | 외부 사용자 → DB | 직접 연결 차단 |
 
-그림은 개념 설명이며 이날 AWS에 실제 배포한 결과는 아니다. 운영 시에는 여러 AZ로 서비스와 필요한 NAT 경로를 분산하고 장애 격리와 복구, 비용을 고려한다. Multi-AZ는 특정 AZ에 DB, 다른 AZ에 백업을 반드시 배치한다는 의미가 아니다.
+AWS 3-Tier 구성 예시다. 운영 시에는 여러 AZ로 서비스와 필요한 NAT 경로를 분산하고 장애 격리와 복구, 비용을 고려한다. Multi-AZ는 특정 AZ에 DB, 다른 AZ에 백업을 반드시 배치한다는 의미가 아니다.
 
 ## 9. GRE 터널 구성
 
@@ -293,7 +290,7 @@ Public NAT Gateway는 대표적인 IPv4 인터넷 연결에서 NAT Gateway의 �
 NAT/PAT 실습에서는 공개 매핑 주소를 이용했다. 이번에는 원래 내부 주소를 보존하면서 본사와 지사를 연결하기 위해 GRE를 사용했다. ISP는 외부 터널 종단 주소로 전달하므로 내부 LAN 경로를 직접 알 필요가 없다.
 
 > [!WARNING]
-> 원본에는 기존 NAT inside/outside 인터페이스 지정을 제거한 후 GRE로 전환한 기록이 있다. 실습을 위한 전환이며 운영 장비의 기존 NAT 정책을 무조건 제거하라는 뜻은 아니다. 실제 변경 전 영향과 원복 방법을 확인해야 한다.
+> 실습에서는 기존 NAT inside/outside 인터페이스 지정을 제거한 뒤 GRE로 전환했다. 실습을 위한 전환이며 운영 장비의 기존 NAT 정책을 무조건 제거하라는 뜻은 아니다. 실제 변경 전 영향과 원복 방법을 확인해야 한다.
 
 ### 터널 주소 및 설정
 
@@ -345,7 +342,7 @@ Tunnel0은 논리 인터페이스다. 터널 외부 종단은 기존 물리 네�
 | 서비스 | BRCLIENT → HQWEB 내부 주소 HTTP |
 | 패킷 | ISP 방향 링크에서 GRE 캡처 |
 
-인터페이스 up/up만으로 상대 LAN과 HTTP 서비스가 정상이라는 뜻은 아니다. Daily Review에는 사설 IP 간 ping 성공, BRCLIENT에서 HQWEB 사설 주소로 웹 접속 가능했다는 기록이 있다. 위 예시 설정을 이번 글 작성 중 재실행한 것은 아니다.
+인터페이스 up/up만으로 상대 LAN과 HTTP 서비스가 정상이라는 뜻은 아니다. 실습에서 사설 IP 간 ping과 BRCLIENT에서 HQWEB 사설 주소로 웹 접속이 성공했다. 위 설정은 예시 주소를 사용한 복습 절차다.
 
 ## 10. Wireshark에서 GRE 패킷 확인
 
@@ -368,7 +365,7 @@ ip.proto == 47
 eth : ip : gre : ip : tcp : http : data-text-lines
 ```
 
-| 항목 | 주소를 치환한 기록 |
+| 항목 | 관찰값(예시 주소) |
 | --- | --- |
 | Outer IP | 203.0.113.1 → 203.0.113.19 |
 | GRE | 캡슐화 헤더 |
@@ -377,13 +374,13 @@ eth : ip : gre : ip : tcp : http : data-text-lines
 | HTTP | HTTP/1.1 200 OK |
 | HTTP Body | GO KIA TIGERS 테스트 페이지 |
 
-첫 번째 IP는 외부 터널 전달 주소, 두 번째 IP는 실제 원본 통신 주소다. 이 기록은 강사 실습 화면을 정리한 내용이며 개인 PCAP 파일을 다시 분석한 결과는 아니다.
+첫 번째 IP는 외부 터널 전달 주소, 두 번째 IP는 실제 원본 통신 주소다. 위 값은 강사 실습 화면에서 관찰한 값이며 IP는 문서화용 예시 주소다.
 
 GRE가 HTTP 데이터를 암호화하지 않으므로 위와 같은 평문 응답이 보일 수 있다. 기본 IPv4 외부 헤더 20바이트(옵션 없음)와 GRE 기본 헤더 4바이트만으로도 추가 오버헤드가 생긴다. GRE 옵션과 IPsec이 더해지면 MTU와 단편화 가능성도 고려해야 한다.
 
 ### GNS3 캡처가 시작되지 않을 때
 
-원본에는 Cannot capture because there is no running device on this link 메시지와 점검 방법도 남아 있다.
+캡처가 시작되지 않을 때 Cannot capture because there is no running device on this link 메시지가 나타날 수 있다.
 
 | 확인 대상 | 점검 |
 | --- | --- |
@@ -415,7 +412,7 @@ GRE가 HTTP 데이터를 암호화하지 않으므로 위와 같은 평문 응�
 
 GRE over IPsec은 GRE의 캡슐화 기능에 IPsec 보호를 결합한다. IPsec 자체 터널 모드로 사설망을 연결할 수도 있으므로 모든 VPN에서 GRE가 필요한 것은 아니다. GRE 내부에 HTTPS나 SSH를 사용하면 해당 애플리케이션 데이터는 별도로 암호화될 수 있다.
 
-이날은 GRE의 보안 한계를 관찰하고 IPsec의 필요성을 공부했다. 실제 IPsec VPN 구성과 암호화 패킷 검증을 완료했다는 기록은 없다.
+이날은 GRE의 보안 한계를 관찰하고 IPsec의 필요성을 공부했다.
 
 ## 12. Hybrid Cloud: S3와 MinIO
 
@@ -445,7 +442,7 @@ S3는 VPC 안에 일반 EC2처럼 배치하는 서버가 아니다. 온프레미
 | 복구 | 실제 복원 시험 및 무결성 확인을 했는가? |
 | 비용 | 전송·저장·Endpoint·VPN 비용은 적절한가? |
 
-이는 설계 개념이며 당일 S3와 MinIO 사이의 동기화나 실제 AWS VPN 구축을 수행했다는 결과는 아니다.
+S3–MinIO 동기화와 AWS VPN을 연결한 설계 예시다.
 
 ## 13. 실습 점검과 첫 주 정리
 

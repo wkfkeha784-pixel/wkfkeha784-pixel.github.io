@@ -28,7 +28,7 @@ tags: ["KT Cloud Bootcamp", "OpenStack", "Octavia", "Designate", "GitLab", "CI/C
 
 강사 이론 수업 없이 팀 프로젝트의 주제와 구현 방향을 검토하고 역할 분담, Notion 협업 구조, 작업일지·회의록·리소스 대장 등 기록 방식을 논의했다. AWS 기반 인프라 구성 방향과 산출물 증빙도 검토했다.
 
-이날은 별도 기술 강의가 없는 프로젝트 활동일이다. 독립 일별 기록은 확인된 자료 범위가 제한되어 주간 기록에만 정리한다.
+
 
 ## 6월 17일 - OpenStack 최종 실습과 GitLab Runner
 
@@ -54,4 +54,4 @@ tags: ["KT Cloud Bootcamp", "OpenStack", "Octavia", "Designate", "GitLab", "CI/C
 - Portainer와 Private Registry, 이미지 전송 및 Registry Web 확인
 - Harbor의 역할과 TLS 인증서 기반 이미지 저장소 운영 개념
 
-이번 주는 클라우드 서비스 구성에서 코드 저장소와 자동화 실행 환경을 거쳐 이미지 빌드·배포·저장소 관리로 이어졌다. 실제 파이프라인 실행과 Ansible 연동 결과, 이미지 저장소의 동작 범위는 일별 상세 기록에서 구분한다.
+이번 주는 클라우드 서비스 구성에서 코드 저장소와 자동화 실행 환경을 거쳐 이미지 빌드·배포·저장소 관리로 이어졌다.

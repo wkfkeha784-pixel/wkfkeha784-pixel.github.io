@@ -16,7 +16,7 @@ tags: ["KT Cloud Bootcamp", "OpenStack", "Linux", "KVM", "Network", "VXLAN", "Li
 
 오전에는 OpenStack의 역할 분리와 Overlay 기술을 공부하고, 실행 중인 VM의 NIC를 추가·제거했다. Rocky 이미지에는 일반 사용자와 SSH 공개키를 넣었다. 오후에는 Linux Bridge를 만들어 VM을 공통 L2 네트워크에 연결했으며, 마지막에는 Open vSwitch 설치 중 발생한 저장소 오류를 해결했다.
 
-OpenStack과 VXLAN은 이날 배운 개념이다. 실제 OpenStack 클러스터 설치나 VXLAN 터널 구축을 완료한 기록은 아니다. 주소와 식별자는 공개용 예시로 변경했고, 당시 기록과 운영을 위한 보완 예시는 분리했다.
+OpenStack과 VXLAN의 개념을 배우고 KVM, Linux Bridge 및 OVS를 실습했다. 주소와 식별자는 예시다.
 
 [부트캠프 3주차 학습기록](../kt-cloud-bootcamp-week-03/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -185,9 +185,9 @@ OpenStack Neutron에서 Provider Network는 실제 외부 네트워크 세그먼
 
 NIC(Network Interface Card, 엔아이씨)는 네트워크 인터페이스다. 가상 머신의 vNIC는 하이퍼바이저가 제공하는 가상 인터페이스다. Hotplug(핫플러그)는 장치를 실행 중인 시스템에 동적으로 추가하거나 제거하는 방식이다.
 
-수업에서는 cirros1과 cirros2에 기존 default 네트워크 외에 private 네트워크 NIC를 추가했다. VM 내부에서 eth0와 eth1의 IP를 확인했고, 두 네트워크에서 VM 간 ping이 성공했다는 기록이 남아 있다.
+수업에서는 cirros1과 cirros2에 기존 default 네트워크 외에 private 네트워크 NIC를 추가했다. VM 내부에서 eth0와 eth1의 IP를 확인했고 두 네트워크에서 VM 간 ping에 성공했다.
 
-다음 주소는 구조를 설명하기 위한 공개용 예시다.
+다음 주소는 구조를 설명하기 위한 예시다.
 
 | VM | default (virbr0) | private (virbr1) |
 | --- | --- | --- |
@@ -246,7 +246,7 @@ virsh detach-interface --domain cirros1 \
   --type network --mac <확인한-MAC> --live --config
 ```
 
-위 꺾쇠는 치환할 자리 표시자이며 그대로 실행하지 않는다. 원본에는 Interface detached successfully 메시지가 남아 있다. 제거 메시지와 실제 게스트 인터페이스·라우팅 변화는 별도로 검증할 필요가 있다.
+위 꺾쇠는 치환할 자리 표시자이며 그대로 실행하지 않는다. Interface detached successfully 메시지가 출력됐다. 제거 메시지와 실제 게스트 인터페이스·라우팅 변화는 별도로 검증할 필요가 있다.
 
 ## 8. Rocky 이미지에 일반 사용자와 SSH 키 추가
 
@@ -258,7 +258,7 @@ virsh detach-interface --domain cirros1 \
 
 ### 이미지와 키 파일 준비
 
-원본에서는 compute2에서 키를 생성하고 공유 디스크 경로 /remote에 Rocky GenericCloud의 복사본 rocky2.qcow2를 준비했다. qemu-img info는 디스크 포맷과 가상 용량을 확인하고, resize는 가상 디스크 크기를 변경한다. 이미지 확장 이후 게스트 파티션·파일시스템 확장은 별도 확인 사항이다.
+compute2에서 키를 생성하고 공유 디스크 경로 /remote에 Rocky GenericCloud의 복사본 rocky2.qcow2를 준비했다. qemu-img info는 디스크 포맷과 가상 용량을 확인하고, resize는 가상 디스크 크기를 변경한다. 이미지 확장 이후 게스트 파티션·파일시스템 확장은 별도 확인 사항이다.
 
 아래 명령은 별도 실습용 이미지의 경로와 SHA256, NFS 마운트, 디스크 미사용 여부를 확인한 뒤 실행하는 예시다.
 
@@ -270,7 +270,7 @@ test ! -e rocky2.qcow2 && \
   cp -n Rocky-8-GenericCloud-Base.latest.x86_64.qcow2 rocky2.qcow2
 ```
 
-복사가 실제 성공했고 rocky2.qcow2가 새 복사본임을 확인한 다음 진행한다. 존재하는 파일은 덮어쓰지 않는다. 원본의 이미지 이름은 당시 실습 파일명이지 현재 버전 추천이 아니다.
+복사가 성공했고 rocky2.qcow2가 새 복사본임을 확인한 다음 진행한다. 존재하는 파일은 덮어쓰지 않는다. 이미지 이름은 당시 실습 파일명이다.
 
 관리자 전용 환경에서는 개인키와 공개키를 생성한다.
 
@@ -316,7 +316,7 @@ OpenSSH의 StrictModes는 인증 전에 홈 및 관련 파일의 소유권·권�
 
 ### 공개키 경로 오류
 
-원본 실습에서 virt-customize 실행 중 다음 오류가 발생했다.
+virt-customize 실행 중 다음 오류가 발생했다.
 
 ```text
 open: rocky-key.pub: No such file or directory
@@ -330,7 +330,7 @@ ls -l "$HOME/.ssh/rocky-lab.pub"
 realpath "$HOME/.ssh/rocky-lab.pub"
 ```
 
-절대경로를 사용해 문제를 해결했다. 다만 실패 전에 useradd와 mkdir이 실행된 상태였다. virt-customize의 여러 옵션이 하나의 원자적 트랜잭션처럼 자동 롤백된다고 생각하면 안 된다. 수업에서는 원본 이미지에서 깨끗한 복사본을 다시 만들어 재시도했다.
+절대경로를 사용해 문제를 해결했다. 다만 실패 전에 useradd와 mkdir이 실행된 상태였다. virt-customize의 여러 옵션이 하나의 원자적 트랜잭션처럼 자동 롤백된다고 생각하면 안 된다. 원본 이미지에서 깨끗한 복사본을 다시 만들어 재시도했다.
 
 > [!WARNING]
 > 운영에서는 실패본과 관련 로그를 보존하고 이미지가 어떤 VM에 연결되어 있는지 확인한 후 다른 이름의 새 복사본으로 재시도한다. 기존 파일을 일괄 삭제하거나 성공하지 않은 이미지를 그대로 재사용하지 않는다.
@@ -370,7 +370,7 @@ hostname
 ip -br addr
 ```
 
-원본의 실제 결과에는 whoami가 rocky로, hostname이 localhost.localdomain으로 출력된 기록이 있다. DHCP로 IPv4 주소를 받았으며 공개키를 사용하는 일반 사용자 접속이 성공했다. 이 결과가 모든 SSH 보안 정책의 적정성이나 cloud-init 재부팅 후 유지까지 입증하는 것은 아니다.
+DHCP로 IPv4 주소를 받았고 공개키로 일반 사용자 접속에 성공했다. whoami는 rocky, hostname은 localhost.localdomain으로 출력됐다. SSH 정책과 재부팅 후 cloud-init 설정 유지는 별도의 확인 대상이다.
 
 ## 9. libvirt default NAT 방식의 한계
 
@@ -447,7 +447,7 @@ ip route
 bridge link
 ```
 
-원본 실습에서는 설정 변경 후 NetworkManager 설정을 다시 읽고 br0와 ens160 연결을 활성화했다. 프로필을 재시작하는 실제 명령은 관리 연결과 영향을 검토하고 실행해야 한다. NetworkManager 프로필 이름과 NIC 장치 이름은 서로 다를 수 있다.
+설정 변경 후 NetworkManager 설정을 다시 읽고 br0와 ens160 연결을 활성화했다. 프로필을 재시작하는 실제 명령은 관리 연결과 영향을 검토하고 실행해야 한다. NetworkManager 프로필 이름과 NIC 장치 이름은 서로 다를 수 있다.
 
 ```bash
 nmcli connection reload
@@ -458,7 +458,7 @@ nmcli connection show
 
 ## 11. Bridge 오류와 정상화 확인
 
-처음에는 ens160과 br0에 동일한 IP가 남았고 bridge link 출력이 비어 있었다. 원본에는 ens160 쪽 IP 관련 설정을 제거하고 BRIDGE 값을 수정한 뒤 재적용하는 과정이 기록됐다. compute2에서도 설정 오타를 수정한 후 포트 출력이 정상적으로 나타났다.
+처음에는 ens160과 br0에 동일한 IP가 남았고 bridge link 출력이 비어 있었다. ens160 쪽 IP 관련 설정을 제거하고 BRIDGE 값을 수정한 뒤 재적용했다. compute2에서도 설정 오타를 수정한 후 포트 출력이 정상적으로 나타났다.
 
 | 증상 | 확인할 부분 |
 | --- | --- |
@@ -481,7 +481,7 @@ nmcli connection show --active
 
 FDB(Forwarding Database, 에프디비)는 브리지가 어느 MAC 주소를 어느 포트에서 학습했는지 관리하는 전달 정보다.
 
-원본에 기록된 정상 구조를 공개용 주소로 표현하면 다음과 같다.
+정상 구성의 예시 주소는 다음과 같다.
 
 ```text
 compute1: br0 10.20.8.201/24
@@ -506,9 +506,9 @@ virt-install --connect qemu:///system \
   --graphics none --noautoconsole
 ```
 
-같은 방식으로 cirros2를 생성하되, VM마다 독립적으로 준비된 디스크 복사본을 사용한다. 원본에는 --vcpus1이라는 오타 때문에 unrecognized arguments 오류가 발생했고 옵션을 수정하여 생성한 기록이 있다.
+같은 방식으로 cirros2를 생성하되, VM마다 독립적으로 준비된 디스크 복사본을 사용한다. --vcpus1이라는 오타로 unrecognized arguments 오류가 발생했으며 옵션을 수정해 VM을 생성했다.
 
-게스트는 공통 VMware VMnet8 대역의 IP를 받았다. 노트북에서 VM으로 ping을 실행했으며 응답 성공 및 손실률 0%가 기록되었다. 측정 패킷 수와 전체 원본 캡처는 이번 정리에서 다시 대조하지 않았다.
+게스트는 공통 VMware VMnet8 대역의 IP를 받았다. 노트북에서 VM으로 ping을 실행해 응답과 손실률 0%를 확인했다.
 
 ```bash
 virsh list --all
@@ -540,7 +540,7 @@ agent 소스는 게스트 에이전트가 설치·동작해야 하고, arp 소�
 
 ![cirros2 이동 전후 공통 L2 연결](../../images/kt-cloud-bootcamp-20260528/bridge-migration.svg)
 
-원본 실습에서는 두 CirrOS VM을 compute1의 br0에 연결한 다음 cirros2를 compute2로 Live Migration했다. 이동 전후 cirros2의 실행 위치가 달라졌지만 같은 VMware VMnet8 세그먼트에 연결된 구조였다. 마이그레이션 중 ping이 끊기지 않았다는 기록도 남아 있다.
+두 CirrOS VM을 compute1의 br0에 연결한 다음 cirros2를 compute2로 Live Migration했다. 이동 전후 cirros2의 실행 위치가 달라졌지만 같은 VMware VMnet8 세그먼트에 연결된 구조였다. 마이그레이션 중 ping이 유지되는 것을 확인했다.
 
 | 시점 | compute1 | compute2 |
 | --- | --- | --- |
@@ -567,7 +567,7 @@ ping -D -i 1 10.20.8.32
 ```
 
 > [!NOTE]
-> 이번 실습의 ping 유지 기록은 어제의 VM 위치·상태 확인보다 네트워크 검증 범위가 한 단계 늘어난 것이다. 그러나 ping 간격보다 짧은 중단은 관측되지 않을 수 있고, 정확한 downtime과 애플리케이션 무중단, TCP 세션 유지까지 입증한 자료는 없다. 노트북 ping 손실률 0%와 이동 중 ping 유지라는 두 기록을 서로 다른 관찰로 구분한다.
+> 어제는 VM의 위치와 상태를 확인했고, 이번에는 이동 중 ping까지 확인했다. ping 간격보다 짧은 중단은 관측되지 않을 수 있으므로 정확한 downtime과 애플리케이션 무중단, TCP 세션 유지는 별도로 확인해야 한다. 노트북 ping 손실률 0%와 이동 중 ping 유지는 서로 다른 관찰이다.
 
 ## 14. Linux Bridge에서 Open vSwitch로
 
@@ -598,7 +598,7 @@ OpenFlow(오픈플로우)는 스위치의 패킷 처리 규칙을 제어하는 �
 
 RPM(RPM Package Manager)은 패키지 파일 형식과 패키지 관리 도구를 가리키고, DNF(Dandified YUM)는 저장소의 메타데이터를 바탕으로 패키지 및 의존성을 관리하는 도구다.
 
-release RPM 설치와 OVS 본체 설치는 별도 단계다. 저장소가 추가되었다고 해당 소프트웨어가 모두 설치되지는 않는다. 원본에는 advanced-virtualization, nfv-openvswitch 등의 repo 설정이 추가됐다는 내용이 있다.
+release RPM 설치와 OVS 본체 설치는 별도 단계다. 저장소가 추가되었다고 해당 소프트웨어가 모두 설치되지는 않는다. 실습에서는 advanced-virtualization, nfv-openvswitch 등의 repo 설정을 추가했다.
 
 ### 실제 오류 기록
 
@@ -611,7 +611,7 @@ Failed to download metadata for repo 'advanced-virtualization'
 
 CentOS Project의 공식 기록에 따르면 CentOS Linux 8은 2021년 12월 31일에 지원이 종료됐다. 기존 패키지는 vault.centos.org로 보관되며 새로운 보안 업데이트가 제공되는 일반적인 운영 저장소가 아니다. CentOS Stream 8과 CentOS Linux 8의 종료 시점은 다르므로 실제 repo가 참조하는 배포판과 버전 경로를 확인한다.
 
-당시에는 Rocky 기본 repo를 잠시 별도 위치로 옮긴 뒤 CentOS 관련 설정의 mirrorlist를 비활성화하고 vault 주소를 사용했다. 이후 기본 repo를 복원하고 패키지 설치를 진행했다는 기록이 있다.
+당시에는 Rocky 기본 repo를 잠시 별도 위치로 옮긴 뒤 CentOS 관련 설정의 mirrorlist를 비활성화하고 vault 주소를 사용했다. 이후 기본 repo를 복원하고 패키지 설치를 진행했다.
 
 이 과거 실습용 일괄 수정은 운영 시스템에 그대로 권장하지 않는다. 공유 /remote에 repo 파일을 옮기면 노드별 파일이 충돌하거나 다른 설정이 섞일 수 있고, 모든 파일에 일괄 sed를 실행하면 정상 저장소도 변경할 수 있다. 오래된 CentOS와 Rocky 패키지 혼용은 ABI, 의존성 및 보안 업데이트 문제를 유발할 수 있다.
 
@@ -653,9 +653,9 @@ dnf --disablerepo='*' --enablerepo=advanced-virtualization makecache
 
 ## 16. OVS 설치와 서비스 검증
 
-원본의 설치 패키지는 openvswitch와 libibverbs였다. libibverbs는 RDMA(Remote Direct Memory Access, 원격 직접 메모리 접근) 관련 사용자 공간 라이브러리이며 모든 OVS 설치에서 별도로 필요한 것은 아니다. 패키지와 서비스 이름은 배포판에 따라 다를 수 있다.
+openvswitch와 libibverbs를 설치했다. libibverbs는 RDMA(Remote Direct Memory Access, 원격 직접 메모리 접근) 관련 사용자 공간 라이브러리이며 모든 OVS 설치에서 별도로 필요한 것은 아니다. 패키지와 서비스 이름은 배포판에 따라 다를 수 있다.
 
-수업에서는 openvswitch 서비스를 enable --now로 활성화한 뒤 ovs-vsctl show를 확인했다. 두 compute 모두 3.1.5 버전이 표시되었다는 기록이 있다. 이 값은 당시 수업 버전이지 현재 최신이나 권장 버전이라는 뜻은 아니다.
+openvswitch 서비스를 enable --now로 활성화한 뒤 ovs-vsctl show를 확인했다. 두 compute 모두 당시 실습 버전인 3.1.5가 표시됐다.
 
 ```bash
 rpm -q openvswitch libibverbs
@@ -674,14 +674,14 @@ ps -eo pid,comm | grep -E 'ovsdb-server|ovs-vswitchd'
 ovs-appctl -t ovs-vswitchd version
 ```
 
-ovs-appctl 조회는 대상 데몬이 실행 중이며 제어 소켓에 접근할 권한이 필요하다. 위 추가 검사 명령은 운영 검증을 보완하기 위한 예시이고 모든 결과가 당시 원본에 남아 있는 것은 아니다.
+ovs-appctl 조회는 대상 데몬이 실행 중이며 제어 소켓에 접근할 권한이 필요하다. 위 추가 검사 명령은 운영 검증을 보완하기 위한 예시다.
 
 | 검사 단계 | 이날의 확인 범위 |
 | --- | --- |
-| repo 장애 해결 | mirrorlist 오류 수정 후 설치 완료 기록 |
-| 패키지 설치 | 두 compute OVS 설치 기록 |
-| 서비스 | 활성화 명령 및 OVSDB 조회 기록 |
-| 버전 | ovs_version 3.1.5 출력 기록 |
+| repo 장애 해결 | mirrorlist 오류 수정 후 설치 완료 |
+| 패키지 설치 | 두 compute에 OVS 설치 |
+| 서비스 | 서비스 활성화 및 OVSDB 조회 |
+| 버전 | ovs_version 3.1.5 출력 |
 | OVS Bridge와 포트 | 아직 생성 전 |
 | GRE/VXLAN 전달 | 이날 미구성 |
 | OpenStack 연동 | 이날 미구성 |
@@ -690,21 +690,19 @@ OVSDB에 접속해 버전이 보인다는 것과 데이터 플레인의 실제 V
 
 ## 17. 오늘 확인한 결과와 운영에서의 추가 검증
 
-| 항목 | 원본 학습기록의 범위 |
+| 항목 | 실습 결과 및 학습 범위 |
 | --- | --- |
 | OpenStack 구조와 Overlay/VXLAN | 개념 학습 |
-| private NIC 추가·제거 | 양쪽 네트워크 ping 및 제거 성공 메시지 기록 |
-| Rocky 계정·SSH 공개키 | whoami가 rocky인 접속 결과 기록 |
-| Linux Bridge | 양쪽 ens160 master br0 및 br0 IPv4 기록 |
-| VM의 공통 L2 통신 | 노트북 ping 응답 및 0% 손실 기록 |
-| cirros2 마이그레이션 | compute 간 이동 및 ping 유지 기록 |
-| OVS | 두 compute 설치 및 3.1.5 조회 기록 |
-| 서비스 무중단 시간·재부팅 복구 | 정량 검증 미확인 |
+| private NIC 추가·제거 | 양쪽 네트워크 ping 및 제거 성공 메시지 |
+| Rocky 계정·SSH 공개키 | whoami가 rocky인 접속 결과 |
+| Linux Bridge | 양쪽 ens160 master br0 및 br0 IPv4 확인 |
+| VM의 공통 L2 통신 | 노트북 ping 응답 및 0% 손실 |
+| cirros2 마이그레이션 | compute 간 이동 및 ping 유지 |
+| OVS | 두 compute 설치 및 3.1.5 조회 |
+| 서비스 중단 시간·재부팅 복구 | 별도 서비스 및 재기동 검증 대상 |
 | VXLAN 터널·OVS 브리지 | 이날 구현 완료 아님 |
 
 네트워크 문제는 같은 IP를 사용하는지뿐 아니라 실제로 어떤 가상 스위치, VLAN, 브리지와 터널에 연결되어 있는지 확인해야 한다. VM 관리 상태, 저장소 파일, 연결된 NIC, 게스트 IP, 실제 서비스 접근 가능 여부도 서로 다른 관찰 항목이다.
-
-이번 정리에서는 당일 메인 노트와 Daily/Weekly Review를 바탕으로 결과를 구분했다. VM과 OpenStack을 다시 실행하거나 첨부 이미지 전체를 재검증하지 않았다.
 
 ## 18. 다음 학습으로 연결
 

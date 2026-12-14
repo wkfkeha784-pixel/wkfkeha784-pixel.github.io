@@ -14,7 +14,7 @@ tags: ["KT Cloud Bootcamp", "Ansible", "AWS", "EC2", "Docker", "Linux", "Contain
 
 전날에는 Ansible로 AWS VPC와 Subnet을 생성했다. 이번에는 인터넷 연결에 필요한 네트워크 설정을 추가하고 EC2 인스턴스까지 생성해 SSH 접속을 확인했다. AWS 실습 환경을 정리한 뒤에는 Docker Engine을 설치하고 웹서버와 데이터베이스를 컨테이너로 실행했다. 이미지의 저장 구조와 컨테이너 실행 원리를 학습한 후 Docker Hub에 이미지를 배포하고 WordPress와 MySQL을 연결했다.
 
-당시 학습기록에 남아 있는 결과와 이후 복습을 위한 보완 예제를 구분한다. 실제 실습 주소·계정·자원 ID·인증정보는 공개하지 않으며, 예제 이름과 주소는 설명용이다. 기술 용어의 한국어 발음은 근사 표기다.
+실습 주소·계정·자원 ID와 코드의 이름·인증 관련 값은 예시다. 복습용 코드는 별도로 표시한다. 기술 용어의 한국어 발음은 근사 표기다.
 
 [부트캠프 4주차 학습기록](../kt-cloud-bootcamp-week-04/) · [전체 목차](../kt-cloud-bootcamp/)
 
@@ -50,7 +50,7 @@ EC2(Elastic Compute Cloud, 이씨투)는 AWS의 가상 서버 서비스다. EC2�
 
 ENI(Elastic Network Interface, 이엔아이)는 VPC의 가상 네트워크 인터페이스다. 보안 그룹은 ENI에 적용되는 규칙으로 서버의 파일 권한이나 사용자 인증을 대신하지 않는다.
 
-원본 실습은 각 생성 task의 결과를 `register`로 저장해 다음 모듈의 입력값에 연결했다. AWS API(Application Programming Interface)는 요청과 응답으로 AWS 서비스를 제어하는 인터페이스다. Ansible AWS 모듈은 Python SDK를 이용하며 반환 결과에는 여러 속성과 목록이 포함될 수 있다.
+실습에서는 각 생성 task의 결과를 `register`로 저장해 다음 모듈의 입력값에 연결했다. AWS API(Application Programming Interface)는 요청과 응답으로 AWS 서비스를 제어하는 인터페이스다. Ansible AWS 모듈은 Python SDK를 이용하며 반환 결과에는 여러 속성과 목록이 포함될 수 있다.
 
 ```yaml
 # 앞선 VPC 생성 task의 결과를 사용한 부분 예제
@@ -134,7 +134,7 @@ AMI(Amazon Machine Image, 에이엠아이)는 인스턴스 생성에 필요한 O
 | network 설정 | 공인 주소 필요 여부 |
 | tags | 실습 환경 및 소유권 구분 |
 
-원본 수업에서는 `network_interfaces` 옵션을 사용한 인터넷 예제를 적용했을 때 설치된 모듈이 지원하지 않는다는 오류가 발생했다. 당시에는 `network:` 아래 `assign_public_ip: true`를 두는 형태로 변경했다. 최신 문서에 있는 파라미터가 모든 컬렉션 버전에서 사용 가능한 것은 아니다. 2026년 12월 4일 확인한 amazon.aws 12.1.0 문서에 따르면 network_interfaces는 8.2.0부터 제공되며 기존 network 옵션은 deprecated 상태이고 2026년 12월 1일 이후 릴리스에서 제거될 예정이다. 두 옵션을 동시에 사용하지 않는다.
+`network_interfaces` 옵션을 사용한 인터넷 예제를 적용했을 때 설치된 모듈이 지원하지 않는다는 오류가 발생했다. 당시에는 `network:` 아래 `assign_public_ip: true`를 두는 형태로 변경했다. 최신 문서에 있는 파라미터가 모든 컬렉션 버전에서 사용 가능한 것은 아니다. 2026년 12월 4일 확인한 amazon.aws 12.1.0 문서에 따르면 network_interfaces는 8.2.0부터 제공되며 기존 network 옵션은 deprecated 상태이고 2026년 12월 1일 이후 릴리스에서 제거될 예정이다. 두 옵션을 동시에 사용하지 않는다.
 
 ```bash {class="copy-code"}
 ansible --version
@@ -192,7 +192,7 @@ FQCN(Fully Qualified Collection Name, 에프큐씨엔)은 컬렉션을 포함한
 
 ## 5. 실행 결과와 인스턴스 식별
 
-수업 중 Playbook을 여러 차례 실행하면서 같은 Name 태그를 가진 인스턴스가 여러 개 생성된 기록이 있다. Name 태그는 사람이 알아보기 쉬운 표시값이지 고유 식별자가 아니다. AWS가 할당한 Instance ID가 개별 EC2를 구분하는 기준이다.
+Playbook을 여러 차례 실행하면서 같은 Name 태그를 가진 인스턴스가 여러 개 생성됐다. Name 태그는 사람이 알아보기 쉬운 표시값이지 고유 식별자가 아니다. AWS가 할당한 Instance ID가 개별 EC2를 구분하는 기준이다.
 
 | 항목 | 의미 |
 | --- | --- |
@@ -204,7 +204,7 @@ FQCN(Fully Qualified Collection Name, 에프큐씨엔)은 컬렉션을 포함한
 
 Ansible 모듈의 `count`와 `exact_count`는 동일한 의미가 아니다. 현재 ec2_instance 문서에서 count를 지정하면 새 인스턴스를 생성하며, exact_count는 필터와 일치하는 실행 인스턴스 수를 맞추는 옵션이다. 두 옵션은 함께 사용할 수 없다. 기존 자원에 영향을 줄 수 있고 목표 수보다 많은 인스턴스를 종료할 수 있으므로, 공유 환경에서는 필터 범위와 영향 검토 없이 사용하지 않는다. 이름 하나만으로 자원 존재 여부를 판단하는 것도 피한다.
 
-원본에서 또 발생한 오류는 반환된 instances가 리스트인데 바로 private_ip_address 속성을 읽으려 했던 것이다.
+반환된 instances가 리스트인데 바로 private_ip_address 속성을 읽으려 해 또 다른 오류가 발생했다.
 
 ```yaml
 # 반환 구조를 설명하기 위한 합성 데이터
@@ -234,7 +234,7 @@ instance_result:
 
 ## 6. SSH 접속과 AWS 자원 정리
 
-EC2 생성 성공과 SSH 접속 성공은 검증 단계가 다르다. 원본 기록에는 Amazon Linux 2023 계열 인스턴스에 Public IP를 사용해 SSH 접속을 확인한 내용이 있다. 기본 사용자명은 AMI에 따라 다르며 Amazon Linux와 Ubuntu는 서로 다를 수 있다.
+EC2 생성 성공과 SSH 접속 성공은 검증 단계가 다르다. Amazon Linux 2023 계열 인스턴스에 Public IP로 SSH 접속했다. 기본 사용자명은 AMI에 따라 다르며 Amazon Linux와 Ubuntu는 서로 다를 수 있다.
 
 ```bash
 # 승인된 키 경로와 실제 접속 대상을 지정한 경우에만 실행
@@ -246,7 +246,7 @@ ssh -i "$LAB_KEY_FILE" "ec2-user@$LAB_PUBLIC_IP"
 
 ![AWS 자원 삭제 시 고려해야 하는 의존 관계](../../images/kt-cloud-bootcamp-20260605/aws-cleanup-order.svg)
 
-실습 후에는 EC2, Key Pair, Security Group, VPC 및 관련 리소스를 삭제한 기록이 있다. AWS 콘솔의 VPC 삭제 과정에서 일부 하위 구성 요소를 함께 정리할 수 있지만 모든 연결 자원과 비용이 자동으로 사라진다고 가정하면 안 된다.
+실습 후에는 EC2, Key Pair, Security Group, VPC 및 관련 리소스를 삭제했다. AWS 콘솔의 VPC 삭제 과정에서 일부 하위 구성 요소를 함께 정리할 수 있지만 모든 연결 자원과 비용이 자동으로 사라진다고 가정하면 안 된다.
 
 | 정리 대상 | 확인할 내용 |
 | --- | --- |
@@ -270,7 +270,7 @@ aws ec2 describe-volumes --profile lab --region us-west-2 \
   --filters Name=tag:Purpose,Values=ansible-study
 ```
 
-위 명령은 승인된 프로필을 이용한 조회 예제이며 삭제 명령은 포함하지 않는다. 태그 필터는 태그가 누락된 자원을 발견하지 못할 수 있으므로 생성 당시 기록한 ID와 계정 전체의 허용된 조회 범위를 함께 사용한다. 수업 당일의 삭제 기록은 현재 계정에 과금 자원이 없음을 증명하지 않는다.
+위 명령은 승인된 프로필을 이용한 조회 예제이며 삭제 명령은 포함하지 않는다. 태그 필터는 태그가 누락된 자원을 발견하지 못할 수 있으므로 생성 당시 기록한 ID와 계정 전체의 허용된 조회 범위를 함께 사용한다.
 
 ### AWS 실습에서 발생한 오류 정리
 
@@ -357,7 +357,7 @@ sudo lsof /var/lib/dpkg/lock-frontend
 sudo dpkg --audit
 ```
 
-당시 실습에는 잠금 프로세스를 강제 종료하고 dpkg 설정을 복구한 기록이 있다. 일반적인 운영 절차에서는 정상적인 업데이트가 종료될 때까지 기다리는 것이 우선이다. 강제 종료는 해당 프로세스가 정말 멈췄는지 판단하고 복구 계획을 마련한 뒤 승인된 범위에서만 고려한다.
+당시에는 잠금 프로세스를 강제 종료하고 dpkg 설정을 복구했다. 일반적인 운영 절차에서는 정상적인 업데이트가 종료될 때까지 기다리는 것이 우선이다. 강제 종료는 해당 프로세스가 정말 멈췄는지 판단하고 복구 계획을 마련한 뒤 승인된 범위에서만 고려한다.
 
 ```bash
 # 다른 패키지 관리 프로세스가 종료된 뒤, 중단된 설정 작업이 있는 경우
@@ -449,7 +449,7 @@ ps -eo pid,ppid,comm,args | grep -E '[d]ockerd|[c]ontainerd|[r]unc'
 
 runc가 장기간 실행되는 프로세스로 반드시 표시되는 것은 아니다. 일반적인 구조에서 컨테이너 생성·시작 등 요청 처리 후 종료될 수 있으며 shim이 컨테이너 프로세스 관리에 관여한다.
 
-Kubernetes는 CRI(Container Runtime Interface, 씨알아이)를 통해 호환되는 컨테이너 런타임과 통신한다. Docker Engine 자체를 Kubernetes가 항상 직접 사용하는 것은 아니며 containerd나 CRI-O 같은 런타임을 사용할 수 있다. 이 내용은 이후 Kubernetes 학습과의 연결 설명이며 당시 Kubernetes 클러스터를 구축한 결과는 아니다.
+Kubernetes는 CRI(Container Runtime Interface, 씨알아이)를 통해 호환되는 컨테이너 런타임과 통신한다. Docker Engine 자체를 Kubernetes가 항상 직접 사용하는 것은 아니며 containerd나 CRI-O 같은 런타임을 사용할 수 있다. 이후 Kubernetes 학습에서 컨테이너 런타임의 역할로 이어지는 개념이다.
 
 ## 12. Namespace와 커널 공유
 
@@ -479,7 +479,7 @@ cat /etc/os-release
 docker run --rm rockylinux:8 sh -c 'cat /etc/os-release; uname -r'
 ```
 
-`/etc/os-release`는 배포판 사용자 공간의 식별 정보를 제공하고 `uname -r`은 현재 시스템 호출을 처리하는 커널 버전을 보여준다. 이 코드는 수업 내용을 비교하기 위한 재현 예시이며 실제 이번 작성 작업에서 실행하지 않았다.
+`/etc/os-release`는 배포판 사용자 공간의 식별 정보를 제공하고 `uname -r`은 현재 시스템 호출을 처리하는 커널 버전을 보여준다. 위 명령은 사용자 공간과 커널을 비교하는 복습 예시다.
 
 컨테이너 내부 root가 항상 호스트의 모든 권한을 갖는 것은 아니지만 rootful Docker의 컨테이너 root UID는 호스트 UID 0에 대응할 수 있다. Linux capabilities, User Namespace, seccomp, AppArmor·SELinux, 마운트 및 네트워크 정책 등 여러 경계가 함께 작용한다. privileged 모드나 Docker 소켓·호스트 루트 디렉터리 마운트는 격리를 크게 약화시킬 수 있다.
 
@@ -576,7 +576,7 @@ docker system df -v
 
 `docker image history`는 이미지 빌드 이력 및 레이어 관련 정보를 이해하는 데 도움이 되지만 모든 내부 파일의 완전한 목록은 아니다. 빌드 과정에 비밀정보를 포함하면 이미지 레이어나 빌드 기록에 남을 수 있다. 후속 레이어에서 파일을 삭제하더라도 이전 레이어에 있던 내용이 배포물에서 제거되었다고 가정하면 안 된다.
 
-Dockerfile은 이미지 생성 과정을 정의하는 파일이다. COPY는 빌드 컨텍스트 등의 파일을 이미지에 넣는 데 사용하며, ADD는 추가적인 기능을 제공한다. 원본 이미지의 내부 저장 디렉터리를 직접 수정하는 것이 아니라 Dockerfile을 변경하고 재빌드하는 방식으로 관리한다. Dockerfile 상세 실습은 이후 학습 범위다.
+Dockerfile은 이미지 생성 과정을 정의하는 파일이다. COPY는 빌드 컨텍스트 등의 파일을 이미지에 넣는 데 사용하며, ADD는 추가적인 기능을 제공한다. 이미지의 내부 저장 디렉터리를 직접 수정하는 대신 Dockerfile을 변경하고 재빌드하는 방식으로 관리한다. Dockerfile 상세 실습은 이후 학습 범위다.
 
 ## 16. OverlayFS와 실제 저장 위치
 
@@ -589,7 +589,7 @@ OverlayFS(오버레이 에프에스)는 여러 디렉터리 계층을 하나의 
 | merged | 컨테이너에서 보는 합쳐진 뷰 |
 | workdir | OverlayFS의 내부 작업 디렉터리 |
 
-당시 수업에서는 /var/lib/docker 아래의 rootfs/overlayfs 관련 경로를 확인하는 기록이 있다. 이 경로를 모든 Docker 환경의 고정 저장 위치로 외우면 안 된다. Docker Engine 29.0 이후 신규 설치의 기본 이미지 저장 방식은 containerd image store이며 snapshotter를 사용한다. 기존 설치의 업그레이드나 사용자 설정에 따라 classic overlay2가 유지될 수 있다.
+수업에서는 /var/lib/docker 아래의 rootfs/overlayfs 관련 경로를 확인했다. 이 경로를 모든 Docker 환경의 고정 저장 위치로 외우면 안 된다. Docker Engine 29.0 이후 신규 설치의 기본 이미지 저장 방식은 containerd image store이며 snapshotter를 사용한다. 기존 설치의 업그레이드나 사용자 설정에 따라 classic overlay2가 유지될 수 있다.
 
 ```bash
 docker info
@@ -660,7 +660,7 @@ docker stop rocky-study
 docker rm rocky-study
 ```
 
-수업에서는 명령 치환을 이용해 전체 컨테이너 ID를 모아 정리하는 방법도 학습했다. `docker container ls -aq`는 모든 컨테이너 ID를 출력하므로 범위가 넓다. 이를 강제 삭제 명령과 무조건 결합하면 DB·서비스 컨테이너까지 삭제할 수 있다. 실무에서는 이름, ID, 소유권 태그, 볼륨 및 실행 중인 워크로드를 먼저 확인하며 일괄 삭제 명령은 그대로 제공하지 않는다.
+수업에서는 명령 치환을 이용해 전체 컨테이너 ID를 모아 정리하는 방법도 학습했다. `docker container ls -aq`는 모든 컨테이너 ID를 출력하므로 범위가 넓다. 이를 강제 삭제 명령과 무조건 결합하면 DB·서비스 컨테이너까지 삭제할 수 있다. 실무에서는 이름, ID, 소유권 태그, 볼륨 및 실행 중인 워크로드를 먼저 확인하고 삭제할 대상을 제한한다.
 
 Named Volume은 일반적인 컨테이너 제거와 수명주기가 분리되어 있지만 volume prune 또는 명시적 볼륨 삭제 등으로 지워질 수 있다. 익명 볼륨의 처리도 실행 옵션에 따라 달라진다. 데이터베이스를 정리하기 전 백업과 복원 검증을 별도로 수행한다.
 
@@ -677,7 +677,7 @@ Docker Hub는 이미지를 저장하고 배포할 수 있는 대표적인 Regist
 | Tag 지정 | Registry의 경로와 태그에 맞춤 |
 | 인증 | 승인된 사용자 또는 서비스 계정 |
 | Push | 업로드 및 Digest 확인 |
-| 검증 | Registry 화면과 로컬 기록 대조 |
+| 검증 | Registry 화면과 로컬 태그 대조 |
 
 처음 Push할 때 insufficient_scope: authorization failed 오류가 발생했다. 로그인에 성공했는지와 해당 Repository에 Push할 권한이 있는지는 별개다.
 
@@ -711,7 +711,7 @@ AAA는 Authentication(인증), Authorization(인가), Accounting(사용 기록 �
 
 Push 성공은 지정한 Registry에 이미지 참조가 등록되었음을 확인하는 단계다. 모든 플랫폼에서 실행이 정상인지, 이미지에 취약점이나 비밀정보가 없는지까지 검증한 것은 아니다. 이후 배포에서는 이미지 서명, SBOM(Software Bill of Materials, 소프트웨어 구성 명세), 취약점 검사 및 배포 승인 같은 절차를 연결할 수 있다.
 
-수업에서는 temporary 태그가 Docker Hub 화면에서 등록된 것을 확인했다. 현재 해당 Repository가 존재하는지나 공개 상태가 유지되는지는 이번 기록에서 다시 조회하지 않았다.
+Docker Hub 화면에서 temporary 태그가 등록된 것을 확인했다.
 
 ## 21. WordPress와 MySQL 멀티 컨테이너 구성
 
@@ -730,15 +730,15 @@ Push 성공은 지정한 Registry에 이미지 참조가 등록되었음을 확�
 
 Bridge Network(브리지 네트워크)는 동일 Docker 호스트에 연결된 컨테이너 사이의 네트워크를 제공하는 방식이다. DB 컨테이너에 -p 옵션을 사용하지 않았어도 같은 네트워크에 연결된 Web 컨테이너가 DB 서비스 포트에 접근할 수 있다. 이것이 DB가 호스트나 다른 모든 컨테이너로부터 완전히 격리되었다는 뜻은 아니다.
 
-당시 사용한 `--link wpdb:mysqldb`는 기존 기본 bridge 연결 방식이다. 원본에는 WordPress의 DB 호스트 변수로 wpdb가 사용된 기록도 있어 연결 별칭과 일치하지 않는 부분이 있다. 공식 문서에 따르면 legacy link는 지정 별칭 외에도 조건에 따라 연결 대상의 컨테이너 이름과 hostname을 /etc/hosts에 등록할 수 있다. 따라서 두 값이 다르다는 이유만으로 당시 연결이 실패했다고 판단하지 않는다. 설치 화면이 나타났다는 실제 관찰을 유지하되 어느 이름 해석 경로로 연결되었는지까지 증명된 것으로 보지 않는다. 2026년 12월 4일 확인한 Docker 공식 문서에서는 legacy link가 권장되지 않는 기존 기능이며, 특히 legacy link가 제공하는 환경변수는 Engine 28.4에서 폐기 예정으로 지정되어 29.0에서 기본 비활성화되었고 30.0에서 제거될 예정이다. 이 일정은 --link 기능 전체의 제거 일정과 구분한다.
+당시 사용한 `--link wpdb:mysqldb`는 기존 기본 bridge 연결 방식이다. 실습에서 WordPress의 DB 호스트 변수로는 wpdb를 사용해 연결 별칭과 값이 달랐다. 공식 문서에 따르면 legacy link는 지정 별칭 외에도 조건에 따라 연결 대상의 컨테이너 이름과 hostname을 /etc/hosts에 등록할 수 있다. 따라서 두 값의 차이만으로 연결 실패를 판단할 수 없으며, 설치 화면 표시만으로 실제 이름 해석 경로를 특정할 수도 없다. 2026년 12월 4일 확인한 Docker 공식 문서에서는 legacy link가 권장되지 않는 기존 기능이며, 특히 legacy link가 제공하는 환경변수는 Engine 28.4에서 폐기 예정으로 지정되어 29.0에서 기본 비활성화되었고 30.0에서 제거될 예정이다. 이 일정은 --link 기능 전체의 제거 일정과 구분한다.
 
 사용자 정의 bridge 네트워크에서는 Docker의 내장 DNS를 이용해 컨테이너 이름이나 지정한 네트워크 별칭으로 연결할 수 있다. 새 구축에서는 legacy link 대신 명시적인 네트워크를 사용하는 편이 관리하기 쉽다.
 
 ## 22. 사용자 정의 Network와 데이터베이스 권한
 
-당시 MySQL 5.7 및 DB root 계정을 이용한 학습 방식은 원본 그대로 설명하되 신규 구축에서는 지원되는 MySQL 릴리스와 애플리케이션 전용 계정을 검토한다. MySQL 8.4는 LTS(Long-Term Support, 장기 지원) 계열의 예다. 기존 5.7 데이터 디렉터리를 8.4 컨테이너에 바로 연결하지 않는다. MySQL 공식 업그레이드 경로는 5.7에서 8.0을 거쳐 8.4로 이동하는 방식이며, 각 단계의 지원 버전과 사전 점검 및 백업·복원을 확인해야 한다.
+당시에는 MySQL 5.7 및 DB root 계정을 사용해 학습했다. 신규 구축에서는 지원되는 MySQL 릴리스와 애플리케이션 전용 계정을 검토한다. MySQL 8.4는 LTS(Long-Term Support, 장기 지원) 계열의 예다. 기존 5.7 데이터 디렉터리를 8.4 컨테이너에 바로 연결하지 않는다. MySQL 공식 업그레이드 경로는 5.7에서 8.0을 거쳐 8.4로 이동하는 방식이며, 각 단계의 지원 버전과 사전 점검 및 백업·복원을 확인해야 한다.
 
-아래는 새로운 격리 실습 환경에서 CLI로 구성하는 보완 예시다. 원본에서 실제로 사용한 --link 실습과 구분한다. Docker 호스트에 승인된 이미지 참조, 전용 비밀 파일 두 개를 준비해야 한다. 비밀 파일의 읽기 권한은 서비스의 실행 사용자와 필요한 범위에 맞게 제한한다.
+아래는 당시 --link 방식과 별개로 새로운 격리 실습 환경에서 CLI로 구성하는 보완 예시다. Docker 호스트에 승인된 이미지 참조, 전용 비밀 파일 두 개를 준비해야 한다. 비밀 파일의 읽기 권한은 서비스의 실행 사용자와 필요한 범위에 맞게 제한한다.
 
 ```bash
 # 새 전용 네트워크와 데이터 볼륨
@@ -824,7 +824,7 @@ docker inspect --format '{{json .Mounts}}' study-wp
 
 ## 24. WordPress 접속과 장애 확인
 
-수업 마지막에 브라우저에서 WordPress 설치 페이지를 확인했다. 호스트 8888 포트에서 웹 컨테이너에 도달하고 초기 설치 단계가 표시되었다는 관찰이다. 설치 완료, 관리자 로그인, 데이터 작성, 컨테이너 재생성 후 데이터 유지까지 확인했다는 기록은 없다.
+수업 마지막에는 호스트 8888 포트로 웹 컨테이너에 접속해 WordPress 초기 설치 화면을 확인했다.
 
 ```bash
 docker ps --filter name=study-wp
@@ -847,15 +847,15 @@ curl -sS -o /dev/null -w '%{http_code}\n' \
 | 설정 변경 미반영 | 환경변수·마운트·기존 구성 파일 |
 | 데이터가 사라짐 | 실제 Mounts, 볼륨 존재 여부, 백업·복원 |
 
-Docker 명령의 성공, 컨테이너 Up 상태, 애플리케이션 준비 완료, HTTP 응답, DB 연결·쓰기 및 데이터 보존은 각각 다른 검증 단계다. Docker Compose는 이후 여러 컨테이너, 네트워크, 볼륨의 선언적 구성을 관리하는 도구로 연결할 수 있다. 이번 원본의 실행 방식은 CLI이며 Compose를 이용해 동일 서비스를 배포했다고 기록하지 않는다.
+Docker 명령의 성공, 컨테이너 Up 상태, 애플리케이션 준비 완료, HTTP 응답, DB 연결·쓰기 및 데이터 보존은 각각 다른 검증 단계다. 이번에는 CLI로 실행했으며 Docker Compose는 이후 여러 컨테이너, 네트워크, 볼륨의 선언적 구성을 관리하는 도구로 이어진다.
 
 ## 25. 오늘의 실습 결과와 검증 경계
 
-| 학습 범위 | 원본 기록에서 확인한 내용 |
+| 학습 범위 | 실습 결과 |
 | --- | --- |
 | AWS 네트워크·EC2 | VPC/Subnet, IGW/Route Table, 보안 그룹, Key Pair, EC2 실습 |
-| SSH | Public IP를 이용한 실제 접속 기록 |
-| 리소스 정리 | EC2·Key Pair·Security Group·VPC 관련 삭제 기록 |
+| SSH | Public IP를 이용한 SSH 접속 |
+| 리소스 정리 | EC2·Key Pair·Security Group·VPC 관련 삭제 |
 | Docker 설치 | apt 잠금 장애 복구 및 설치·권한 설정 |
 | Web 컨테이너 | nginx 8001, httpd 8002 포트로 브라우저 접속 |
 | DB 컨테이너 | MySQL 5.7, 호스트 33061, HeidiSQL 접속 |
@@ -866,7 +866,7 @@ Docker 명령의 성공, 컨테이너 Up 상태, 애플리케이션 준비 완�
 | WordPress | MySQL 연결 구성, 8888 포트 설치 화면 확인 |
 | 영속성 | WordPress 웹 파일 경로에 Named Volume 지정 |
 
-이번 글의 보완 예제는 당시 기록의 오해를 줄이고 운영 관점에서 재현 방법을 이해하기 위한 것이다. 현재 AWS 자원 상태, Docker 이미지 버전의 모든 호환 조합, 실제 Ansible 및 Docker 명령 실행, WordPress 설치 완료, DB 쓰기와 복원 시험을 새로 확인한 것은 아니다.
+WordPress는 초기 설치 화면 확인과 Named Volume 지정까지 진행했다. 설치 완료 및 데이터베이스 쓰기, 데이터 복원은 별도의 검증 단계다.
 
 4주차 학습 흐름은 Shell Script로 반복 작업을 자동화한 뒤 Ansible로 서버 구성과 AWS 인프라를 관리하고 Docker로 애플리케이션 실행 환경을 배포하는 단계까지 이어졌다. 이후에는 이미지를 직접 빌드하고 여러 컨테이너의 구성을 코드화하며 서비스 배포와 운영을 학습하는 방향으로 연결된다.
 
