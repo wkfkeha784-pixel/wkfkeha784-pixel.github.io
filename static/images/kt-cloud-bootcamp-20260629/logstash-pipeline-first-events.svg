@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 424" role="img" aria-labelledby="title desc">
+<title id="title">Logstash: pipeline and first events</title><desc id="desc">General Logstash pipeline: input creates events, optional filter transforms events and output delivers them. The June 29 Logstash 7.10.1 test used stdin and stdout with no filter configured. Hello and an empty line each produced a rubydebug event with message, timestamp, version and host fields. Ctrl+C returned to the shell. File or Beats input, filter parsing and Elasticsearch indexing were not tested in this exercise.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="422" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="29" font-size="17" font-weight="600">Logstash: pipeline and first events</text>
+<text x="340" y="52" font-size="14" font-weight="600">General pipeline</text>
+<rect x="20" y="68" width="190" height="58" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="115" y="92" font-size="14" font-weight="600">input</text>
+<text x="115" y="111" font-size="12" font-weight="400">Create events</text>
+<rect x="245" y="68" width="190" height="58" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="340" y="92" font-size="14" font-weight="600">filter (optional)</text>
+<text x="340" y="111" font-size="12" font-weight="400">Transform events</text>
+<rect x="470" y="68" width="190" height="58" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="565" y="92" font-size="14" font-weight="600">output</text>
+<text x="565" y="111" font-size="12" font-weight="400">Deliver events</text>
+<path d="M210 97 H242" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M435 97 H467" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<text x="340" y="157" font-size="14" font-weight="600">6/29 lab: Logstash 7.10.1 | no filter configured</text>
+<rect x="20" y="174" width="180" height="76" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="110" y="198" font-size="14" font-weight="600">stdin</text>
+<text x="110" y="217" font-size="12" font-weight="400">hello + Enter</text>
+<text x="110" y="236" font-size="12" font-weight="400">Empty line + Enter</text>
+<rect x="230" y="174" width="220" height="76" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="340" y="198" font-size="14" font-weight="600">Event</text>
+<text x="340" y="217" font-size="12" font-weight="400">message + metadata</text>
+<text x="340" y="236" font-size="12" font-weight="400">@timestamp / @version / host</text>
+<rect x="480" y="174" width="180" height="76" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="570" y="198" font-size="14" font-weight="600">stdout</text>
+<text x="570" y="217" font-size="12" font-weight="400">rubydebug</text>
+<text x="570" y="236" font-size="12" font-weight="400">Not JSON</text>
+<path d="M200 212 H227" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M450 212 H477" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="20" y="270" width="640" height="66" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="340" y="294" font-size="14" font-weight="600">Two observed events</text>
+<text x="340" y="313" font-size="12" font-weight="400">message: hello | message: empty string</text>
+<text x="340" y="332" font-size="12" font-weight="400">Ctrl+C returned to the shell</text>
+<rect x="20" y="350" width="640" height="60" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="340" y="374" font-size="14" font-weight="600">Not tested in this exercise</text>
+<text x="340" y="393" font-size="12" font-weight="400">File / Beats input | filter parsing | Elasticsearch indexing</text>
+</g></svg>

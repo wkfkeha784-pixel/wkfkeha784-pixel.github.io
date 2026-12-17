@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 336" role="img" aria-labelledby="title desc">
+<title id="title">Query scope and aggregation output</title><desc id="desc">A schematic search request selects Monday orders. The same matching document scope feeds hits and sum. size 0 only suppresses hits.hits, not aggregation input. Logical scope, not physical execution order.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="334" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="29" font-size="17" font-weight="600">Query scope and aggregation output</text>
+<rect x="195" y="55" width="290" height="60" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="340" y="79" font-size="14" font-weight="600">Search target</text>
+<text x="340" y="98" font-size="12" font-weight="400">All documents in selected index</text>
+<path d="M340 115 V133" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="195" y="136" width="290" height="60" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="340" y="160" font-size="14" font-weight="600">query: term</text>
+<text x="340" y="179" font-size="12" font-weight="400">day_of_week = Monday</text>
+<path d="M340 196 V214 H170 V232" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M340 214 H510 V232" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="20" y="235" width="300" height="76" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="170" y="259" font-size="14" font-weight="600">hits (size: 0)</text>
+<text x="170" y="278" font-size="12" font-weight="400">hits.hits: empty</text>
+<text x="170" y="297" font-size="12" font-weight="400">hits.total: matching count info</text>
+<rect x="360" y="235" width="300" height="76" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="510" y="259" font-size="14" font-weight="600">aggregations</text>
+<text x="510" y="278" font-size="12" font-weight="400">sum: products.base_price</text>
+<text x="510" y="297" font-size="12" font-weight="400">Uses all matching documents</text>
+<text x="340" y="327" font-size="12" font-weight="400">Logical scope | size: 0 does not limit the aggregation input</text>
+</g></svg>
