@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-labelledby="title desc">
+<title id="title">Bucket and metric: weekday totals</title><desc id="desc">The terms aggregation selects up to five weekdays by document count, and the sum sub-aggregation reads product base-price values within each bucket. Two lecture result examples are shown, not all five. Rounded totals are not revenue.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="328" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="29" font-size="17" font-weight="600">Bucket and metric: weekday totals</text>
+<rect x="140" y="52" width="400" height="64" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="340" y="76" font-size="14" font-weight="600">Matching order documents</text>
+<text x="340" y="95" font-size="12" font-weight="400">terms: day_of_week | size: 5</text>
+<path d="M340 116 V138 H170 V155" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M340 138 H510 V155" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="20" y="158" width="300" height="67" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="170" y="182" font-size="14" font-weight="600">Thursday bucket</text>
+<text x="170" y="201" font-size="12" font-weight="400">doc_count: 775</text>
+<rect x="360" y="158" width="300" height="67" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="510" y="182" font-size="14" font-weight="600">Friday bucket</text>
+<text x="510" y="201" font-size="12" font-weight="400">doc_count: 770</text>
+<path d="M170 225 V240" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<path d="M510 225 V240" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="20" y="243" width="300" height="60" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="170" y="267" font-size="14" font-weight="600">sum: products.base_price</text>
+<text x="170" y="286" font-size="12" font-weight="400">58,020.32</text>
+<rect x="360" y="243" width="300" height="60" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="510" y="267" font-size="14" font-weight="600">sum: products.base_price</text>
+<text x="510" y="286" font-size="12" font-weight="400">58,341.98</text>
+<text x="340" y="321" font-size="12" font-weight="400">Two lecture examples | base-price sums, not revenue</text>
+</g></svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 418" role="img" aria-labelledby="title desc">
+<title id="title">Dev Tools and Kibana: aggregation mapping</title><desc id="desc">The Dev Tools aggregation and Kibana 7.10.1 Vertical Bar settings correspond logically. The weekday terms key maps to X-axis, document count maps to Count and base-price sum maps to Sum. The Dev Tools example in section 12 has no time filter; Kibana has Last 30 days, applied when configured. Align data scope, time, filters and aggregation options before comparing results. No UI measurements are shown.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="416" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="29" font-size="17" font-weight="600">Dev Tools and Kibana: aggregation mapping</text>
+<text x="340" y="52" font-size="12" font-weight="400">Kibana 7.10.1 | same structure, not necessarily same results</text>
+<text x="170" y="80" font-size="14" font-weight="600">Dev Tools: request / response</text>
+<text x="510" y="80" font-size="14" font-weight="600">Kibana: Vertical Bar</text>
+<rect x="20" y="94" width="300" height="67" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="170" y="118" font-size="14" font-weight="600">terms: day_of_week</text>
+<text x="170" y="137" font-size="12" font-weight="400">size: 5 | doc_count desc</text>
+<text x="170" y="156" font-size="12" font-weight="400">bucket.key</text>
+<rect x="360" y="94" width="300" height="67" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="510" y="118" font-size="14" font-weight="600">X-axis: Terms</text>
+<text x="510" y="137" font-size="12" font-weight="400">day_of_week | Count desc | Size 5</text>
+<text x="510" y="156" font-size="12" font-weight="400">Weekday labels</text>
+<path d="M320 127 H357" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="20" y="175" width="300" height="60" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="170" y="199" font-size="14" font-weight="600">bucket.doc_count</text>
+<text x="170" y="218" font-size="12" font-weight="400">Matching order documents</text>
+<rect x="360" y="175" width="300" height="60" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="510" y="199" font-size="14" font-weight="600">Y-axis: Count</text>
+<text x="510" y="218" font-size="12" font-weight="400">Order document count</text>
+<path d="M320 205 H357" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="20" y="249" width="300" height="60" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="170" y="273" font-size="14" font-weight="600">sum: products.base_price</text>
+<text x="170" y="292" font-size="12" font-weight="400">Metric value within each bucket</text>
+<rect x="360" y="249" width="300" height="60" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="510" y="273" font-size="14" font-weight="600">Y-axis: Sum</text>
+<text x="510" y="292" font-size="12" font-weight="400">Base-price total, not revenue</text>
+<path d="M320 279 H357" fill="none" stroke="#475569" stroke-width="1.7" marker-end="url(#a)"/>
+<rect x="20" y="326" width="640" height="78" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="340" y="350" font-size="14" font-weight="600">Compare only after aligning conditions</text>
+<text x="340" y="369" font-size="12" font-weight="400">Dev Tools example: no time filter | Kibana: Last 30 days (if applied)</text>
+<text x="340" y="388" font-size="12" font-weight="400">Match data scope, time, filters and aggregation options</text>
+</g></svg>
