@@ -1,7 +1,7 @@
 ---
 title: "KT Cloud Associate 05 - 데이터베이스와 DBaaS"
 draft: false
-date: 2026-12-26T00:00:00+09:00
+date: 2026-12-27T00:00:00+09:00
 record_period: "학습 기간 2026.12.13~2026.12.14"
 description: "관리형 MySQL의 고가용성, DB 생성·접속 검증, 파라미터·백업·복원, 장애 확인 및 데이터베이스 상품 선택 기준을 정리했다."
 categories: ["Learning"]

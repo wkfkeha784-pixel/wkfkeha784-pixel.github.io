@@ -1,7 +1,7 @@
 ---
 title: "KT Cloud Associate 07 - 클라우드 보안과 접근 제어"
 draft: false
-date: 2026-12-26T00:00:00+09:00
+date: 2026-12-27T00:00:00+09:00
 record_period: "학습일 2026.12.14"
 description: "클라우드 공동 책임 모델, 계정·네트워크 접근 제어, 보안 관제·WAF·DDoS 방어와 보안 인증의 적용 범위를 정리했다."
 categories: ["Learning"]

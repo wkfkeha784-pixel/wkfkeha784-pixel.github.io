@@ -1,7 +1,7 @@
 ---
 title: "클라우드 인프라 설계와 장애 대응 - 3계층 서비스"
 draft: false
-date: 2026-12-26T00:00:00+09:00
+date: 2026-12-27T00:00:00+09:00
 record_period: "정리일 2026.12.25"
 categories: ["Learning"]
 series: []

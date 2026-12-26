@@ -1,7 +1,7 @@
 ---
 title: "KT Cloud Associate 06 - 스토리지와 데이터 보호"
 draft: false
-date: 2026-12-26T00:00:00+09:00
+date: 2026-12-27T00:00:00+09:00
 record_period: "학습일 2026.12.14"
 description: "블록·오브젝트·파일 스토리지의 차이, Linux 볼륨 확장, NAS 공유와 데이터 백업·복구 기준을 정리했다."
 categories: ["Learning"]
@@ -53,7 +53,7 @@ LVM(Logical Volume Manager)은 물리 저장장치를 논리 단위로 묶고 �
 - VG(Volume Group): 하나 이상의 PV를 묶은 저장공간 풀.
 - LV(Logical Volume): VG에서 할당한 논리 볼륨. 그 위에 파일시스템을 구성할 수 있다.
 
-![두 PV를 VG로 묶고 두 LV를 할당하는 LVM의 논리 구성](/images/kt-cloud-associate/storage-lvm.svg)
+![두 PV를 VG로 묶고 두 LV를 할당하는 LVM의 논리 구성](../../images/kt-cloud-associate/storage-lvm.svg)
 
 여러 디스크로 VG를 만들면 물리 디스크의 구성과 논리 볼륨의 용량 관리를 분리할 수 있다. 단, LV나 VG를 확장했다고 파일시스템까지 자동으로 증가한다고 가정해서는 안 된다.
 
@@ -128,7 +128,7 @@ UUID=<실제-볼륨-UUID> /data ext4 defaults 0 2
 
 ### 기존 파일시스템 확장
 
-![콘솔 볼륨 확장, Linux 장치 크기 확인, ext4 확장 및 기존 데이터 확인 절차](/images/kt-cloud-associate/storage-ext4-expand.svg)
+![콘솔 볼륨 확장, Linux 장치 크기 확인, ext4 확장 및 기존 데이터 확인 절차](../../images/kt-cloud-associate/storage-ext4-expand.svg)
 
 1. 애플리케이션 영향과 복구 방법을 확인하고 필요한 백업을 확보한다.
 2. KCP 콘솔에서 해당 데이터 볼륨을 확장한다(교재 예시: 16GiB → 32GiB). Linux가 증가한 장치 크기를 인식했는지 `lsblk`로 확인한다.
