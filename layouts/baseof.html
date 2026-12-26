@@ -69,14 +69,25 @@
 <button class="plain" id="theme" type="button" hidden>다크 모드</button></nav></div></header>
 {{ if eq hugo.Environment "production" }}
 <section class="shell" id="analytics-choice" aria-labelledby="analytics-choice-title" hidden>
-  <p id="analytics-choice-title"><strong>방문 통계 설정</strong></p>
-  <p>블로그 개선을 위해 선택적으로 Google Analytics를 사용합니다. 허용하면 페이지 조회, 스크롤, 외부 링크 클릭과 방문 환경이 Google에 전송될 수 있으며 쿠키가 사용됩니다. 거부해도 글 읽기와 검색을 이용할 수 있습니다. 광고 개인화는 사용하지 않습니다. 하단의 방문 통계 설정에서 언제든 선택을 바꿀 수 있습니다.</p>
-  <details><summary>개인정보 및 방문 통계 안내</summary><p>통계는 콘텐츠 개선 및 집계된 포트폴리오 성과 확인에 사용합니다. 검색어·URL 쿼리는 페이지 주소 측정에서 제외하고 외부 유입은 출처 도메인 수준으로 전달하도록 설정합니다. Google의 처리 방식은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" rel="noopener noreferrer">Google 서비스 이용 사이트의 정보 처리 안내</a>에서 확인할 수 있습니다. 통계 허용을 철회하면 이후 수집을 중지하며, 이미 전송된 통계는 자동 삭제되지 않습니다.</p></details>
-  <p><button type="button" class="plain" id="analytics-deny">거부</button> <button type="button" class="plain" id="analytics-allow">허용</button></p>
+  <div class="analytics-card">
+    <div class="analytics-copy">
+      <p id="analytics-choice-title"><strong>방문 통계 (선택)</strong></p>
+      <p>블로그 개선을 위해 Google Analytics를 사용합니다. 허용 시 쿠키가 사용되며, 거부해도 블로그 이용에 제한이 없습니다.</p>
+      <details><summary>개인정보 및 수집 항목 안내</summary>
+        <p>허용하면 페이지 조회, 스크롤, 외부 링크 클릭과 방문 환경이 Google에 전송될 수 있습니다. 광고 개인화는 사용하지 않습니다.</p>
+        <p>통계는 콘텐츠 개선 및 집계된 포트폴리오 성과 확인에 사용합니다. 검색어·URL 쿼리는 페이지 주소 측정에서 제외하고 외부 유입은 출처 도메인 수준으로 전달하도록 설정합니다. Google의 처리 방식은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" rel="noopener noreferrer">Google 서비스 이용 사이트의 정보 처리 안내</a>에서 확인할 수 있습니다.</p>
+        <p>하단의 방문 통계 설정에서 언제든 선택을 바꿀 수 있습니다. 통계 허용을 철회하면 이후 수집을 중지하며, 이미 전송된 통계는 자동 삭제되지 않습니다.</p>
+      </details>
+    </div>
+    <div class="analytics-actions">
+      <button type="button" id="analytics-deny">거부</button>
+      <button type="button" id="analytics-allow">허용</button>
+    </div>
+  </div>
 </section>
 {{ end }}
-<div class="shell layout"><aside aria-label="카테고리"><p class="intro">클라우드 인프라와 시스템 운영을 공부합니다.<br>가끔 영화, 게임, 소설 이야기도 씁니다.</p>
-<details class="category-disclosure" open><summary class="side-title">카테고리·학습기록</summary>
+<div class="shell layout"><aside aria-label="카테고리"><button type="button" id="sidebar-toggle" aria-controls="category-disclosure" aria-expanded="true" hidden><span aria-hidden="true">‹</span><span class="sidebar-toggle-label">카테고리 접기</span></button><p class="intro">클라우드 인프라와 시스템 운영을 공부합니다.<br>가끔 영화, 게임, 소설 이야기도 씁니다.</p>
+<details class="category-disclosure" id="category-disclosure" open><summary class="side-title">카테고리·학습기록</summary>
 {{ partial "category-tree.html" . }}</details></aside>
 <main id="main" class="content" tabindex="-1">{{ block "main" . }}{{ end }}</main></div>
 <footer><div class="shell">{{ site.Title }} · <a class="rss" href="https://github.com/wkfkeha784-pixel">GitHub</a>{{ with site.Home.OutputFormats.Get "RSS" }} · <a class="rss" href="{{ .RelPermalink }}">RSS</a>{{ end }}{{ if eq hugo.Environment "production" }} · <button type="button" class="plain" id="analytics-settings" hidden>방문 통계 설정</button>{{ end }}</div></footer></body></html>
