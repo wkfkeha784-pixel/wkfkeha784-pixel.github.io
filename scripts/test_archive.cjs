@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {filterPosts,scopePosts,safeURL,validLearningRanks,pageFromPath,requestedSort}=require('../static/js/archive.js');
+const {filterPosts,scopePosts,safeURL,validLearningRanks,pageFromPath,requestedSort,categoryLabel,typeLabel,filterTypeLabel}=require('../static/js/archive.js');
 const base='https://example.invalid/archive-qa/';
 const items=[
  {title:'Week 1',url:'posts/weekly/',record_type:'weekly',study_date:'2026-05-12',categories:['Learning'],series:['KT Cloud 부트캠프'],weeks:['KT Cloud 부트캠프 1주차'],tags:['Network'],term_links:{categories:[{url:'/archive-qa/categories/learning/',label:'Learning'}]}},
@@ -33,4 +33,21 @@ test('scope defaults and explicit URL sort, static pagination and invalid values
   assert.equal(pageFromPath('/archive-qa/series/a/page/3/','/archive-qa/series/a/'),3);
   assert.equal(pageFromPath('/archive-qa/series/a/','/archive-qa/series/a/'),1);
   assert.equal(pageFromPath('/archive-qa/series/b/page/3/','/archive-qa/series/a/'),1);
+});
+
+test('everyday display labels preserve raw category and article filter contracts',()=>{
+ const life={title:'Water',categories:['Life & Culture'],record_type:'article',content:'water'};
+ const tech={title:'Linux',categories:['Engineering'],record_type:'article',content:'linux'};
+ const list=[life,tech];
+ assert.equal(categoryLabel('Life & Culture'),'일상');
+ assert.equal(categoryLabel('Engineering'),'Engineering');
+ assert.equal(typeLabel(life),'일상 글');
+ assert.equal(typeLabel(tech),'기술 글');
+ assert.equal(filterTypeLabel('article'),'일반 글');
+ assert.equal(typeLabel({...life,record_type:'daily'}),'상세 기록');
+ assert.deepEqual(filterPosts(list,{category:'Life & Culture',type:'article'}),[life]);
+ assert.deepEqual(filterPosts(list,{type:'article'}),list);
+ assert.deepEqual(filterPosts(list,{q:'일상 글'}),[life]);
+ assert.deepEqual(filterPosts(list,{q:'기술 글'}),[tech]);
+ assert.deepEqual(filterPosts(list,{q:'Life & Culture'}),[life]);
 });

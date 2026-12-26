@@ -1,1 +1,1 @@
-{{- $types := dict "index" "전체 목차" "weekly" "주간 기록" "daily" "상세 기록" "article" "기술 글" "project" "프로젝트" -}}{{- index $types . | default . -}}
+{{- $p := . -}}{{- $kind := $p.Params.record_type | default "article" -}}{{- $types := dict "index" "전체 목차" "weekly" "주간 기록" "daily" "상세 기록" "article" "기술 글" "project" "프로젝트" -}}{{- if and (eq $kind "article") (in ($p.Params.categories | default slice) "Life & Culture") -}}일상 글{{- else -}}{{- index $types $kind | default $kind -}}{{- end -}}

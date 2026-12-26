@@ -6,6 +6,9 @@
   const norm = s => String(s ?? '').normalize('NFKC').toLowerCase();
   const values = (p,k) => Array.isArray(p[k]) ? p[k].filter(v=>typeof v==='string') : [];
   const type = p => p.record_type || 'article';
+  const categoryLabel = v => v==='Life & Culture'?'일상':v;
+  const typeLabel = p => type(p)==='article'&&values(p,'categories').includes('Life & Culture')?'일상 글':TYPES[type(p)]||type(p);
+  const filterTypeLabel = v => v==='article'?'일반 글':TYPES[v]||v;
   const day = p => /^\d{4}-\d{2}-\d{2}$/.test(p.study_date || '') ? p.study_date : '';
   const rank = p => ({index:0,weekly:1,daily:2})[type(p)] ?? 3;
   const learningRank = (p,scope) => p.learning_ranks?.[scope];
@@ -18,7 +21,7 @@
     const filtered = items.filter(p => {
       for (const [field,key] of Object.entries(FIELDS)) if(state[field] && !values(p,key).includes(state[field])) return false;
       if(state.type && type(p)!==state.type) return false;
-      const haystack = norm([p.title,p.description,p.content,p.record_period,day(p),TYPES[type(p)]||type(p),...Object.values(FIELDS).flatMap(k=>values(p,k))].join(' '));
+      const haystack = norm([p.title,p.description,p.content,p.record_period,day(p),typeLabel(p),filterTypeLabel(type(p)),...values(p,'categories').map(categoryLabel),...Object.values(FIELDS).flatMap(k=>values(p,k))].join(' '));
       return words.every(w=>haystack.includes(w));
     });
     if(state.sort==='learning') {
@@ -54,7 +57,7 @@
     return Number.isSafeInteger(n)?n:1;
   }
   function requestedSort(value,defaultSort,options) {return options.includes(value)?value:defaultSort;}
-  if(typeof module!=='undefined' && module.exports) {module.exports={filterPosts,scopePosts,safeURL,validLearningRanks,pageFromPath,requestedSort}; return;}
+  if(typeof module!=='undefined' && module.exports) {module.exports={filterPosts,scopePosts,safeURL,validLearningRanks,pageFromPath,requestedSort,categoryLabel,typeLabel,filterTypeLabel}; return;}
   const root=document.querySelector('#archive'); if(!root)return;
   const form=document.querySelector('#archive-form'), q=document.querySelector('#archive-query'), status=document.querySelector('#archive-count'), results=document.querySelector('#archive-results');
   const fallback=document.querySelector('#archive-fallback'), dynamic=document.querySelector('#archive-dynamic'), pager=document.querySelector('#archive-pager'), pageLabel=document.querySelector('#archive-page'), prev=document.querySelector('#archive-prev'), next=document.querySelector('#archive-next');
@@ -105,7 +108,7 @@
     const h=document.createElement('h2'), a=document.createElement('a');a.href=url.href;a.textContent=typeof p.display_title==='string'&&p.display_title.trim()?p.display_title:p.title;h.append(a);
     const desc=document.createElement('p');desc.textContent=p.description||'';
     const meta=document.createElement('div');meta.className='meta';
-    for(const s of [p.record_period,p.record_type&&TYPES[type(p)]])if(s){const span=document.createElement('span');span.textContent=s;meta.append(span);}
+    for(const s of [p.record_period,p.record_type&&typeLabel(p)])if(s){const span=document.createElement('span');span.textContent=s;meta.append(span);}
     for(const term of termLinks(p,'categories'))appendLink(meta,term);
     const series=termLinks(p,'series'), weeks=termLinks(p,'weeks');
     for(const term of weeks.length?weeks:series){const label=weeks.length&&series.length?term.label.replace(series[0].label+' ',''):term.label;appendLink(meta,{...term,label});}
@@ -118,8 +121,8 @@
     if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.title!=='string'||typeof p.content!=='string'||!p.term_links||!Array.isArray(p.series)||!Array.isArray(p.weeks)))throw Error('invalid index schema');
     const items=scopePosts(raw.filter(p=>p&&typeof p.title==='string'&&safeURL(p.url,location.href)),root.dataset.scopeKey,scope,location.href);
     if(defaultSort==='learning'&&!validLearningRanks(items,scope))throw Error('incomplete learning scope ranks');
-    for(const [field,key] of Object.entries(FIELDS))for(const v of optionValues(items,key)){const label=field==='week'?v.replace(/^.*?(\d+주차)$/,'$1'):field==='series'&&v==='kt cloud Certified Associate'?(items.flatMap(p=>termLinks(p,key)).find(t=>norm(t.label)===norm(v))?.label||v):v;addOption(controls[field],v,label);}
-    for(const v of [...new Set(items.map(type))].sort((a,b)=>rank({record_type:a})-rank({record_type:b})||a.localeCompare(b)))addOption(controls.type,v,TYPES[v]||v);
+    for(const [field,key] of Object.entries(FIELDS))for(const v of optionValues(items,key)){const label=field==='category'?categoryLabel(v):field==='week'?v.replace(/^.*?(\d+주차)$/,'$1'):field==='series'&&v==='kt cloud Certified Associate'?(items.flatMap(p=>termLinks(p,key)).find(t=>norm(t.label)===norm(v))?.label||v):v;addOption(controls[field],v,label);}
+    for(const v of [...new Set(items.map(type))].sort((a,b)=>rank({record_type:a})-rank({record_type:b})||a.localeCompare(b)))addOption(controls.type,v,filterTypeLabel(v));
     function render(update=false) {
       readControls();
       syncHomeFilters();

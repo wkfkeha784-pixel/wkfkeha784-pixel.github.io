@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-labelledby="title desc">
+<title id="title">요소수와 SCR 반응</title><desc id="desc">요소수에서 암모니아와 이산화탄소가 생성되며 암모니아는 배기가스 내 NO 및 NO₂와 반응한다.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#94a3b8"/></marker></defs>
+<rect width="360" height="420" rx="14" fill="#0f172a"/>
+<g font-family="Noto Sans CJK KR, Noto Sans KR, Malgun Gothic, sans-serif" fill="#f1f5f9" text-anchor="middle">
+<rect x="18" y="18" width="172" height="58" rx="9" fill="#1e293b" stroke="#64748b"/><text x="104" y="41" font-size="18" font-weight="700">요소수</text><text x="104" y="63" font-size="15">요소 32.5% + 물</text>
+<rect x="210" y="18" width="132" height="58" rx="9" fill="#1e293b" stroke="#64748b"/><text x="276" y="41" font-size="18" font-weight="700">배기가스</text><text x="276" y="63" font-size="15">NO + NO₂</text>
+<path d="M104 76V101" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="18" y="103" width="172" height="58" rx="9" fill="#1e293b" stroke="#64748b"/><text x="104" y="126" font-size="18" font-weight="700">요소 분해</text><text x="104" y="148" font-size="15">NH₃ + CO₂ 생성</text>
+<path d="M104 161V213H180V238" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M276 76V213H180" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="73" y="190" font-size="15" fill="#cbd5e1">NH₃</text>
+
+
+<rect x="60" y="240" width="240" height="58" rx="9" fill="#1e293b" stroke="#64748b"/><text x="180" y="263" font-size="18" font-weight="700">SCR 촉매</text><text x="180" y="285" font-size="15">2NH₃ + NO + NO₂</text>
+<path d="M180 298V322" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="60" y="324" width="240" height="58" rx="9" fill="#1e293b" stroke="#64748b"/><text x="180" y="347" font-size="18" font-weight="700">환원 생성물</text><text x="180" y="369" font-size="15">2N₂ + 3H₂O</text>
+<text x="180" y="404" font-size="15" fill="#cbd5e1">대표 반응 예시 (fast SCR)</text>
+</g></svg>
