@@ -1,7 +1,7 @@
 ---
 title: "물을 삼키면 위까지 몇 초가 걸릴까?"
 description: "물과 음식이 몸속에서 이동하는 과정, 소화에 걸리는 시간, 식사 후 배변 욕구를 일으키는 위대장반사를 알아본다."
-date: 2026-12-26
+date: 2026-12-27
 draft: false
 categories: ["Life & Culture"]
 series: []
@@ -29,7 +29,7 @@ tags: ["인체", "소화", "생활과학"]
 
 어릴 때 기억했던 7초가 일반적인 상황에 더 가까웠던 셈이다. 다만 자세와 삼킨 물질, 측정 방식에 따라 시간은 달라진다.
 
- 물은 고체 음식처럼 잘게 분쇄할 필요가 없기 때문에 공복에서는 비교적 빠르게 소장으로 이동한다.
+물은 고체 음식처럼 잘게 분쇄할 필요가 없기 때문에 공복에서는 비교적 빠르게 소장으로 이동한다.
 
 **입 → 식도 → 위 → 소장 → 혈액 → 신장 → 요관 → 방광**
 
@@ -87,10 +87,8 @@ Cleveland Clinic에 따르면 식사 후 수분에서 약 한 시간 사이에 �
 ## 참고자료
 
 - [Advances in the physiology of gastric emptying (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6850045/)
-
 - [Esophageal Swallowing Timing Measures in Healthy Adults During Videofluoroscopy (2016)](https://pubmed.ncbi.nlm.nih.gov/27287678/)
 - [The SAGES Manual of Foregut Surgery — 식도 통과 검사](https://www.sages.org/wp-content/uploads/2020/01/The-SAGES-Manual-of-Foregut-Surgery.pdf#page=93)
-
 - [NIDDK — Your Digestive System & How it Works](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works)
 - [NIDDK — Your Kidneys & How They Work](https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work)
 - [Mayo Clinic — Digestion: How long does it take?](https://www.mayoclinic.org/diseases-conditions/indigestion/expert-answers/digestive-system/faq-20058340?p=1)
