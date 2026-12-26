@@ -102,7 +102,7 @@
   function makeRow(p) {
     const url=safeURL(p.url,location.href);if(!url)return null;
     const row=document.createElement('article');row.className='post';
-    const h=document.createElement('h2'), a=document.createElement('a');a.href=url.href;a.textContent=p.title;h.append(a);
+    const h=document.createElement('h2'), a=document.createElement('a');a.href=url.href;a.textContent=typeof p.display_title==='string'&&p.display_title.trim()?p.display_title:p.title;h.append(a);
     const desc=document.createElement('p');desc.textContent=p.description||'';
     const meta=document.createElement('div');meta.className='meta';
     for(const s of [p.record_period,p.record_type&&TYPES[type(p)]])if(s){const span=document.createElement('span');span.textContent=s;meta.append(span);}
