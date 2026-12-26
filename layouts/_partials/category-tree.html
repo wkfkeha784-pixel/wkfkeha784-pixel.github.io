@@ -76,7 +76,7 @@
                     <li><a href="{{ .term.RelPermalink }}"{{ if eq $current .term.RelPermalink }} aria-current="page"{{ end }}><span>시리즈 전체</span></a></li>
                     {{ range .loose }}
                       {{ $p := .page }}
-                      <li><a class="tree-post" href="{{ $p.RelPermalink }}"{{ if eq $current $p.RelPermalink }} aria-current="page"{{ end }}>{{ if eq $p.Params.record_type "index" }}<span title="{{ $p.LinkTitle }}">전체 목차</span>{{ else }}<span>{{ $p.LinkTitle }}</span>{{ end }}</a></li>
+                      <li><a class="tree-post" href="{{ $p.RelPermalink }}"{{ if eq $current $p.RelPermalink }} aria-current="page"{{ end }}>{{ if eq $p.Params.record_type "index" }}<span title="{{ $p.LinkTitle }}">전체 목차</span>{{ else }}<span>{{ partial "post-display-title.html" $p }}</span>{{ end }}</a></li>
                     {{ end }}
                     {{ range .weeks }}
                       <li>

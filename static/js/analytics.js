@@ -10,6 +10,7 @@
   const key = 'jaradom-analytics-consent-v1';
   const disabled = 'ga-disable-' + id;
   let started = false;
+  let openedFromSettings = false;
   function readChoice() {
     try { return localStorage.getItem(key); } catch { return null; }
   }
@@ -50,6 +51,17 @@
       document.cookie = name + '=; Max-Age=0; path=/; domain=' + location.hostname + '; Secure; SameSite=Lax';
     }
   }
+  function dismiss() {
+    panel.hidden = true;
+    if (openedFromSettings) {
+      // Return to the explicit settings trigger, not the initial reading position.
+      settings.focus();
+    } else {
+      // Move focus out of the hidden panel without jumping to the footer.
+      (document.getElementById('main') || settings).focus({preventScroll: true});
+    }
+    openedFromSettings = false;
+  }
   function revoke() {
     window[disabled] = true;
     if (!saveChoice('denied')) { try { localStorage.removeItem(key); } catch {} }
@@ -57,19 +69,18 @@
       removeCookies();
       location.reload();
     } else {
-      panel.hidden = true;
-      settings.focus();
+      dismiss();
     }
   }
   settings.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
+    openedFromSettings = !panel.hidden;
     if (!panel.hidden) { panel.scrollIntoView({block:'nearest'}); deny.focus(); }
   });
   allow.addEventListener('click', () => {
-    if (!saveChoice('granted')) { panel.hidden = true; settings.focus(); return; }
+    if (!saveChoice('granted')) { dismiss(); return; }
     start();
-    panel.hidden = true;
-    settings.focus();
+    dismiss();
   });
   deny.addEventListener('click', revoke);
   window.addEventListener('storage', event => {
