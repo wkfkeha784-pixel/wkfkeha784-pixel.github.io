@@ -531,3 +531,47 @@
   document.fonts?.addEventListener?.('loadingdone', schedule);
   schedule();
 })();
+
+/* KA-PORTFOLIO-09C: desktop sidebar preference; no tracking or change to tree state. */
+(() => {
+  'use strict';
+  const button = document.getElementById('sidebar-toggle');
+  const disclosure = document.getElementById('category-disclosure');
+  const layout = button?.closest('.layout');
+  if (!button || !disclosure || !layout) return;
+  const summary = disclosure.querySelector(':scope > summary');
+  const label = button.querySelector('.sidebar-toggle-label');
+  const glyph = button.querySelector('[aria-hidden]');
+  if (!summary || !label || !glyph) return;
+  const media = matchMedia('(min-width: 761px)');
+  const key = 'jaradom-sidebar-collapsed-v1';
+  let preferred = false;
+  try { preferred = localStorage.getItem(key) === 'true'; } catch {}
+  function apply() {
+    const desktop = media.matches;
+    // Keep a focused tree item visible on a viewport transition.
+    const collapsed = desktop && preferred && !disclosure.contains(document.activeElement);
+    if (!desktop && document.activeElement === button) summary.focus({preventScroll:true});
+    button.hidden = !desktop;
+    if (collapsed) layout.dataset.sidebarCollapsed = 'true';
+    else delete layout.dataset.sidebarCollapsed;
+    button.setAttribute('aria-expanded', String(!collapsed));
+    label.textContent = collapsed ? '카테고리 펼치기' : '카테고리 접기';
+    button.title = label.textContent;
+    glyph.textContent = collapsed ? '›' : '‹';
+  }
+  button.addEventListener('click', () => {
+    if (!media.matches) return;
+    preferred = layout.dataset.sidebarCollapsed !== 'true';
+    button.focus({preventScroll:true});
+    try { localStorage.setItem(key, String(preferred)); } catch {}
+    apply();
+  });
+  if (media.addEventListener) media.addEventListener('change', apply);
+  else media.addListener(apply);
+  window.addEventListener('pageshow', () => {
+    try { preferred = localStorage.getItem(key) === 'true'; } catch {}
+    apply();
+  });
+  apply();
+})();
