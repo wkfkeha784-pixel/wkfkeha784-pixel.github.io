@@ -25,7 +25,7 @@ tags: ["인체", "소화", "생활과학"]
 
 물을 삼키면 식도의 연동운동과 중력의 도움으로 위에 도달한다. 그렇다면 7초와 2분 중 어느 쪽이 실제에 가까울까?
 
-건강한 성인 118명을 대상으로 한 2016년 연구에서 액상 조영제 20mL의 식도 통과 시간은 중앙값 5.76초, 평균 10.7초였다. 일반 물을 직접 측정한 결과는 아니지만, 액체의 이동이 대체로 초 단위라는 점을 보여준다. 외과학 전문서에서도 액체의 통과 시간을 직립 자세에서 약 7초, 누운 자세에서 약 10초로 설명한다.
+2016년 건강한 성인 118명을 대상으로 한 연구에서 똑바로 선 자세로 액상 바륨 조영제 20mL를 삼켰을 때 식도 통과 시간은 중앙값 5.76초, 평균 10.7초였다. 일반 물을 직접 측정한 결과는 아니지만, 액체가 식도를 통과하는 시간이 대체로 초 단위라는 점을 보여준다.
 
 어릴 때 기억했던 7초가 일반적인 상황에 더 가까웠던 셈이다. 다만 자세와 삼킨 물질, 측정 방식에 따라 시간은 달라진다.
 
@@ -34,6 +34,8 @@ tags: ["인체", "소화", "생활과학"]
 **입 → 식도 → 위 → 소장 → 혈액 → 신장 → 요관 → 방광**
 
 이 경로는 수분이 소변으로 배출되는 과정을 단순화한 것이다. 소장에서 흡수된 물은 혈액에 섞여 몸 전체에 분포한다. 대장에서도 수분을 흡수한다.
+
+2012년 참가자 36명에게 추적 표지한 물 300mL를 마시게 한 연구에서는 5분 이내에 혈액에서 표지된 물을 확인했다. 연구진은 흡수가 거의 완료되기까지 약 75~120분이 걸린 것으로 추정했다. 마신 물의 양이나 몸의 상태에 따라 달라지므로 모두에게 동일한 시간은 아니다.
 
 신장은 계속해서 혈액을 여과하고 필요한 물과 전해질을 재흡수한다. 남은 수분과 노폐물은 소변이 되어 요관을 거쳐 방광에 저장된다.
 
@@ -87,11 +89,12 @@ Cleveland Clinic에 따르면 식사 후 수분에서 약 한 시간 사이에 �
 ## 참고자료
 
 - [Advances in the physiology of gastric emptying (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6850045/)
-- [Esophageal Swallowing Timing Measures in Healthy Adults During Videofluoroscopy (2016)](https://pubmed.ncbi.nlm.nih.gov/27287678/)
-- [The SAGES Manual of Foregut Surgery — 식도 통과 검사](https://www.sages.org/wp-content/uploads/2020/01/The-SAGES-Manual-of-Foregut-Surgery.pdf#page=93)
+- [Esophageal Swallowing Timing Measures in Healthy Adults During Videofluoroscopy (2016)](https://journals.sagepub.com/doi/abs/10.1177/0003489416653410)
+- [Pharmacokinetic analysis of absorption, distribution and disappearance of ingested water labeled with D₂O in humans (2012)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3351614/)
 - [NIDDK — Your Digestive System & How it Works](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works)
 - [NIDDK — Your Kidneys & How They Work](https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work)
-- [Mayo Clinic — Digestion: How long does it take?](https://www.mayoclinic.org/diseases-conditions/indigestion/expert-answers/digestive-system/faq-20058340?p=1)
-- [Cleveland Clinic — Gastrocolic Reflex](https://my.clevelandclinic.org/health/body/gastrocolic-reflex)
+- [Mayo Clinic — Digestion: How long does it take?](https://www.mayoclinic.org/diseases-conditions/indigestion/expert-answers/digestive-system/faq-20058340)
+- [Cleveland Clinic — Gastrocolic Reflex](https://my.clevelandclinic.org/health/articles/gastrocolic-reflex)
+- [NIDDK — Symptoms & Causes of Diarrhea](https://www.niddk.nih.gov/health-information/digestive-diseases/diarrhea/symptoms-causes)
 
-자료 확인: 2026-12-26. AI와의 질의응답을 바탕으로 전문기관 자료를 확인해 정리했다.
+자료 확인: 2026-12-27. AI와의 질의응답을 바탕으로 전문기관 자료를 확인해 정리했다.
