@@ -57,6 +57,8 @@ Mayo Clinic의 설명에 따르면 음식이 위와 소장을 통과하는 데 �
 | 건빵·크래커 | 침과 위액에 섞인다. 충분히 씹었는지도 중요하다. |
 | 고기·튀김 | 입자 크기, 지방 함량과 열량 등에 따라 위 배출 속도가 달라진다. |
 
+위 배출 생리학에 관한 종설에 따르면 고체 음식은 대체로 작은 입자로 분쇄된 뒤 소장으로 넘어가며, 열량이 높은 액체는 물보다 천천히 배출될 수 있다. 위 표는 이러한 일반 원리를 음식에 적용한 예시이지, 각각의 음식을 직접 비교한 실험 결과는 아니다.
+
 단단한 음식이라고 반드시 가장 늦게 소화되는 것은 아니다. 음식의 물리적인 형태뿐 아니라 섭취량과 영양 성분도 영향을 준다. 부드러운 음식이라도 지방과 열량이 많으면 위 배출이 느려질 수 있다.
 
 ## 밥을 먹으면 왜 화장실에 가고 싶어질까?
@@ -83,6 +85,8 @@ Cleveland Clinic에 따르면 식사 후 수분에서 약 한 시간 사이에 �
 물을 마신다고 그 물이 바로 소변이 되는 것도 아니고, 밥을 먹은 직후 화장실에 간다고 방금 먹은 음식이 나오는 것도 아니다. 소화기관과 신장은 각자의 역할을 수행하면서 서로 연결되어 작동한다.
 
 ## 참고자료
+
+- [Advances in the physiology of gastric emptying (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6850045/)
 
 - [Esophageal Swallowing Timing Measures in Healthy Adults During Videofluoroscopy (2016)](https://pubmed.ncbi.nlm.nih.gov/27287678/)
 - [The SAGES Manual of Foregut Surgery — 식도 통과 검사](https://www.sages.org/wp-content/uploads/2020/01/The-SAGES-Manual-of-Foregut-Surgery.pdf#page=93)
