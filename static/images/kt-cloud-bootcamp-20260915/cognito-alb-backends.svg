@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="452" viewBox="0 0 680 452" role="img" aria-labelledby="title desc">
+<title id="title">Cognito 인증과 두 백엔드</title>
+<desc id="desc">브라우저가 Route 53을 통해 ALB HTTPS에 접속하고 미인증 상태에서는 Cognito로 이동해 인증한다. 실습 1은 EC2, 실습 2는 Lambda로 전달하며 Lambda 실행 역할로 S3 객체를 읽는다. 두 백엔드는 순차적으로 실습한 대안이지 동시에 요청을 분배한 구조가 아니다.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="450" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/>
+<g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="29" font-size="21" font-weight="700">Cognito 인증과 두 백엔드</text>
+<rect x="34" y="49" width="300" height="56" rx="8" fill="#dbeafe" stroke="#94a3b8"/>
+<text x="184" y="72" font-size="18" font-weight="700">브라우저 · Route 53</text><text x="184" y="92" font-size="15">HTTPS 서비스 주소</text>
+<path d="M184 105V129" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="34" y="133" width="300" height="70" rx="8" fill="#e0e7ff" stroke="#94a3b8"/>
+<text x="184" y="157" font-size="18" font-weight="700">ALB :443 · ACM</text><text x="184" y="179" font-size="15">authenticate-cognito</text>
+<rect x="426" y="133" width="220" height="70" rx="8" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="536" y="157" font-size="18" font-weight="700">Cognito User Pool</text><text x="536" y="179" font-size="15">로그인 · 인가 코드</text>
+<path d="M334 149H422" stroke="#475569" stroke-width="2" marker-end="url(#a)"/><path d="M426 189H338" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="380" y="140" font-size="13">로그인</text><text x="380" y="181" font-size="13">콜백</text>
+<path d="M184 203V227H184V248" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M184 227H496V248" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="340" y="219" font-size="15" font-weight="600">인증 후 Forward 대상 변경</text>
+<rect x="34" y="252" width="300" height="70" rx="8" fill="#e9e5fa" stroke="#94a3b8"/>
+<text x="184" y="276" font-size="18" font-weight="700">실습 1 · EC2</text><text x="184" y="300" font-size="15">Instance Target Group</text>
+<rect x="346" y="252" width="300" height="70" rx="8" fill="#e9e5fa" stroke="#94a3b8"/>
+<text x="496" y="276" font-size="18" font-weight="700">실습 2 · Lambda</text><text x="496" y="300" font-size="15">Lambda Target Group</text>
+<path d="M496 322V370" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="484" y="344" text-anchor="end" font-size="15">실행 역할 · s3:GetObject</text>
+<rect x="346" y="374" width="300" height="56" rx="8" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="496" y="397" font-size="18" font-weight="700">S3 객체 조회</text><text x="496" y="418" font-size="15">Hello, Cognito 반환</text>
+<text x="184" y="347" font-size="15">HELLO, AWS!</text>
+</g></svg>

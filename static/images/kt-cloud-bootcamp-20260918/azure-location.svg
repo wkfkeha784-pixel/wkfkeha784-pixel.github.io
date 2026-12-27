@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="454" viewBox="0 0 680 454" role="img" aria-labelledby="title desc"><title id="title">Azure의 물리적 배치</title><desc id="desc">Geography 내 리전과 리전 안의 Zone 및 데이터센터. Region Pair는 일부 리전에서 활용되며 자동 장애 복구를 보장하지 않는다. Availability Set은 VM 분산 기능이다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="452" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="30" font-size="21" font-weight="700">Azure의 물리적 배치</text>
+<rect x="110" y="55" width="460" height="60" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340.0" y="79" font-size="18" font-weight="700">Geography</text>
+<text x="340.0" y="100" font-size="15">데이터 거주성 · 규제 범위</text>
+<path d="M340 115V135H174V155" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M340 135H506V155" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="24" y="159" width="300" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="174.0" y="183" font-size="18" font-weight="700">Region A</text>
+<text x="174.0" y="204" font-size="15">서비스 배치 지역</text>
+<rect x="356" y="159" width="300" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="506.0" y="183" font-size="18" font-weight="700">Region B</text>
+<text x="506.0" y="204" font-size="15">별도 지역</text>
+<text x="340" y="242" font-size="14" font-weight="600">일부 리전은 Pair로 연결 · 자동 DR 아님</text>
+<path d="M174 219V262H100V282" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M174 262H248V282" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="24" y="286" width="153" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="100.5" y="310" font-size="18" font-weight="700">Zone 1</text>
+<text x="100.5" y="331" font-size="15">물리적 장애 격리</text>
+<rect x="188" y="286" width="153" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="264.5" y="310" font-size="18" font-weight="700">Zone 2</text>
+<text x="264.5" y="331" font-size="15">물리적 장애 격리</text>
+<path d="M100 346V370" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M264 346V370" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="24" y="374" width="153" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="100.5" y="398" font-size="18" font-weight="700">Datacenter</text>
+<text x="100.5" y="419" font-size="15">하나 이상</text>
+<rect x="188" y="374" width="153" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="264.5" y="398" font-size="18" font-weight="700">Datacenter</text>
+<text x="264.5" y="419" font-size="15">하나 이상</text>
+<rect x="356" y="286" width="300" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="506.0" y="310" font-size="18" font-weight="700">Availability Set</text>
+<text x="506.0" y="331" font-size="15">VM의 장애·업데이트 분산</text>
+<text x="506" y="374" font-size="14" font-weight="600">Zone과 동일한 개념 아님</text>
+</g></svg>

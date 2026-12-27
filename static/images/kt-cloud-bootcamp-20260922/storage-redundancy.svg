@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="386" viewBox="0 0 680 386" role="img" aria-labelledby="title desc"><title id="title">Storage 중복성의 복제 범위</title><desc id="desc">LRS와 ZRS는 주 리전 내부의 복제 방식이고 GRS와 GZRS는 보조 리전까지 비동기 복제한다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="384" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="30" font-size="21" font-weight="700">Storage 중복성의 복제 범위</text>
+<rect x="22" y="54" width="310" height="60" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="177.0" y="78" font-size="18" font-weight="700">LRS</text><text x="177.0" y="99" font-size="15">주 리전 단일 물리 위치</text>
+<rect x="348" y="54" width="310" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="503.0" y="78" font-size="18" font-weight="700">ZRS</text><text x="503.0" y="99" font-size="15">주 리전 가용 영역 분산</text>
+<rect x="22" y="176" width="310" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="177.0" y="200" font-size="18" font-weight="700">GRS</text><text x="177.0" y="221" font-size="15">주 리전 LRS + 보조 리전</text>
+<rect x="348" y="176" width="310" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="503.0" y="200" font-size="18" font-weight="700">GZRS</text><text x="503.0" y="221" font-size="15">주 리전 ZRS + 보조 리전</text>
+<rect x="190" y="286" width="300" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340.0" y="310" font-size="18" font-weight="700">RA 옵션</text><text x="340.0" y="331" font-size="15">보조 리전 읽기 접근</text>
+<path d="M177 114V172" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M503 114V172" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M177 236V263H340V282" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M503 236V263H340V282" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="150" font-size="14" font-weight="600">보조 리전으로 비동기 복제</text>
+<text x="340" y="371" font-size="14" font-weight="600">복제는 삭제·손상 대비 백업을 대신하지 않음</text>
+</g></svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="440" viewBox="0 0 680 440" role="img" aria-labelledby="title desc"><title id="title">VM 접속 경로와 네트워크 경계</title><desc id="desc">수업의 Windows VM 경유 Linux SSH 시나리오. 동일 서브넷이며 공인 IP 유무와 서브넷 설정은 별개다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="438" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="30" font-size="21" font-weight="700">VM 접속 경로와 네트워크 경계</text>
+<rect x="190" y="54" width="300" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340.0" y="78" font-size="18" font-weight="700">관리자 PC</text><text x="340.0" y="99" font-size="15">RDP TCP 3389</text>
+<rect x="190" y="148" width="300" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340.0" y="172" font-size="18" font-weight="700">Windows VM</text><text x="340.0" y="193" font-size="15">공인 IP · NIC · NSG</text>
+<rect x="190" y="248" width="300" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="340.0" y="272" font-size="18" font-weight="700">Linux VM</text><text x="340.0" y="293" font-size="15">공인 IP 없음 · 사설 SSH 22</text>
+<rect x="24" y="348" width="300" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="174.0" y="372" font-size="18" font-weight="700">Route</text><text x="174.0" y="393" font-size="15">목적지와 Next Hop</text>
+<rect x="356" y="348" width="300" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="506.0" y="372" font-size="18" font-weight="700">NSG · OS 방화벽</text><text x="506.0" y="393" font-size="15">허용/거부 · 실제 서비스 상태</text>
+<path d="M340 112V144" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M340 208V244" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="535" y="233" font-size="14" font-weight="600">동일 VNet/Subnet 내부 경유</text>
+<text x="340" y="334" font-size="14" font-weight="600">두 VM의 실제 접근 가능 범위를 따로 확인</text>
+</g></svg>
