@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" role="img" aria-labelledby="title desc">
+<title id="title">공공 WiFi 데이터의 검색과 지도 시각화</title>
+<desc id="desc">서울시 XML 응답에서 Python으로 구 이름, 장소 이름, 위도와 경도를 추출한다. Bulk API로 Elasticsearch에 저장할 때 구는 keyword, 장소명은 text와 keyword, 좌표는 geo_point로 매핑한다. Kibana에서 장소를 검색하거나 위치를 시각화한다.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="418" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="30" font-size="20" font-weight="600">공공 WiFi 데이터의 검색과 지도 시각화</text>
+<rect x="85" y="49" width="510" height="62" rx="7" fill="#dbeafe" stroke="#94a3b8"/>
+<text x="340" y="74" font-size="18" font-weight="600">서울시 OpenAPI · XML</text>
+<text x="340" y="96" font-size="16">구 이름 · 장소 이름 · LAT · LNT</text>
+<path d="M340 111V134" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="85" y="137" width="510" height="62" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="340" y="162" font-size="18" font-weight="600">Python</text>
+<text x="340" y="185" font-size="16">XML 파싱 · 필드 변환 · 좌표 확인 · Bulk 저장</text>
+<path d="M340 199V222" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="24" y="225" width="632" height="94" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="340" y="249" font-size="18" font-weight="600">Elasticsearch · seoul_wifi</text>
+<g font-size="16">
+<text x="129" y="276">gu_nm</text><text x="129" y="298">keyword</text>
+<text x="340" y="276">place_nm</text><text x="340" y="298">text / keyword</text>
+<text x="551" y="276">instl_xy</text><text x="551" y="298">geo_point</text>
+</g><path d="M235 258V305M445 258V305" stroke="#94a3b8" stroke-width="1"/>
+<path d="M340 319V342" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="85" y="345" width="510" height="52" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="340" y="366" font-size="18" font-weight="600">Kibana</text>
+<text x="340" y="387" font-size="16">장소명 검색 · 구별 분류 · 위치 시각화</text>
+</g></svg>

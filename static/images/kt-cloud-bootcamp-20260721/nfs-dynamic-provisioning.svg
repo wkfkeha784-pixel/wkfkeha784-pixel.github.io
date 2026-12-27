@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="398" viewBox="0 0 680 398" role="img" aria-labelledby="title desc">
+<title id="title">NFS 동적 볼륨 생성</title><desc id="desc">PVC 요청은 StorageClass의 CSI 프로비저너를 선택한다. CSI는 NFS 하위 디렉터리와 PV를 생성하고 PVC와 연결한다. Node Plugin이 Pod에 마운트한다.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="396" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/>
+<g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a" font-size="17">
+<text x="340" y="29" font-size="21" font-weight="700">NFS 동적 볼륨 생성</text>
+<rect x="24" y="48" width="278" height="60" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="163" y="73" font-weight="700">PVC · dev1-pvc</text><text x="163" y="95" font-size="14">RWX · 1Gi 요청</text>
+<rect x="378" y="48" width="278" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="517" y="73" font-weight="700">StorageClass</text><text x="517" y="95" font-size="14">dev1-sc · NFS 정책</text>
+<rect x="378" y="140" width="278" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="517" y="165" font-weight="700">CSI Controller</text><text x="517" y="187" font-size="14">볼륨 생성</text>
+<rect x="24" y="140" width="278" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="163" y="165" font-weight="700">PV · 자동 생성</text><text x="163" y="187" font-size="14">PVC와 Bound</text>
+<rect x="24" y="238" width="278" height="60" rx="8" fill="#e9e5fa" stroke="#94a3b8"/><text x="163" y="263" font-weight="700">Pod / Node Plugin</text><text x="163" y="285" font-size="14">볼륨 마운트</text>
+<rect x="378" y="238" width="278" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="517" y="263" font-weight="700">NFS 하위 경로</text><text x="517" y="285" font-size="14">/storage/pvc-UUID</text>
+<g fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"><path d="M302 78H374"/><path d="M517 108V136"/><path d="M378 170H306"/><path d="M517 200V234"/><path d="M163 200V234"/><path d="M302 268H374"/></g>
+<rect x="24" y="330" width="632" height="47" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="340" y="358" font-weight="700">실제 nginx HTTP 응답: hello all</text>
+<path d="M163 298V326" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+</g></svg>

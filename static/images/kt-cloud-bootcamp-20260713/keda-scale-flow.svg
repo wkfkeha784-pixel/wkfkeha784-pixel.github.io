@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" role="img" aria-labelledby="title desc">
+<title id="title">HPA와 KEDA 확장 경로</title><desc id="desc">Cron과 큐 같은 이벤트는 ScaledObject와 KEDA Operator 및 외부 메트릭 API로 연결되고, CPU는 Metrics Server를 이용한다. HPA는 여러 메트릭의 요구량을 비교해 Deployment를 조정한다. ReplicaSet이 실제 Pod 수를 맞춘다.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="348" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="28" font-size="20" font-weight="600">HPA와 KEDA 확장 경로</text>
+<rect x="25" y="49" width="295" height="42" rx="7" fill="#dbeafe" stroke="#94a3b8"/><text x="172" y="75" font-size="17">Cron · Queue 등 이벤트</text>
+<rect x="360" y="49" width="295" height="42" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="508" y="75" font-size="17">CPU · Memory</text>
+<rect x="25" y="113" width="295" height="59" rx="7" fill="#dbeafe" stroke="#94a3b8"/><text x="172" y="137" font-size="17" font-weight="600">KEDA</text><text x="172" y="157" font-size="14">ScaledObject · 외부 메트릭</text>
+<rect x="360" y="113" width="295" height="59" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="508" y="137" font-size="17" font-weight="600">Metrics Server</text><text x="508" y="157" font-size="14">Resource Metrics API</text>
+<path d="M172 91V109" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/><path d="M508 91V109" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M172 172V187H340V201" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/><path d="M508 172V187H340" fill="none" stroke="#475569" stroke-width="2"/>
+<rect x="145" y="205" width="390" height="53" rx="7" fill="#ede9fe" stroke="#94a3b8"/><text x="340" y="227" font-size="18" font-weight="600">HPA</text><text x="340" y="247" font-size="14">여러 메트릭 중 가장 큰 replica 요구</text>
+<path d="M340 258V276" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="85" y="280" width="510" height="49" rx="7" fill="#dcfce7" stroke="#94a3b8"/><text x="340" y="301" font-size="17" font-weight="600">Deployment → ReplicaSet → Pod</text><text x="340" y="320" font-size="14">1개 이상에서의 수평 확장</text>
+</g></svg>

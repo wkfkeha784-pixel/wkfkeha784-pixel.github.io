@@ -34,9 +34,9 @@ tags: ["KT Cloud Bootcamp"]
 
 | 학습 기간 | 학습 내용 |
 | --- | --- |
-| 07.06~07.10 | Elastic Stack 마무리, Kubernetes 구축·배포·Service |
-| 07.13~07.16 | HPA·KEDA, Blue/Green, Argo CD, Kong, PV/PVC·CSI |
-| 07.21~07.24 | Kubernetes 복습, Jenkins, Docker Image 빌드 및 배포 |
+| 07.06~07.10 | [Elastic Stack 마무리, Kubernetes 구축·배포·Service](../kt-cloud-bootcamp-week-09/) |
+| 07.13~07.16 | [HPA·KEDA, Blue/Green, Argo CD, Kong, PV/PVC·CSI](../kt-cloud-bootcamp-week-10/) |
+| 07.21~07.24 | [Kubernetes 복습, Jenkins, Docker Image 빌드 및 배포](../kt-cloud-bootcamp-week-11/) |
 | 07.27~07.31 | Jenkins Pipeline, Helm, Prometheus·Grafana, StatefulSet, Istio |
 | 08.03~08.07 | Istio, RBAC, Terraform OpenStack 자원 관리 |
 | 08.10~08.14 | Terraform Lifecycle, AWS ASG·ALB, Remote State |

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="448" viewBox="0 0 680 448" role="img" aria-labelledby="title desc">
+<title id="title">Jenkins CI/CD 실습 흐름</title><desc id="desc">Git Checkout, Docker 빌드와 Registry Push, Jenkins 실행 사용자로 Ansible을 통해 Kubernetes API에 연결하고 배포 결과를 검증한다.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="446" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/>
+<g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a" font-size="17">
+<text x="340" y="29" font-size="21" font-weight="700">Jenkins CI/CD 실습 흐름</text>
+<rect x="24" y="48" width="270" height="60" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="159" y="73" font-weight="700">GitHub Source</text><text x="159" y="95" font-size="14">Dockerfile · 웹 파일</text>
+<rect x="386" y="48" width="270" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="521" y="73" font-weight="700">test1 · Checkout</text><text x="521" y="95" font-size="14">Jenkins Workspace</text>
+<rect x="386" y="140" width="270" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="521" y="165" font-weight="700">test2 · Docker Build</text><text x="521" y="187" font-size="14">이미지 · Push</text>
+<rect x="24" y="140" width="270" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="159" y="165" font-weight="700">Container Registry</text><text x="159" y="187" font-size="14">이미지 보관</text>
+<rect x="24" y="232" width="270" height="60" rx="8" fill="#e9e5fa" stroke="#94a3b8"/><text x="159" y="257" font-weight="700">Jenkins 사용자</text><text x="159" y="279" font-size="14">test3 원격 점검 · 후속 배포</text>
+<rect x="386" y="232" width="270" height="60" rx="8" fill="#e9e5fa" stroke="#94a3b8"/><text x="521" y="257" font-weight="700">Ansible · SSH</text><text x="521" y="279" font-size="14">kubectl → API Server</text>
+<rect x="386" y="324" width="270" height="76" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="521" y="349" font-weight="700">Deployment · Pod 3개</text><text x="521" y="371" font-size="14">LoadBalancer Service</text><text x="521" y="390" font-size="14">3/3 Ready</text>
+<rect x="24" y="324" width="270" height="76" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="159" y="349" font-weight="700">외부 Web 검증</text><text x="159" y="372" font-size="14">/ 및 /blog/ 실제 응답</text>
+<g fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"><path d="M294 78H382"/><path d="M521 108V136"/><path d="M386 170H298"/><path d="M294 262H382"/><path d="M521 292V320"/><path d="M386 362H298"/></g>
+<path d="M159 200V216H340V310H521V320" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="340" y="425" font-size="14">점선: 이미지 다운로드 경로 · 실선: 작업 흐름</text>
+</g></svg>

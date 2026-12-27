@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" role="img" aria-labelledby="title desc">
+<title id="title">kubeadm 클러스터 구축 흐름</title>
+<desc id="desc">네 노드에서 Linux와 containerd, kubeadm 및 kubelet 설정을 준비한다. master에서 kubeadm init으로 control plane을 초기화하고 worker 세 대에서 kubeadm join을 실행한다. 모든 노드가 등록된 뒤 Calico를 설치하여 네 노드의 Ready 상태와 시스템 Pod를 확인한다.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="418" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="30" font-size="20" font-weight="600">kubeadm 클러스터 구축 흐름</text>
+<rect x="24" y="49" width="632" height="60" rx="7" fill="#f1f5f9" stroke="#94a3b8"/>
+<text x="340" y="73" font-size="18" font-weight="600">모든 노드 준비</text>
+<text x="340" y="95" font-size="16">Linux 네트워크 · containerd · kubeadm / kubelet</text>
+<path d="M340 109V129H170V145" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M340 129H510V145" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="24" y="148" width="290" height="89" rx="7" fill="#dbeafe" stroke="#94a3b8"/>
+<text x="169" y="174" font-size="18" font-weight="600">master (control plane)</text>
+<text x="169" y="198" font-size="17">kubeadm init</text><text x="169" y="220" font-size="15">API Server 시작 · 가입 명령 생성</text>
+<rect x="366" y="148" width="290" height="89" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="511" y="174" font-size="18" font-weight="600">worker 3대</text>
+<text x="511" y="198" font-size="17">kubeadm join</text><text x="511" y="220" font-size="15">node1 · node2 · node3</text>
+<path d="M314 191H363" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M169 237V257H511V237" stroke="#475569" stroke-width="2" fill="none"/><path d="M340 257V278" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="100" y="281" width="480" height="48" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="340" y="301" font-size="17" font-weight="600">Calico CNI 설치</text><text x="340" y="320" font-size="15">Pod 네트워크 구성</text>
+<path d="M340 329V351" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="100" y="354" width="480" height="45" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="340" y="373" font-size="17" font-weight="600">4대 Ready · 시스템 Pod Running</text>
+<text x="340" y="391" font-size="14">kubectl get nodes / get pods -n kube-system</text>
+</g></svg>

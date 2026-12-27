@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 410" role="img" aria-labelledby="title desc">
+<title id="title">Pod 실행과 상태 조정</title><desc id="desc">kubectl이 API Server에 Manifest를 제출한다. API Server는 etcd에 상태를 저장하고 Scheduler와 Controller는 API로 상태를 읽고 조정한다. Worker의 kubelet은 배정된 Pod를 감시하고 CRI를 통해 런타임에 실행을 요청한 뒤 상태를 보고한다.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="408" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="28" font-size="20" font-weight="600">Pod 실행과 상태 조정</text>
+<rect x="230" y="42" width="220" height="40" rx="7" fill="#f1f5f9" stroke="#94a3b8"/><text x="340" y="67" font-size="17">kubectl / Manifest</text>
+<rect x="20" y="101" width="640" height="156" rx="8" fill="#eff6ff" stroke="#94a3b8"/><text x="105" y="124" font-size="15" font-weight="600">Control Plane</text>
+<rect x="228" y="126" width="224" height="42" rx="7" fill="#dbeafe" stroke="#94a3b8"/><text x="340" y="152" font-size="17" font-weight="600">API Server</text>
+<rect x="36" y="196" width="180" height="43" rx="7" fill="#fef3c7" stroke="#94a3b8"/><text x="126" y="222" font-size="16">etcd · 상태 저장</text>
+<rect x="250" y="196" width="180" height="43" rx="7" fill="#dbeafe" stroke="#94a3b8"/><text x="340" y="222" font-size="16">Scheduler · 배치</text>
+<rect x="464" y="196" width="180" height="43" rx="7" fill="#dbeafe" stroke="#94a3b8"/><text x="554" y="222" font-size="16">Controller · 조정</text>
+<rect x="20" y="280" width="640" height="109" rx="8" fill="#f5f3ff" stroke="#94a3b8"/><text x="95" y="301" font-size="15" font-weight="600">Worker Node</text>
+<rect x="245" y="292" width="190" height="40" rx="7" fill="#ede9fe" stroke="#94a3b8"/><text x="340" y="317" font-size="17">kubelet</text>
+<rect x="87" y="346" width="215" height="32" rx="6" fill="#ede9fe" stroke="#94a3b8"/><text x="194" y="367" font-size="15">CRI / runtime</text>
+<rect x="378" y="346" width="215" height="32" rx="6" fill="#dcfce7" stroke="#94a3b8"/><text x="485" y="367" font-size="15">Pod / 컨테이너</text>
+<g fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)">
+<path d="M340 82V122"/><path d="M250 168V180H126V192"/><path d="M340 168V192"/><path d="M430 172V180H554V192" marker-start="url(#a)"/><path d="M456 147H650V269H340V288" marker-start="url(#a)"/><path d="M340 332V339H194V342"/><path d="M302 362H374"/>
+</g><text x="538" y="300" font-size="13">배정 감시 · 상태 보고</text>
+</g></svg>
