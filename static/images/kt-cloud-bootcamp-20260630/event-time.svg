@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 370" role="img" aria-labelledby="title desc">
+<title id="title">Event time and ingestion time</title><desc id="desc">Observed source time differs from event creation time. Date conversion is a preview, not a completed lab result.</desc>
+<rect x="1" y="1" width="678" height="368" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="29" font-size="17" font-weight="600">Event time and ingestion time</text>
+<rect x="20" y="45" width="640" height="65" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="340" y="68" font-size="14" font-weight="600">Source log</text>
+<text x="340" y="89" font-size="12">2025-01-02 14:17</text>
+<rect x="20" y="124" width="640" height="65" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="340" y="147" font-size="14" font-weight="600">Observed event</text>
+<text x="340" y="168" font-size="12">@timestamp: 2026-06-30T03:30:41.163Z</text>
+<rect x="20" y="203" width="640" height="65" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="340" y="226" font-size="14" font-weight="600">Date filter preview</text>
+<text x="340" y="247" font-size="12">mytime + Asia/Seoul (assumed source zone)</text>
+<rect x="20" y="282" width="640" height="65" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="340" y="305" font-size="14" font-weight="600">Expected UTC value</text>
+<text x="340" y="326" font-size="12">2025-01-02T05:17:00Z (not observed)</text>
+</g></svg>
