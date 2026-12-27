@@ -47,9 +47,9 @@ tags: ["KT Cloud Bootcamp"]
 | 학습 기간 | 학습 내용 |
 | --- | --- |
 | 09.07~09.11 | [EKS, Karpenter, ECS·Fargate, CloudWatch, DynamoDB, Lambda, CI/CD](../kt-cloud-bootcamp-week-16/) |
-| 09.14~09.18 | AWS VPN, Cognito, ALB·FastAPI·RDS, Azure 기초 |
-| 09.21~09.23 | Azure Identity·RBAC, VNet·VM, Storage, AWS–Azure VPN |
-| 09.28~10.02 | Azure HA·VMSS, OSPF, BGP, MPLS L3VPN, SD-WAN |
+| 09.14~09.18 | [AWS VPN, Cognito, ALB·FastAPI·RDS, Azure 기초](../kt-cloud-bootcamp-week-17/) |
+| 09.21~09.23 | [Azure Identity·RBAC, VNet·VM, Storage, AWS–Azure VPN](../kt-cloud-bootcamp-week-18/) |
+| 09.28~10.02 | [Azure HA·VMSS, OSPF, BGP, MPLS L3VPN, SD-WAN](../kt-cloud-bootcamp-week-19/) |
 | 10.06~10.08 | Kafka, Multi-Broker, 로그 수집, FastAPI, 스트림 처리 |
 | 10.13~10.16 | Bash, 정규표현식, KVM 자동화, MariaDB |
 | 10.19~10.23 | Python 기초, 함수, 예외 처리, 객체지향 |

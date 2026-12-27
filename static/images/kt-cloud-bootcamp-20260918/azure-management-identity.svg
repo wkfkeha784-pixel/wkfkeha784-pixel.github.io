@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="612" viewBox="0 0 680 612" role="img" aria-labelledby="title desc"><title id="title">Azure 관리 범위와 신원</title><desc id="desc">Entra ID Tenant는 신원 경계이며 Portal과 CLI의 리소스 요청은 ARM을 통한다. 관리 범위는 Management Group, Subscription, Resource Group, Resource이다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="610" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="30" font-size="21" font-weight="700">Azure 관리 범위와 신원</text>
+<rect x="24" y="55" width="300" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="174.0" y="79" font-size="18" font-weight="700">Entra ID Tenant</text>
+<text x="174.0" y="100" font-size="15">사용자 · 그룹 · 앱</text>
+<rect x="356" y="55" width="300" height="60" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="506.0" y="79" font-size="18" font-weight="700">Portal · CLI · API</text>
+<text x="506.0" y="100" font-size="15">리소스 관리 요청</text>
+<path d="M174 115V144H340V164" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M506 115V144H340V164" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="190" y="168" width="300" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="340.0" y="192" font-size="18" font-weight="700">ARM</text>
+<text x="340.0" y="213" font-size="15">관리 요청 처리 · 권한 평가</text>
+<path d="M340 228V253" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="190" y="257" width="300" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340.0" y="281" font-size="18" font-weight="700">Management Group</text>
+<text x="340.0" y="302" font-size="15">여러 구독의 관리 범위</text>
+<path d="M340 315V338" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="190" y="342" width="300" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340.0" y="366" font-size="18" font-weight="700">Subscription</text>
+<text x="340.0" y="387" font-size="15">리소스 · 과금 경계</text>
+<path d="M340 400V423" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="190" y="427" width="300" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340.0" y="451" font-size="18" font-weight="700">Resource Group</text>
+<text x="340.0" y="472" font-size="15">운영 · 수명주기</text>
+<path d="M340 485V508" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="190" y="512" width="300" height="58" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="340.0" y="536" font-size="18" font-weight="700">Resource</text>
+<text x="340.0" y="557" font-size="15">VM · VNet · Public IP</text>
+<text x="340" y="596" font-size="14" font-weight="600">Resource Provider가 리소스 유형 제공</text>
+</g></svg>

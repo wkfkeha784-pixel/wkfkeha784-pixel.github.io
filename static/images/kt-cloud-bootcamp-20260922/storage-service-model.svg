@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="332" viewBox="0 0 680 332" role="img" aria-labelledby="title desc"><title id="title">Azure Storage 서비스 선택</title><desc id="desc">Storage Account 아래의 Blob, Files, Table, Queue는 서로 다른 데이터 모델을 제공한다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="330" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="30" font-size="21" font-weight="700">Azure Storage 서비스 선택</text>
+<rect x="190" y="54" width="300" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340.0" y="78" font-size="18" font-weight="700">Storage Account</text><text x="340.0" y="99" font-size="15">보안 · 중복성 · 관리 경계</text>
+<rect x="18" y="166" width="150" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="93.0" y="190" font-size="18" font-weight="700">Blob</text><text x="93.0" y="211" font-size="15">객체 저장</text>
+<rect x="182" y="166" width="150" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="257.0" y="190" font-size="18" font-weight="700">Files</text><text x="257.0" y="211" font-size="15">공유 파일</text>
+<rect x="346" y="166" width="150" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="421.0" y="190" font-size="18" font-weight="700">Table</text><text x="421.0" y="211" font-size="15">키·속성 데이터</text>
+<rect x="510" y="166" width="150" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="585.0" y="190" font-size="18" font-weight="700">Queue</text><text x="585.0" y="211" font-size="15">비동기 작업</text>
+<path d="M340 112V139H93V162" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M340 139H257V162" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M340 139H421V162" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M340 139H585V162" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="264" font-size="14" font-weight="600">애플리케이션의 접근 방식과 데이터 성격으로 선택</text>
+<text x="340" y="292" font-size="14" font-weight="600">저장 방식과 복제 범위는 별도의 설계 축</text>
+</g></svg>

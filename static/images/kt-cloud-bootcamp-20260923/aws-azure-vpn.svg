@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="500" viewBox="0 0 680 500" role="img" aria-labelledby="title desc"><title id="title">AWS–Azure Site-to-Site VPN</title><desc id="desc">AWS VPC와 Azure VNet의 사설 주소 통신. 각 VPN 게이트웨이의 공인 피어 IP로 IPsec 터널을 구성한다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="498" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="30" font-size="21" font-weight="700">AWS–Azure Site-to-Site VPN</text>
+<rect x="20" y="54" width="310" height="60" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="175.0" y="78" font-size="18" font-weight="700">AWS VPC</text><text x="175.0" y="99" font-size="15">10.10.0.0/16</text>
+<rect x="350" y="54" width="310" height="60" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="505.0" y="78" font-size="18" font-weight="700">Azure VNet</text><text x="505.0" y="99" font-size="15">10.20.0.0/16</text>
+<rect x="20" y="148" width="310" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="175.0" y="172" font-size="18" font-weight="700">AWS EC2</text><text x="175.0" y="193" font-size="15">Private IP · SG</text>
+<rect x="350" y="148" width="310" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="505.0" y="172" font-size="18" font-weight="700">Azure VM</text><text x="505.0" y="193" font-size="15">Private IP · NSG</text>
+<rect x="20" y="260" width="310" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="175.0" y="284" font-size="18" font-weight="700">VGW + VPN Connection</text><text x="175.0" y="305" font-size="15">상대 Azure CIDR 설정</text>
+<rect x="350" y="260" width="310" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="505.0" y="284" font-size="18" font-weight="700">Virtual Network Gateway</text><text x="505.0" y="305" font-size="15">LNG + Connection</text>
+<rect x="190" y="395" width="300" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340.0" y="419" font-size="18" font-weight="700">IPsec Tunnel #1</text><text x="340.0" y="440" font-size="15">공인 피어 간 암호화</text>
+<path d="M175 114V144" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M505 114V144" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M175 208V256" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M505 208V256" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M175 320V365H340V391" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M505 320V365H340V391" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="235" font-size="14" font-weight="600">양쪽 원격 경로 및 보안 규칙 확인</text>
+<text x="340" y="480" font-size="14" font-weight="600">검증: Azure VM → AWS EC2 사설 IP Ping 3/3</text>
+</g></svg>

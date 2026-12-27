@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="380" viewBox="0 0 680 380" role="img" aria-labelledby="title desc"><title id="title">Identity와 Azure 리소스 권한</title><desc id="desc">디렉터리 권한과 Azure 리소스 권한을 구분한다. RBAC는 주체, 역할, 범위를 조합한다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="378" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="30" font-size="21" font-weight="700">Identity와 Azure 리소스 권한</text>
+<rect x="190" y="54" width="300" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340.0" y="78" font-size="18" font-weight="700">Entra ID</text><text x="340.0" y="99" font-size="15">사용자 · 그룹 · 서비스 주체</text>
+<rect x="26" y="164" width="300" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="176.0" y="188" font-size="18" font-weight="700">Entra ID Role</text><text x="176.0" y="209" font-size="15">사용자 · 그룹 · 디렉터리 관리</text>
+<rect x="354" y="164" width="300" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="504.0" y="188" font-size="18" font-weight="700">Azure RBAC Role</text><text x="504.0" y="209" font-size="15">주체 + 역할 + 범위</text>
+<rect x="354" y="266" width="300" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="504.0" y="290" font-size="18" font-weight="700">Azure Resource</text><text x="504.0" y="311" font-size="15">VM · Storage · Network</text>
+<path d="M340 112V136H176V160" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M340 136H504V160" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M504 224V262" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="176" y="253" font-size="14" font-weight="600">Group Owner ≠ RBAC Owner</text>
+<text x="340" y="356" font-size="14" font-weight="600">Global Administrator가 자동으로 Subscription Owner가 되는 것은 아님</text>
+</g></svg>

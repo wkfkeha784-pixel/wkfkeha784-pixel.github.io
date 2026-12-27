@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="552" viewBox="0 0 680 552" role="img" aria-labelledby="title desc"><title id="title">AWS 종합 실습의 요청 경로</title><desc id="desc">사용자 ALB 및 관리자 Bastion 경로가 Private Web으로 연결된다. DB는 3306, 외부 통신은 Public NAT와 IGW, S3 권한은 IAM 역할로 구분한다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="550" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="30" font-size="21" font-weight="700">AWS 종합 실습의 요청 경로</text>
+<rect x="24" y="52" width="300" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="174.0" y="76" font-size="18" font-weight="700">인터넷 사용자</text>
+<text x="174.0" y="97" font-size="15">HTTP 80</text>
+<rect x="356" y="52" width="300" height="58" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="506.0" y="76" font-size="18" font-weight="700">관리자</text>
+<text x="506.0" y="97" font-size="15">SSH /32</text>
+<path d="M174 110V135" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M506 110V135" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="24" y="139" width="300" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="174.0" y="163" font-size="18" font-weight="700">Public · ALB</text>
+<text x="174.0" y="184" font-size="15">Listener 80 → Target 8000</text>
+<rect x="356" y="139" width="300" height="58" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="506.0" y="163" font-size="18" font-weight="700">Public · Bastion</text>
+<text x="506.0" y="184" font-size="15">SSH ProxyJump</text>
+<path d="M174 197V219H340V244" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M506 197V219H340V244" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="205" y="248" width="270" height="60" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="340.0" y="272" font-size="18" font-weight="700">Private Web · EC2</text>
+<text x="340.0" y="293" font-size="15">FastAPI · IAM Role</text>
+<path d="M280 308V336H118V357" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M340 308V357" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M400 308V336H562V357" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="18" y="361" width="200" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="118.0" y="385" font-size="18" font-weight="700">Private DB · RDS</text>
+<text x="118.0" y="406" font-size="15">TCP 3306</text>
+<rect x="240" y="361" width="200" height="60" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340.0" y="385" font-size="18" font-weight="700">Public · NAT</text>
+<text x="340.0" y="406" font-size="15">외부 연결 시작</text>
+<rect x="462" y="361" width="200" height="60" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="562.0" y="385" font-size="18" font-weight="700">S3 접근 권한</text>
+<text x="562.0" y="406" font-size="15">IAM 임시 자격 증명</text>
+<path d="M340 421V450" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="240" y="454" width="200" height="57" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340.0" y="478" font-size="18" font-weight="700">IGW → 외부</text>
+<text x="340.0" y="499" font-size="15">S3 서비스 경로 포함</text>
+<text x="340" y="536" font-size="14" font-weight="600">IAM 권한과 네트워크 경로는 서로 다른 조건</text>
+</g></svg>
