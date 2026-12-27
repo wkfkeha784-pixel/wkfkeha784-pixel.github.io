@@ -37,16 +37,16 @@ tags: ["KT Cloud Bootcamp"]
 | 07.06~07.10 | [Elastic Stack 마무리, Kubernetes 구축·배포·Service](../kt-cloud-bootcamp-week-09/) |
 | 07.13~07.16 | [HPA·KEDA, Blue/Green, Argo CD, Kong, PV/PVC·CSI](../kt-cloud-bootcamp-week-10/) |
 | 07.21~07.24 | [Kubernetes 복습, Jenkins, Docker Image 빌드 및 배포](../kt-cloud-bootcamp-week-11/) |
-| 07.27~07.31 | Jenkins Pipeline, Helm, Prometheus·Grafana, StatefulSet, Istio |
-| 08.03~08.07 | Istio, RBAC, Terraform OpenStack 자원 관리 |
-| 08.10~08.14 | Terraform Lifecycle, AWS ASG·ALB, Remote State |
-| 08.24~08.28 | Terraform Resource Identity, IAM, VPC Peering, S3·CloudFront·DNS |
+| 07.27~07.31 | [Jenkins Pipeline, Helm, Prometheus·Grafana, StatefulSet, Istio](../kt-cloud-bootcamp-week-12/) |
+| 08.03~08.07 | [Istio, RBAC, Terraform OpenStack 자원 관리](../kt-cloud-bootcamp-week-13/) |
+| 08.10~08.14 | [Terraform Lifecycle, AWS ASG·ALB, Remote State](../kt-cloud-bootcamp-week-14/) |
+| 08.24~08.28 | [Terraform Resource Identity, IAM, VPC Peering, S3·CloudFront·DNS](../kt-cloud-bootcamp-week-15/) |
 
 ### 9~10월
 
 | 학습 기간 | 학습 내용 |
 | --- | --- |
-| 09.07~09.11 | EKS, Karpenter, ECS·Fargate, CloudWatch, DynamoDB, Lambda, CI/CD |
+| 09.07~09.11 | [EKS, Karpenter, ECS·Fargate, CloudWatch, DynamoDB, Lambda, CI/CD](../kt-cloud-bootcamp-week-16/) |
 | 09.14~09.18 | AWS VPN, Cognito, ALB·FastAPI·RDS, Azure 기초 |
 | 09.21~09.23 | Azure Identity·RBAC, VNet·VM, Storage, AWS–Azure VPN |
 | 09.28~10.02 | Azure HA·VMSS, OSPF, BGP, MPLS L3VPN, SD-WAN |

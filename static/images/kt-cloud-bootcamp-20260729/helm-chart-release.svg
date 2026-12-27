@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="437" viewBox="0 0 680 437" role="img" aria-labelledby="title desc"><title id="title">Helm Chart 재사용과 배포</title><desc id="desc">Chart와 Values로 Release를 설치하고 패키지를 만들어 Repository에서 재설치한다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="435" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="29" font-size="21" font-weight="700">Helm Chart 재사용과 배포</text>
+<rect x="56" y="46" width="568" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340" y="70" font-size="18" font-weight="700">Chart · Templates</text><text x="340" y="90" font-size="15">Kubernetes 매니페스트 구조</text>
+<path d="M340 104V118" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="122" width="568" height="58" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="340" y="146" font-size="18" font-weight="700">Values · 렌더링</text><text x="340" y="166" font-size="15">기본 replica 2 · 덮어쓰기 4</text>
+<path d="M340 180V194" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="198" width="568" height="58" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340" y="222" font-size="18" font-weight="700">Release</text><text x="340" y="242" font-size="15">nginx-a 2/2 · nginx-b 4/4</text>
+<path d="M340 256V270" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="274" width="568" height="58" rx="8" fill="#e9e5fa" stroke="#94a3b8"/><text x="340" y="298" font-size="18" font-weight="700">Package · Repository</text><text x="340" y="318" font-size="15">web-chart-0.1.0.tgz · index.yaml</text>
+<path d="M340 332V346" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="350" width="568" height="58" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="340" y="374" font-size="18" font-weight="700">원격 설치 검증</text><text x="340" y="394" font-size="15">firstweb 2/2 · Nginx 응답</text>
+</g></svg>
