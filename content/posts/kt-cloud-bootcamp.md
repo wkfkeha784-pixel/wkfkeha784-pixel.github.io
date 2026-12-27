@@ -50,10 +50,10 @@ tags: ["KT Cloud Bootcamp"]
 | 09.14~09.18 | [AWS VPN, Cognito, ALB·FastAPI·RDS, Azure 기초](../kt-cloud-bootcamp-week-17/) |
 | 09.21~09.23 | [Azure Identity·RBAC, VNet·VM, Storage, AWS–Azure VPN](../kt-cloud-bootcamp-week-18/) |
 | 09.28~10.02 | [Azure HA·VMSS, OSPF, BGP, MPLS L3VPN, SD-WAN](../kt-cloud-bootcamp-week-19/) |
-| 10.06~10.08 | Kafka, Multi-Broker, 로그 수집, FastAPI, 스트림 처리 |
-| 10.13~10.16 | Bash, 정규표현식, KVM 자동화, MariaDB |
-| 10.19~10.23 | Python 기초, 함수, 예외 처리, 객체지향 |
-| 10.26~10.28 | Python·Kubeflow·MLOps 보충학습 |
+| 10.06~10.08 | [Kafka, Multi-Broker, 로그 수집, FastAPI, 스트림 처리](../kt-cloud-bootcamp-week-20/) |
+| 10.13~10.16 | [Bash, 정규표현식, KVM 자동화, MariaDB](../kt-cloud-bootcamp-week-21/) |
+| 10.19~10.23 | [Python 기초, 함수, 예외 처리, 객체지향](../kt-cloud-bootcamp-week-22/) |
+| 10.26~10.28 | [Python·Kubeflow·MLOps 보충학습](../kt-cloud-bootcamp-week-23/) |
 
 10월 26~28일은 수업에 참석하지 못해 제공된 자료로 보충학습했다.
 
