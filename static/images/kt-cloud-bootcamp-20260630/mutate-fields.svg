@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 370" role="img" aria-labelledby="title desc">
+<title id="title">Mutate: split and extract</title><desc id="desc">The first sample is split into tokens; positions 2, 3 and 4 become ID, IP and port. Port remains a string.</desc>
+<rect x="1" y="1" width="678" height="368" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+<text x="340" y="29" font-size="17" font-weight="600">Mutate: split and extract</text>
+<rect x="20" y="45" width="640" height="65" rx="7" fill="#e0f2fe" stroke="#94a3b8"/>
+<text x="340" y="68" font-size="14" font-weight="600">Original message</text>
+<text x="340" y="89" font-size="12">[2025-01-02 14:17] [ID1] 192.0.2.6 9500 ...</text>
+<rect x="20" y="124" width="640" height="65" rx="7" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="340" y="147" font-size="14" font-weight="600">split: space</text>
+<text x="340" y="168" font-size="12">0: date | 1: time | 2: ID | 3: IP | 4: port</text>
+<rect x="20" y="203" width="640" height="65" rx="7" fill="#dcfce7" stroke="#94a3b8"/>
+<text x="340" y="226" font-size="14" font-weight="600">add_field</text>
+<text x="340" y="247" font-size="12">id: [ID1] | ipaddr: 192.0.2.6 | port: "9500"</text>
+<rect x="20" y="282" width="640" height="65" rx="7" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="340" y="305" font-size="14" font-weight="600">remove_field</text>
+<text x="340" y="326" font-size="12">message and path removed in lab</text>
+</g></svg>

@@ -28,7 +28,7 @@ tags: ["KT Cloud Bootcamp"]
 | 06.08~06.12 | [Dockerfile, Compose, Swarm, OpenStack 구축 시도 및 자원 관리](../kt-cloud-bootcamp-week-05/) |
 | 06.15~06.19 | [OpenStack LB/DNS, GitLab CI/CD, Swarm 배포, Registry](../kt-cloud-bootcamp-week-06/) |
 | 06.23~06.26 | [Git/GitHub 협업, Elasticsearch·Kibana, 한글 분석 및 검색 쿼리](../kt-cloud-bootcamp-week-07/) |
-| 06.29~07.03 | Elasticsearch 집계, Kibana, Logstash, Beats |
+| 06.29~07.03 | [Elasticsearch 집계, Kibana, Logstash, Beats](../kt-cloud-bootcamp-week-08/) |
 
 ### 7~8월
 
