@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-labelledby="title desc">
+<title id="title">RollingUpdate: ReplicaSet 교체</title><desc id="desc">Deployment가 기존 blue ReplicaSet의 Pod 세 개를 유지하다가 새 green ReplicaSet의 Pod를 추가하고 준비된 후 기존 Pod를 점진적으로 줄인다. 최종적으로 green Pod 세 개가 유지된다. 중간 단계는 설명용 예시다.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="298" rx="9" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-family="system-ui,sans-serif" fill="#0f172a" text-anchor="middle">
+<text x="340" y="30" font-size="20" font-weight="600">RollingUpdate: ReplicaSet 교체</text>
+<rect x="220" y="45" width="240" height="40" rx="7" fill="#f1f5f9" stroke="#94a3b8"/><text x="340" y="70" font-size="17">Deployment · replicas: 3</text>
+<path d="M340 85V105" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<g font-size="16"><text x="112" y="125" font-weight="600">변경 전</text><text x="340" y="125" font-weight="600">교체 중 (예시)</text><text x="568" y="125" font-weight="600">변경 후</text></g>
+<g stroke="#94a3b8"><rect x="20" y="140" width="184" height="100" rx="7" fill="#f1f5f9"/><rect x="248" y="140" width="184" height="100" rx="7" fill="#f1f5f9"/><rect x="476" y="140" width="184" height="100" rx="7" fill="#f1f5f9"/>
+<rect x="32" y="154" width="160" height="32" rx="5" fill="#dbeafe"/><rect x="260" y="154" width="160" height="32" rx="5" fill="#dbeafe"/><rect x="260" y="194" width="160" height="32" rx="5" fill="#dcfce7"/><rect x="488" y="194" width="160" height="32" rx="5" fill="#dcfce7"/></g>
+<g font-size="15"><text x="112" y="175">blue RS · Pod 3</text><text x="340" y="175">blue RS · Pod 3</text><text x="340" y="215">green RS · Pod 1</text><text x="568" y="175">blue RS · Pod 0</text><text x="568" y="215">green RS · Pod 3</text></g>
+<path d="M204 190H244" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/><path d="M432 190H472" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="268" font-size="16">새 Pod 준비 확인 → 기존 Pod 축소 → 반복</text>
+<text x="340" y="287" font-size="13">RS = ReplicaSet · 중간 수량은 설명용</text></g></svg>

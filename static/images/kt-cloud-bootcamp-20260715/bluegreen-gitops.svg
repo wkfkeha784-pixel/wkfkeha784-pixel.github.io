@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="360" viewBox="0 0 680 360" role="img" aria-labelledby="title desc">
+<title id="title">Blue/Green 전환과 GitOps</title><desc id="desc">Git에서 Argo CD를 거쳐 Service와 Deployment의 상태를 관리한다. Service selector는 Blue 또는 Green의 Pod에 트래픽을 전달한다.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="358" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/>
+<g font-family="Noto Sans CJK KR, sans-serif" font-size="17" text-anchor="middle" fill="#0f172a">
+<text x="340" y="29" font-size="20" font-weight="700">Blue/Green 전환과 GitOps</text>
+<rect x="28" y="50" width="200" height="58" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="128" y="74" font-weight="700">Git 저장소</text><text x="128" y="94" font-size="14">목표 상태 · 변경 이력</text>
+<rect x="450" y="50" width="202" height="58" rx="8" fill="#e9e5fa" stroke="#94a3b8"/><text x="551" y="74" font-weight="700">Argo CD</text><text x="551" y="94" font-size="14">비교 · Sync</text>
+<path d="M228 79H446" stroke="#475569" stroke-width="2" marker-end="url(#a)"/><text x="340" y="67" font-size="14">설정 읽기</text>
+<rect x="200" y="149" width="280" height="58" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340" y="173" font-weight="700">Service selector</text><text x="340" y="194" font-size="14">color: blue → green</text>
+<path d="M551 108V131H340V145" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M280 207V231H170V253" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<path d="M400 207V231H510V253" fill="none" stroke="#475569" stroke-width="3" marker-end="url(#a)"/>
+<rect x="28" y="257" width="284" height="77" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="170" y="282" font-weight="700">Blue Deployment</text><text x="170" y="305" font-size="15">color: blue · 기존 버전</text>
+<rect x="368" y="257" width="284" height="77" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="510" y="282" font-weight="700">Green Deployment</text><text x="510" y="305" font-size="15">color: green · 전환 대상</text>
+<text x="112" y="247" font-size="13">전환 전</text><text x="568" y="247" font-size="13">전환 후</text>
+</g></svg>

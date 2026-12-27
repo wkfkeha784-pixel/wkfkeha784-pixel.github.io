@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="390" viewBox="0 0 680 390" role="img" aria-labelledby="title desc">
+<title id="title">NFS PV/PVC와 CSI 동적 프로비저닝</title><desc id="desc">Pod에서 PVC, PV, NFS 서버 디렉터리로 마운트한다. 동적 생성은 StorageClass와 CSI가 PV를 생성하기 위한 별도 흐름이다.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="388" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/>
+<g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a" font-size="17">
+<text x="340" y="29" font-size="20" font-weight="700">NFS 볼륨 연결과 CSI 동적 생성</text>
+<rect x="24" y="50" width="270" height="57" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="159" y="74" font-weight="700">Pod</text><text x="159" y="94" font-size="14">/ktcloud</text>
+<rect x="24" y="134" width="270" height="57" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="159" y="158" font-weight="700">PVC · pvc-01</text><text x="159" y="179" font-size="14">용량 · 접근 모드 요청</text>
+<rect x="24" y="218" width="270" height="57" rx="8" fill="#e9e5fa" stroke="#94a3b8"/><text x="159" y="242" font-weight="700">PV · pv-01</text><text x="159" y="263" font-size="14">100Mi · RWX · Bound</text>
+<rect x="24" y="302" width="632" height="66" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="340" y="328" font-weight="700">NFS 서버 · /storage</text><text x="340" y="350" font-size="14">파일 보존 · 외부 파일시스템</text>
+<g stroke="#475569" stroke-width="2" marker-end="url(#a)"><path d="M159 107V130"/><path d="M159 191V214"/><path d="M159 275V298"/></g>
+<rect x="386" y="134" width="270" height="57" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="521" y="158" font-weight="700">StorageClass</text><text x="521" y="179" font-size="14">동적 생성 정책</text>
+<rect x="386" y="218" width="270" height="57" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="521" y="242" font-weight="700">CSI Provisioner / Driver</text><text x="521" y="263" font-size="14">볼륨 생성 요청</text>
+<g stroke="#475569" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#a)"><path d="M294 163H382"/><path d="M521 191V214"/><path d="M386 247H298"/></g>
+<text x="521" y="113" font-size="15">동적 생성 시 (개념)</text>
+</g></svg>
