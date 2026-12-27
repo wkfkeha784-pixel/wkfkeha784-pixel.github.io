@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="361" viewBox="0 0 680 361" role="img" aria-labelledby="title desc"><title id="title">SES 이메일 수신 경로</title><desc id="desc">MX로 SES 수신 위치를 확인하고 SES 규칙과 권한에 따라 S3에 저장한다.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="359" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="29" font-size="21" font-weight="700">SES 이메일 수신 경로</text>
+<rect x="56" y="46" width="568" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340" y="70" font-size="18" font-weight="700">외부 Mail Server</text><text x="340" y="90" font-size="15">수신 도메인 MX DNS 조회</text>
+<path d="M340 104V118" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="122" width="568" height="58" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="340" y="146" font-size="18" font-weight="700">SES Inbound Endpoint</text><text x="340" y="166" font-size="15">메일 전송 · SMTP</text>
+<path d="M340 180V194" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="198" width="568" height="58" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340" y="222" font-size="18" font-weight="700">활성 Receipt Rule</text><text x="340" y="242" font-size="15">S3 저장 Action · 권한 확인</text>
+<path d="M340 256V270" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="274" width="568" height="58" rx="8" fill="#e9e5fa" stroke="#94a3b8"/><text x="340" y="298" font-size="18" font-weight="700">S3 Bucket</text><text x="340" y="318" font-size="15">새 Mail Object 확인</text>
+</g></svg>

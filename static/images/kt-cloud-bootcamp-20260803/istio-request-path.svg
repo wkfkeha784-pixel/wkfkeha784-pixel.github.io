@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="361" viewBox="0 0 680 361" role="img" aria-labelledby="title desc"><title id="title">Istio 요청 경로</title><desc id="desc">외부 요청과 내부 서비스 호출</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="359" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="29" font-size="21" font-weight="700">Istio 요청 경로</text>
+<rect x="56" y="46" width="568" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340" y="70" font-size="18" font-weight="700">Client</text><text x="340" y="90" font-size="15">외부 HTTP 요청</text>
+<path d="M340 104V118" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="122" width="568" height="58" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="340" y="146" font-size="18" font-weight="700">Ingress Gateway</text><text x="340" y="166" font-size="15">Gateway · VirtualService</text>
+<path d="M340 180V194" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="198" width="568" height="58" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340" y="222" font-size="18" font-weight="700">Webapp Service</text><text x="340" y="242" font-size="15">Webapp + Envoy</text>
+<path d="M340 256V270" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="274" width="568" height="58" rx="8" fill="#e9e5fa" stroke="#94a3b8"/><text x="340" y="298" font-size="18" font-weight="700">Catalog Service</text><text x="340" y="318" font-size="15">Catalog + Envoy</text>
+</g></svg>

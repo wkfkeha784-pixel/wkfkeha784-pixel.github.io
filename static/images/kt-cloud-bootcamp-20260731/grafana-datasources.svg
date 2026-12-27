@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="348" viewBox="0 0 680 348" role="img" aria-labelledby="title desc">
+<title id="title">Grafana 다중 데이터 소스</title><desc id="desc">Prometheus 메트릭, Loki 로그, Elasticsearch 문서를 각 쿼리로 조회해 Grafana 패널에 함께 표시한다.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<rect x="1" y="1" width="678" height="346" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/>
+<g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a" font-size="17">
+<text x="340" y="30" font-size="21" font-weight="700">Grafana 다중 데이터 소스</text>
+<rect x="18" y="52" width="204" height="65" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="120" y="78" font-weight="700">Prometheus</text><text x="120" y="101" font-size="14">인프라 메트릭</text>
+<rect x="238" y="52" width="204" height="65" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="340" y="78" font-weight="700">Loki</text><text x="340" y="101" font-size="14">로그</text>
+<rect x="458" y="52" width="204" height="65" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="560" y="78" font-weight="700">Elasticsearch</text><text x="560" y="101" font-size="14">문서·비즈니스 데이터</text>
+<g stroke="#475569" stroke-width="2" marker-end="url(#a)"><path d="M120 117V145"/><path d="M340 117V145"/><path d="M560 117V145"/></g>
+<rect x="18" y="149" width="204" height="54" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="120" y="182" font-weight="700">PromQL</text>
+<rect x="238" y="149" width="204" height="54" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="340" y="182" font-weight="700">LogQL</text>
+<rect x="458" y="149" width="204" height="54" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="560" y="182" font-size="16" font-weight="700">Lucene / Query DSL</text>
+<g fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"><path d="M120 203V238H230V257"/><path d="M340 203V257"/><path d="M560 203V238H450V257"/></g>
+<rect x="114" y="261" width="452" height="64" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="340" y="286" font-weight="700">Grafana Dashboard</text><text x="340" y="310" font-size="14">CPU · Memory · 로그 · 주문·매출 패널</text>
+</g></svg>

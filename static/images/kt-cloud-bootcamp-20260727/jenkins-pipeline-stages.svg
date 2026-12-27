@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="437" viewBox="0 0 680 437" role="img" aria-labelledby="title desc"><title id="title">Jenkins Pipeline 단계</title><desc id="desc">Git Checkout, Docker Build, Push, Ansible 배포, 검증 순서</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs><rect x="1" y="1" width="678" height="435" rx="10" fill="#f5f7fa" stroke="#cbd5e1"/><g font-family="Noto Sans CJK KR, sans-serif" text-anchor="middle" fill="#0f172a"><text x="340" y="29" font-size="21" font-weight="700">Jenkins Pipeline 단계</text>
+<rect x="56" y="46" width="568" height="58" rx="8" fill="#dbeafe" stroke="#94a3b8"/><text x="340" y="70" font-size="18" font-weight="700">Git Checkout</text><text x="340" y="90" font-size="15">Jenkinsfile · Dockerfile · 소스</text>
+<path d="M340 104V118" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="122" width="568" height="58" rx="8" fill="#e0e7ff" stroke="#94a3b8"/><text x="340" y="146" font-size="18" font-weight="700">Docker Build</text><text x="340" y="166" font-size="15">이미지 태그 0727</text>
+<path d="M340 180V194" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="198" width="568" height="58" rx="8" fill="#fef3c7" stroke="#94a3b8"/><text x="340" y="222" font-size="18" font-weight="700">Registry Push</text><text x="340" y="242" font-size="15">인증 · Digest 확인</text>
+<path d="M340 256V270" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="274" width="568" height="58" rx="8" fill="#e9e5fa" stroke="#94a3b8"/><text x="340" y="298" font-size="18" font-weight="700">Ansible · kubectl apply</text><text x="340" y="318" font-size="15">매니페스트 복사 및 배포</text>
+<path d="M340 332V346" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<rect x="56" y="350" width="568" height="58" rx="8" fill="#dcfce7" stroke="#94a3b8"/><text x="340" y="374" font-size="18" font-weight="700">실제 기능 검증</text><text x="340" y="394" font-size="15">Deployment 3/3 · hello all</text>
+</g></svg>
