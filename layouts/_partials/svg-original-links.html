@@ -3,6 +3,19 @@
 {{- range findRESubmatch `<img\b[^>]*\ssrc="((?:\.\./\.\./images/|/images/)[A-Za-z0-9_/-]+\.svg)"` .Content -}}
   {{- $paths = $paths | append (index . 1) -}}
 {{- end -}}
+{{- /* Include only direct SVG files that exist as resources of this page. */ -}}
+{{- $pagePath := .RelPermalink -}}
+{{- range findRESubmatch `<img\b[^>]*\ssrc="([^"]+)"` .Content -}}
+  {{- $src := index . 1 -}}
+  {{- $name := strings.TrimPrefix $pagePath $src -}}
+  {{- if findRE `^[A-Za-z0-9_-]+\.[sS][vV][gG]$` $name -}}
+    {{- with $.Resources.GetMatch $name -}}
+      {{- if and (eq .Name $name) (eq .MediaType.Type "image/svg+xml") -}}
+        {{- $paths = $paths | append $src -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- with uniq $paths -}}
 <noscript><details class="svg-original-list"><summary>SVG 원본 링크</summary><ul>
 {{- range . -}}<li><a href="{{ . }}">{{ path.Base . }}</a></li>{{- end -}}

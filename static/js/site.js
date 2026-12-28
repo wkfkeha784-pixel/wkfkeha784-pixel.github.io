@@ -299,7 +299,14 @@
     if (img.dataset.svgTools || img.closest('a, button, [data-no-svg-tools]')) continue;
     let url;
     try { url = new URL(img.getAttribute('src') || '', document.baseURI); } catch { continue; }
-    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin || !url.pathname.startsWith('/images/') || !/\.svg$/i.test(url.pathname)) continue;
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin || !/\.svg$/i.test(url.pathname)) continue;
+    // A Hugo leaf bundle stores assets directly in the current article directory.
+    // Keep existing /images/ support; do not enable arbitrary same-origin SVGs.
+    const postPath = location.pathname;
+    const bundleFile = url.pathname.startsWith(postPath) ? url.pathname.slice(postPath.length) : '';
+    const inCurrentBundle = /\/posts\/[^/]+\/$/.test(postPath) &&
+      /^[^/\\\\]+\.svg$/i.test(bundleFile) && !/%(?:2f|5c)/i.test(bundleFile);
+    if (!url.pathname.startsWith('/images/') && !inCurrentBundle) continue;
     const tools = document.createElement('span');
     tools.className = 'svg-image-tools';
     const link = document.createElement('a');
