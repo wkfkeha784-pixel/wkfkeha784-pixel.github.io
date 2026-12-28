@@ -131,10 +131,15 @@
     const sections = [...targets.values()].filter(entry => entry.link);
     if (!sections.length) continue;
     toc.dataset.navigationReady = 'true';
-    // Place unobtrusive return links between top-level sections, not inside headings.
+    // Keep one static bottom link; add at most two return links in long posts.
     const major = sections.filter(({ heading }) => heading.matches('h2') && heading.parentElement === body);
-    for (const { heading } of major.slice(1)) {
-      if (heading.previousElementSibling?.matches('h2, h3, h4, .toc-return')) continue;
+    const n = major.length;
+    const positions = n >= 36 ? [Math.floor(n / 3), Math.floor(2 * n / 3)]
+      : n >= 18 ? [Math.floor(n / 2)] : [];
+    for (const index of new Set(positions)) {
+      const heading = major[index].heading;
+      if (heading.previousElementSibling?.matches('h2, h3, h4, .toc-return') ||
+          heading.nextElementSibling?.matches('details.reference-fold')) continue;
       heading.before(fallback.cloneNode(true));
     }
     body.addEventListener('click', event => {

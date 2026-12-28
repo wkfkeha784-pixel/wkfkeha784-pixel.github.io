@@ -51,3 +51,47 @@ test('everyday display labels preserve raw category and article filter contracts
  assert.deepEqual(filterPosts(list,{q:'기술 글'}),[tech]);
  assert.deepEqual(filterPosts(list,{q:'Life & Culture'}),[life]);
 });
+
+const {buildTagRegistry,resolveTag,tagOptions}=require('../static/js/archive.js');
+const tagRoot='/archive-qa/tags/';
+const record=(title,tags,links)=>({title,tags,term_links:{tags:links},content:title,categories:['Learning'],series:['S'],weeks:['W']});
+const term=(label,url=tagRoot+'kt-cloud/')=>({label,url});
+const aliasItems=[record('upper',['KT Cloud','kt cloud'],[term('Kt Cloud')]),record('lower',['kt cloud'],[term('Kt Cloud')]),record('other',['Linux'],[term('Linux',tagRoot+'linux/')])];
+test('verified aliases use an existing deterministic option and count each record once',()=>{
+ const r=buildTagRegistry(aliasItems,base,tagRoot);
+ assert.deepEqual(r.get('kt cloud'),{value:'KT Cloud',path:tagRoot+'kt-cloud/'});
+ assert.deepEqual(tagOptions(aliasItems,r),['KT Cloud','Linux']);
+ for(const tag of ['kt cloud','KT Cloud','kT cLOUD'])assert.deepEqual(filterPosts(aliasItems,{tag},r),aliasItems.slice(0,2));
+ assert.deepEqual(filterPosts(aliasItems,{tag:'kt cloud',q:'upper',category:'Learning',series:'S',week:'W',type:'article'},r),[aliasItems[0]]);
+ assert.equal(resolveTag('LINUX',r),'Linux');
+ assert.equal(resolveTag(' KT Cloud',r),' KT Cloud');
+ assert.equal(resolveTag('ＫＴ Cloud',r),'ＫＴ Cloud');
+ assert.equal(resolveTag('KT-Cloud',r),'KT-Cloud');
+ assert.deepEqual(filterPosts(aliasItems,{tag:'kt cloud'}),aliasItems.slice(0,2)); // legacy exact has both raw matches
+ assert.deepEqual(buildTagRegistry([...aliasItems].reverse(),base,tagRoot).get('kt cloud'),r.get('kt cloud'));
+});
+test('scope uses global aliases with only one raw variant and excludes unavailable options',()=>{
+ const r=buildTagRegistry(aliasItems,base,tagRoot);
+ assert.deepEqual(tagOptions([aliasItems[1]],r),['KT Cloud']);
+ assert.deepEqual(filterPosts([aliasItems[1]],{tag:'KT Cloud'},r),[aliasItems[1]]);
+ assert.deepEqual(tagOptions([aliasItems[2]],r),['Linux']);
+ assert.deepEqual(filterPosts([aliasItems[2]],{tag:'KT Cloud'},r),[]);
+});
+test('uncertain label/path/URL occurrences fail closed for the entire alias group',()=>{
+ const good=record('upper',['KT Cloud'],[term('Kt Cloud')]);
+ for(const links of [[],[term('other')],[term('KT cloud',tagRoot+'different/')],[term('KT cloud','https://evil.invalid/tags/kt-cloud/')],[term('KT cloud','/tags/kt-cloud/')],[term('KT cloud',tagRoot+'kt-cloud/?q=1')],[term('KT cloud',tagRoot+'kt-cloud/#a')],[term('KT cloud',tagRoot+'kt%2fcloud/')],[term('KT cloud','')],[term('KT cloud',' ')],[term('KT cloud'),term('KT cloud',tagRoot+'other/')],[term('KT cloud','https://a@example.invalid/archive-qa/tags/kt-cloud/')],[null]]){
+  const bad=record('lower',['kt cloud'],links),list=[good,bad],r=buildTagRegistry(list,base,tagRoot);
+  assert.equal(r.has('kt cloud'),false,JSON.stringify(links));
+  assert.equal(tagOptions(list,r).length,2);
+  assert.deepEqual(filterPosts(list,{tag:'KT Cloud'},r),[good]);
+  assert.deepEqual(filterPosts(list,{tag:'kt cloud'},r),[bad]);
+  assert.deepEqual(filterPosts(list,{tag:'Kt Cloud'},r),[]);
+ }
+ assert.equal(buildTagRegistry([good,record('lower',['kt cloud'],undefined)],base,tagRoot).size,0);
+});
+test('Hugo multi-segment taxonomy paths are recognized without slug synthesis',()=>{
+ const list=[record('a',['CI/CD'],[term('CI/CD',tagRoot+'ci/cd/')]),record('b',['ci/cd'],[term('CI/CD',tagRoot+'ci/cd/')])];
+ const r=buildTagRegistry(list,base,tagRoot);
+ assert.deepEqual(r.get('ci/cd'),{value:'CI/CD',path:tagRoot+'ci/cd/'});
+ assert.deepEqual(filterPosts(list,{tag:'Ci/Cd'},r),list);
+});

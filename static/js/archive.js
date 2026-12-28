@@ -16,10 +16,12 @@
     const ranks=items.map(p=>learningRank(p,scope));
     return ranks.every(n=>Number.isSafeInteger(n)&&n>=0)&&new Set(ranks).size===ranks.length;
   }
-  function filterPosts(items, state) {
+  function filterPosts(items, state, tagRegistry) {
     const words = norm(state.q).trim().split(/\s+/).filter(Boolean);
+    const selectedTag = resolveTag(state.tag,tagRegistry);
     const filtered = items.filter(p => {
-      for (const [field,key] of Object.entries(FIELDS)) if(state[field] && !values(p,key).includes(state[field])) return false;
+      for (const [field,key] of Object.entries(FIELDS)) if(field!=='tag' && state[field] && !values(p,key).includes(state[field])) return false;
+      if(selectedTag && !values(p,'tags').some(v=>resolveTag(v,tagRegistry)===selectedTag))return false;
       if(state.type && type(p)!==state.type) return false;
       const haystack = norm([p.title,p.description,p.content,p.record_period,day(p),typeLabel(p),filterTypeLabel(type(p)),...values(p,'categories').map(categoryLabel),...Object.values(FIELDS).flatMap(k=>values(p,k))].join(' '));
       return words.every(w=>haystack.includes(w));
@@ -44,6 +46,35 @@
     try {const url=new URL(value,base); const origin=new URL(base);return url.origin===origin.origin && /^https?:$/.test(url.protocol) ? url : null;} catch {return null;}
   }
   function termLinks(p,k) {return Array.isArray(p.term_links?.[k]) ? p.term_links[k] : [];}
+  // Case aliases share a filter only when every occurrence resolves to one Hugo tag path.
+  function buildTagRegistry(items,base,tagRoot) {
+    const groups=new Map();
+    for(const p of items)for(const raw of values(p,'tags')){
+      const key=raw.toLowerCase();
+      if(!groups.has(key))groups.set(key,{aliases:new Set(),paths:new Set(),valid:true});
+      const group=groups.get(key);
+      group.aliases.add(raw);
+      const matches=termLinks(p,'tags').filter(t=>typeof t?.label==='string'&&t.label.toLowerCase()===key);
+      if(!matches.length)group.valid=false;
+      for(const t of matches){
+        const url=typeof t.url==='string'&&t.url.trim()&&t.url===t.url.trim()?safeURL(t.url,base):null;
+        const slug=url&&tagRoot&&url.pathname.startsWith(tagRoot)?url.pathname.slice(tagRoot.length):'';
+        if(!url||url.username||url.password||url.search||url.hash||!/^(?:[^/]+\/)+$/.test(slug)||/%(?:2f|5c)/i.test(slug))group.valid=false;
+        else group.paths.add(url.pathname);
+      }
+    }
+    const registry=new Map();
+    for(const [key,g] of groups)if(g.valid&&g.paths.size===1){
+      registry.set(key,{value:[...g.aliases].sort()[0],path:[...g.paths][0]});
+    }
+    return registry;
+  }
+  function resolveTag(value,registry) {
+    return typeof value==='string'?registry?.get(value.toLowerCase())?.value??value:value;
+  }
+  function tagOptions(items,registry) {
+    return [...new Set(items.flatMap(p=>values(p,'tags').map(v=>resolveTag(v,registry))))].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));
+  }
   function scopePosts(items,key,path,base) {
     if(!key||!path)return items;
     const target=safeURL(path,base); if(!target)return [];
@@ -57,7 +88,7 @@
     return Number.isSafeInteger(n)?n:1;
   }
   function requestedSort(value,defaultSort,options) {return options.includes(value)?value:defaultSort;}
-  if(typeof module!=='undefined' && module.exports) {module.exports={filterPosts,scopePosts,safeURL,validLearningRanks,pageFromPath,requestedSort,categoryLabel,typeLabel,filterTypeLabel}; return;}
+  if(typeof module!=='undefined' && module.exports) {module.exports={filterPosts,scopePosts,safeURL,validLearningRanks,pageFromPath,requestedSort,categoryLabel,typeLabel,filterTypeLabel,buildTagRegistry,resolveTag,tagOptions}; return;}
   const root=document.querySelector('#archive'); if(!root)return;
   const form=document.querySelector('#archive-form'), q=document.querySelector('#archive-query'), status=document.querySelector('#archive-count'), results=document.querySelector('#archive-results');
   const fallback=document.querySelector('#archive-fallback'), dynamic=document.querySelector('#archive-dynamic'), pager=document.querySelector('#archive-pager'), pageLabel=document.querySelector('#archive-page'), prev=document.querySelector('#archive-prev'), next=document.querySelector('#archive-next');
@@ -85,7 +116,7 @@
     const params=new URLSearchParams(location.search);
     q.value=params.get('q')||'';
     for(const [k,el] of Object.entries(controls)){
-      const value=params.get(k), allowed=[...el.options].map(o=>o.value);
+      const value=k==='tag'?resolveTag(params.get(k),tagRegistry):params.get(k), allowed=[...el.options].map(o=>o.value);
       el.value=k==='sort'?requestedSort(value,defaultSort,allowed):(allowed.includes(value)?value:'');
     }
     const explicit=params.get('p');
@@ -117,16 +148,20 @@
     if(tags.childElementCount)meta.append(tags);
     row.append(h,desc,meta);return row;
   }
+  let tagRegistry;
   fetch(root.dataset.index).then(r=>{if(!r.ok)throw Error('index unavailable');return r.json();}).then(raw=>{
     if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.title!=='string'||typeof p.content!=='string'||!p.term_links||!Array.isArray(p.series)||!Array.isArray(p.weeks)))throw Error('invalid index schema');
-    const items=scopePosts(raw.filter(p=>p&&typeof p.title==='string'&&safeURL(p.url,location.href)),root.dataset.scopeKey,scope,location.href);
+    const valid=raw.filter(p=>p&&typeof p.title==='string'&&safeURL(p.url,location.href));
+    const indexURL=safeURL(root.dataset.index,location.href);
+    tagRegistry=buildTagRegistry(valid,location.href,indexURL?new URL('tags/',indexURL).pathname:null);
+    const items=scopePosts(valid,root.dataset.scopeKey,scope,location.href);
     if(defaultSort==='learning'&&!validLearningRanks(items,scope))throw Error('incomplete learning scope ranks');
-    for(const [field,key] of Object.entries(FIELDS))for(const v of optionValues(items,key)){const label=field==='category'?categoryLabel(v):field==='week'?v.replace(/^.*?(\d+주차)$/,'$1'):field==='series'&&v==='kt cloud Certified Associate'?(items.flatMap(p=>termLinks(p,key)).find(t=>norm(t.label)===norm(v))?.label||v):v;addOption(controls[field],v,label);}
+    for(const [field,key] of Object.entries(FIELDS))for(const v of (field==='tag'?tagOptions(items,tagRegistry):optionValues(items,key))){const label=field==='category'?categoryLabel(v):field==='week'?v.replace(/^.*?(\d+주차)$/,'$1'):field==='series'&&v==='kt cloud Certified Associate'?(items.flatMap(p=>termLinks(p,key)).find(t=>norm(t.label)===norm(v))?.label||v):v;addOption(controls[field],v,label);}
     for(const v of [...new Set(items.map(type))].sort((a,b)=>rank({record_type:a})-rank({record_type:b})||a.localeCompare(b)))addOption(controls.type,v,filterTypeLabel(v));
     function render(update=false) {
       readControls();
       syncHomeFilters();
-      const found=filterPosts(items,state), total=Math.max(1,Math.ceil(found.length/SIZE));state.p=Math.min(state.p,total);
+      const found=filterPosts(items,state,tagRegistry), total=Math.max(1,Math.ceil(found.length/SIZE));state.p=Math.min(state.p,total);
       const active=searchMode||hasFilters()||state.sort!==defaultSort||state.p!==staticPage;
       fallback.hidden=!!active;dynamic.hidden=!active;status.textContent=found.length+'개 글';results.replaceChildren();
       if(active){
