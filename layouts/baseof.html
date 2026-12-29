@@ -27,6 +27,9 @@
 <meta name="description" content="{{ .Description | default site.Params.description }}">
 {{ if ne hugo.Environment "production" }}<meta name="robots" content="noindex,nofollow">{{ end }}
 <link rel="canonical" href="{{ $canonical }}">
+{{ if and .IsHome (eq $pageNumber 1) }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "WebSite" "name" site.Title "url" $canonical | jsonify | safeJS }}</script>
+{{ end }}
 {{ if and (eq hugo.Environment "production") .IsHome (eq $pageNumber 1) }}<meta name="google-site-verification" content="ht30CG-s_1bB9lSNJOC91aC7ScXXGQ9V22xT6Vzp96E">
 <meta name="naver-site-verification" content="9bbee6c35bf19d1ff0c7491c4920af0c9439f2c9">{{ end }}
 {{ $shareDescription := .Description | default site.Params.description }}
@@ -47,6 +50,7 @@
 <meta name="twitter:description" content="{{ $shareDescription }}">
 <meta name="twitter:image" content="{{ $shareImage }}">
 {{ $brand := resources.FromString "images/jaradom-logo.svg" (readFile "static/images/jaradom-logo.svg") | fingerprint "sha256" }}
+{{ if and .IsHome (eq $pageNumber 1) }}<link rel="shortcut icon" type="image/x-icon" href="{{ "favicon.ico" | relURL }}">{{ end }}
 <link rel="icon" type="image/svg+xml" href="{{ $brand.RelPermalink }}">
 {{ $css := resources.FromString "css/site.css" (readFile "static/css/site.css") | fingerprint "sha256" }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
