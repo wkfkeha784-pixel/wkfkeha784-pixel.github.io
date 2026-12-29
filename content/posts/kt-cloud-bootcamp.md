@@ -61,10 +61,10 @@ tags: ["KT Cloud Bootcamp"]
 
 ### 1차 프로젝트 Bluebell
 
-AWS Web–WAS–DB 3-Tier 인프라 구성 및 운영 자동화 프로젝트. 팀장으로 통합 진행과 Web–WAS 연결, 배포 및 복구 검증을 담당했다.
+AWS Web/WAS와 로컬 DB를 연결한 3-Tier 인프라 구성 및 운영 자동화 프로젝트. 팀장으로 통합 진행과 Web–WAS 연결, 배포 및 복구 검증을 담당했다.
 
 - 1~4주차 개발일지
-- Ansible·Docker Swarm 배포와 ASG Replacement 검증
+- [Bluebell 프로젝트 개요 및 상세 기록](../bluebell-project/) — Ansible·Docker Swarm 배포와 ASG 서버 교체
 - HTTP 연결 경로와 실제 서비스 상태 확인
 - 7월 14일 최종 발표 및 회고
 
@@ -73,7 +73,7 @@ AWS Web–WAS–DB 3-Tier 인프라 구성 및 운영 자동화 프로젝트. �
 OpenStack과 Kubernetes를 기반으로 수강신청 트래픽 폭주에 대응하는 대기열 서비스 프로젝트. Kubernetes·Redis·Kafka/KEDA 운영, 복구, 모니터링 및 Terraform을 다뤘다.
 
 - 1~5주차 개발일지
-- Kafka Lag 기반 자동 확장 검증
+- [QueuePilot 프로젝트 개요 및 상세 기록](../queuepilot-project/) — Kafka Lag 기반 자동 확장 검증
 - Terraform Drift 탐지 및 Worker Node 복구
 - Runtime과 Git 정합성 점검
 - 8월 18일 최종 발표 및 회고
@@ -83,7 +83,7 @@ OpenStack과 Kubernetes를 기반으로 수강신청 트래픽 폭주에 대응�
 8월 19~21일 진행한 공공신고 통합 서비스 PoC. Backend 공동 담당으로 신고·상태 관리, 규칙 기반 분류, API 및 통합 검증에 참여했다.
 
 - 주제 선정 및 설계
-- Backend 개발 및 API 연동
+- [OneReport 프로젝트 개요 및 상세 기록](../onereport-project/) — Backend 개발 및 API 연동
 - 팀 통합 테스트 및 최종 발표
 
 ### 3차 프로젝트 Labbit
@@ -93,7 +93,7 @@ OpenStack과 Kubernetes를 기반으로 수강신청 트래픽 폭주에 대응�
 - 주제 선정 및 설계
 - Frontend 개발, 인증·권한 및 API 연동
 - 통합 테스트 및 배포 검증
-- 보안 검토 및 DR 검증
+- [Labbit 프로젝트 개요 및 상세 기록](../labbit-project/) — 보안 검토 및 DR 검증
 - 최종 발표 및 회고
 
 ## 관련 기술 기록
